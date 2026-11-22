@@ -6,13 +6,13 @@ import numpy as np
 import gradio as gr
 from ultralytics import YOLO
 
-MODEL_PATH = "best.pt"  # must be in the same folder as this file
+MODEL_PATH = "best.pt"
 
-# The 4 classes the model was trained on
+
 EXPECTED_CLASSES = ["Exudative Epidermitis", "Healthy", "Sarcoptic Mange", "Swine Pox"]
 
-DEFAULT_THRESHOLD = 0.50  # a detection below this confidence is NOT accepted -> "Unspecified"
-LOW_CONF = 0.10           # used only to show a "closest guess" when nothing is accepted
+DEFAULT_THRESHOLD = 0.50
+LOW_CONF = 0.10
 UNSPECIFIED = "Unspecified"
 
 model = None
@@ -36,7 +36,7 @@ def load_model():
     try:
         model = YOLO(MODEL_PATH)
         load_error = None
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         model = None
         load_error = f"Could not load {MODEL_PATH}: {e}"
 
@@ -55,7 +55,7 @@ def _extract(result):
 def run_inference(rgb_image, threshold):
     """Run the model on an RGB numpy image.
     Returns (annotated_rgb, accepted_detections, closest_low_confidence_guess)."""
-    # Gradio gives RGB; Ultralytics expects BGR for numpy arrays
+
     bgr = np.ascontiguousarray(rgb_image[:, :, ::-1])
     result = model(bgr, conf=float(threshold), verbose=False)[0]
     annotated_rgb = np.ascontiguousarray(result.plot()[:, :, ::-1])
@@ -95,9 +95,9 @@ def detect(image, threshold):
     if image is None:
         return None, "Please upload an image or take a photo.", ""
     try:
-        if image.ndim == 2:  # grayscale -> 3 channels
+        if image.ndim == 2:
             image = np.stack([image] * 3, axis=-1)
-        image = image[:, :, :3]  # drop alpha channel if present
+        image = image[:, :, :3]
 
         annotated, accepted, closest = run_inference(image, threshold)
         verdict = build_verdict(accepted, closest, float(threshold))
@@ -106,7 +106,7 @@ def detect(image, threshold):
         else:
             details = "No detections above the minimum confidence."
         return annotated, verdict, details
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return None, f"## Error\n\n{e}", ""
 
 
@@ -123,24 +123,24 @@ def run_self_test():
         lines.append(f"[{tag}] {name}" + (f" - {detail}" if detail else ""))
 
     try:
-        # 1. Libraries
+
         try:
             import torch
             import ultralytics
             step("Libraries", True,
                  f"python {sys.version.split()[0]}, gradio {gr.__version__}, "
                  f"ultralytics {ultralytics.__version__}, torch {torch.__version__}")
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             step("Libraries", False, str(e))
 
-        # 2. Weights file
+
         if os.path.exists(MODEL_PATH):
             mb = os.path.getsize(MODEL_PATH) / (1024 * 1024)
             step("best.pt found", True, f"{mb:.1f} MB")
         else:
             step("best.pt found", False, "upload best.pt to the Files tab")
 
-        # 3. Model loaded
+
         if model is not None:
             names = [_pretty(n) for n in model.names.values()]
             trained_size = getattr(model, "overrides", {}).get("imgsz", "?")
@@ -148,7 +148,7 @@ def run_self_test():
                  f"task={getattr(model, 'task', '?')}, trained image size={trained_size}, "
                  f"{len(names)} classes: {', '.join(names)}")
 
-            # 4. Class names match the 4 expected classes
+
             missing = sorted(set(map(_norm, EXPECTED_CLASSES)) - set(map(_norm, names)))
             if missing:
                 step("Class names match the expected 4 classes", False,
@@ -158,7 +158,7 @@ def run_self_test():
         else:
             step("Model loaded", False, load_error or "unknown error")
 
-        # 5. Dummy inference through the same code path as the Detect tab
+
         if model is not None:
             dummy = np.full((640, 640, 3), 127, dtype=np.uint8)
             t0 = time.time()
@@ -173,7 +173,7 @@ def run_self_test():
                  out[1].splitlines()[0] if isinstance(out[1], str) else "")
         else:
             step("Inference on a test image", False, "skipped, model not loaded")
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         step("Self-test crashed", False, str(e))
 
     lines.append("")
@@ -181,7 +181,7 @@ def run_self_test():
     return "\n".join(lines)
 
 
-# Load the model and run the self-test at startup (the report also shows in the Space Logs)
+
 load_model()
 STARTUP_REPORT = run_self_test()
 print("=== SELF-TEST AT STARTUP ===\n" + STARTUP_REPORT, flush=True)

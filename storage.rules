@@ -15,25 +15,21 @@ service firebase.storage {
         && request.resource.contentType.matches('image/.*');
     }
 
-    // Legacy detection images
     match /detections/{uid}/{allPaths=**} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isImageUpload(10);
     }
 
-    // Screening images captured/uploaded for saved screenings
     match /screenings/{uid}/{allPaths=**} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isImageUpload(10);
     }
 
-    // User profile photos
     match /users/{uid}/{allPaths=**} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isImageUpload(5);
     }
 
-    // Farm-related images (optional)
     match /farms/{uid}/{allPaths=**} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isImageUpload(10);

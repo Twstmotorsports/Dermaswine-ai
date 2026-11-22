@@ -140,9 +140,9 @@ export default function Detect() {
     router.push('/Camera');
   };
 
-  /* ------------------------------------------------------------ */
-  /* Consent gate                                                 */
-  /* ------------------------------------------------------------ */
+  
+  
+  
   if (!consented) {
     return (
       <ScrollView
@@ -199,9 +199,9 @@ export default function Detect() {
     );
   }
 
-  /* ------------------------------------------------------------ */
-  /* Detection options                                            */
-  /* ------------------------------------------------------------ */
+  
+  
+  
   return (
     <View style={styles.screen}>
       <ScrollView

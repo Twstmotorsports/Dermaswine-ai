@@ -1,19 +1,19 @@
-/**
- * Firebase service for DermaSwine AI.
- *
- * Centralizes Firebase initialization and every app data operation:
- * - Authentication (sign in/up/out, session subscription)
- * - Detection history (create/read/update/delete/subscribe/clear)
- * - Contact messages (create, with explicit handling for restricted operations)
- * - Optional Firebase Storage uploads
- *
- * Configuration is read from EXPO_PUBLIC_FIREBASE_* env vars with safe defaults
- * for the current dermaswine-ai project so local/dev builds work out of the box.
- *
- * History backend:
- * - local (default): AsyncStorage, works offline/rule-free for guests and users
- * - firestore: Cloud Firestore, requires deployed rules and authenticated access
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
@@ -52,9 +52,9 @@ import {
 } from 'firebase/storage';
 import { createAuth } from './authPersistence';
 
-/* ------------------------------------------------------------------ */
-/* Configuration & initialization                                       */
-/* ------------------------------------------------------------------ */
+
+
+
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: 'AIzaSyBKzKoMljDGU5ELbKPzskP2bJxBNLd8_QE',
@@ -69,7 +69,7 @@ const DEFAULT_FIREBASE_CONFIG = {
 const env = (key, fallback = '') =>
   String(process.env[key] ?? fallback ?? '').trim();
 
-// Firebase app configuration (env-first, project defaults as fallback).
+
 export const firebaseConfig = {
   apiKey: env('EXPO_PUBLIC_FIREBASE_API_KEY', DEFAULT_FIREBASE_CONFIG.apiKey),
   authDomain: env(
@@ -106,7 +106,7 @@ const hasCoreFirebaseConfig = Boolean(
     firebaseConfig.appId
 );
 
-// Storage is optional while image uploads are disabled.
+
 export const isFirebaseConfigured = Boolean(
   hasCoreFirebaseConfig && (!isImageStorageEnabled || firebaseConfig.storageBucket)
 );
@@ -123,7 +123,7 @@ if (isFirebaseConfigured) {
   db = getFirestore(app);
   storage = firebaseConfig.storageBucket ? getStorage(app) : null;
 
-  // Analytics is supported on web and some environments; never block app init.
+  
   void isAnalyticsSupported()
     .then((supported) => {
       if (!supported || !app) return;
@@ -138,9 +138,9 @@ if (isFirebaseConfigured) {
     });
 }
 
-/* ------------------------------------------------------------------ */
-/* Shared helpers                                                      */
-/* ------------------------------------------------------------------ */
+
+
+
 
 const ok = (data = {}) => ({ success: true, ...data });
 const fail = (error, extra = {}) => ({

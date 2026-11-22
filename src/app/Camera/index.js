@@ -310,7 +310,7 @@ export default function CameraScreen() {
     ? colors.accent
     : colors.warning;
 
-  /* Consent gate - protects direct links into the camera. */
+  
   if (!consented) {
     return (
       <SafeAreaView style={styles.center} edges={['top', 'bottom']}>

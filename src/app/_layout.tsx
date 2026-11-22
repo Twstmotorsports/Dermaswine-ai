@@ -8,7 +8,7 @@ import { isFirebaseConfigured } from '../services/FirebaseService';
 import AnimatedLaunchScreen from '../components/AnimatedLaunchScreen';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {
-  // Ignore if the native splash screen is already controlled.
+  
 });
 
 export default function RootLayout() {
@@ -21,11 +21,11 @@ export default function RootLayout() {
 
     const prepare = async () => {
       try {
-        // Keep the native splash only until the JS tree is ready, then show
-        // the in-app animated launch experience.
+        
+        
         await SplashScreen.hideAsync();
       } catch {
-        // Ignore splash errors; the animated launch can still render.
+        
       } finally {
         if (mounted) setAppReady(true);
       }

@@ -1,9 +1,9 @@
-/**
- * Native Firebase Auth setup.
- *
- * React Native has no localStorage, so the session is persisted with
- * AsyncStorage. Metro picks `authPersistence.web.js` for web builds.
- */
+
+
+
+
+
+
 import {
   initializeAuth,
   getAuth,
@@ -17,7 +17,7 @@ export const createAuth = (app) => {
       persistence: getReactNativePersistence(ReactNativeAsyncStorage),
     });
   } catch {
-    // Fast Refresh can re-run this module after Auth is already initialized.
+    
     return getAuth(app);
   }
 };

@@ -3,11 +3,11 @@ import { View, Text, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '../theme';
 
-/**
- * DermaSwine AI brand mark.
- * A stylized pig snout inside a diagnostic cross with an AI badge.
- * The wordmark spells the app title, so the logo always references it.
- */
+
+
+
+
+
 export default function Logo({ size = 96, showWordmark = true, light = false }) {
   const scale = size / 96;
   return (

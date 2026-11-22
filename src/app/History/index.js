@@ -81,7 +81,7 @@ export default function History() {
     const unsubscribeAuth = subscribeToAuth((nextUser) => {
       setUser(nextUser);
       unsubscribeScreenings();
-      // Screenings are stored locally for guests and synced for signed-in users.
+      
       setLoading(true);
       unsubscribeScreenings = subscribeToScreenings((nextItems) => {
         setItems(nextItems || []);

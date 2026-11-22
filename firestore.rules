@@ -14,13 +14,11 @@ service cloud.firestore {
       return value is string && value.size() <= max;
     }
 
-    // User profile document (auto-created/synced by the app)
     match /users/{userId} {
       allow read, create, update: if isOwner(userId);
       allow delete: if false;
     }
 
-    // Farm records owned by a user
     match /farms/{farmId} {
       allow read, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
       allow create: if signedIn()
@@ -32,7 +30,6 @@ service cloud.firestore {
         && isString(request.resource.data.name, 120);
     }
 
-    // Individual pig records owned by a user (and linked to a farm)
     match /pigs/{pigId} {
       allow read, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
       allow create: if signedIn()
@@ -44,7 +41,6 @@ service cloud.firestore {
         && request.resource.data.ownerId == resource.data.ownerId;
     }
 
-    // Screening records (detailed results + image metadata)
     match /screenings/{screeningId} {
       allow read, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
       allow create: if signedIn()
@@ -57,7 +53,6 @@ service cloud.firestore {
         && request.resource.data.ownerId == resource.data.ownerId;
     }
 
-    // Generated reports/summaries per user
     match /reports/{reportId} {
       allow read, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
@@ -66,7 +61,6 @@ service cloud.firestore {
         && request.resource.data.ownerId == resource.data.ownerId;
     }
 
-    // Legacy detection records (kept for backward compatibility)
     match /detections/{detectionId} {
       allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
       allow create: if signedIn()
@@ -80,8 +74,6 @@ service cloud.firestore {
         && request.resource.data.confidence is number;
     }
 
-    // Contact form messages. Anyone may submit a validated message, but only
-    // the Firebase console / Admin SDK can read them.
     match /messages/{messageId} {
       allow create: if request.resource.data.keys().hasAll([
           'name', 'email', 'message', 'userId', 'createdAt'

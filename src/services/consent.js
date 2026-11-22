@@ -1,10 +1,10 @@
-/**
- * Screening consent gate.
- *
- * The app must collect explicit consent before opening the live camera or
- * analyzing an uploaded image. Consent is held for the current app session;
- * users are asked again on the next launch.
- */
+
+
+
+
+
+
+
 let consented = false;
 
 export const hasConsent = () => consented;

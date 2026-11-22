@@ -121,7 +121,7 @@ export default function Results() {
           <View style={styles.backSpacer} />
         </View>
 
-        {/* Image + top prediction */}
+        {}
         <View style={styles.imageCard}>
           {displayImageUri ? (
             <Image

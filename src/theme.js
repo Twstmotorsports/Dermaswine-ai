@@ -1,12 +1,12 @@
-/**
- * DermaSwine AI design tokens.
- *
- * Brand palette:
- *   #166534  deep green   - primary text accents, headers
- *   #22C55E  vivid green  - primary actions
- *   #DCFCE7  mint         - soft surfaces, badges
- *   #F8FAF7  off-white    - app background
- */
+
+
+
+
+
+
+
+
+
 export const colors = {
   primary: '#166534',
   primaryDark: '#14532D',

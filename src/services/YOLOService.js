@@ -1,21 +1,21 @@
-/**
- * YOLOv8 inference service for DermaSwine AI.
- *
- * Default path: the Hugging Face Gradio Space configured with
- * EXPO_PUBLIC_HF_SPACE_URL. The Space exposes /detect, which accepts an image
- * and a confidence threshold and returns an annotated image, a verdict, and
- * per-class confidence lines.
- *
- * Optional paths:
- *   - Hosted FastAPI backend via EXPO_PUBLIC_INFERENCE_URL (takes precedence).
- *   - On-device ONNX Runtime adapter (see the commented block in detect()).
- *
- * The model is trained with 4 classes:
- *   healthy, exudative_epidermitis, sarcoptic_mange, swine_pox
- *
- * There is no local mock/placeholder classifier. If no inference service is
- * configured, `detect()` throws a configuration error.
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 import { Platform } from 'react-native';
 
@@ -26,16 +26,16 @@ export const CLASS_NAMES = [
   'swine_pox',
 ];
 
-/**
- * Optional self-hosted FastAPI service exposing POST /predict. When set, it
- * takes precedence over the Hugging Face Space.
- */
+
+
+
+
 const INFERENCE_URL = (process.env.EXPO_PUBLIC_INFERENCE_URL || '').trim();
 
-/**
- * Hugging Face Gradio Space used for object detection by default. Accepts
- * either the Space page URL or its direct *.hf.space URL.
- */
+
+
+
+
 const normalizeSpaceUrl = (value) => {
   const raw = String(value || '')
     .trim()
@@ -254,7 +254,7 @@ const callHuggingFaceSpace = async (imageUri) => {
   const timeout = setTimeout(() => controller.abort(), 180000);
 
   try {
-    // 1. Upload the local image to the Space and get its temporary path.
+    
     const uploadForm = new FormData();
     await appendImage(uploadForm, imageUri, 'files');
     const uploadResponse = await postMultipart(
@@ -286,7 +286,7 @@ const callHuggingFaceSpace = async (imageUri) => {
       throw new Error('The AI service did not return an uploaded image path.');
     }
 
-    // 2. Start the /detect job.
+    
     const startResponse = await fetch(
       `${HF_SPACE_URL}/gradio_api/call/v2/detect`,
       {
@@ -318,7 +318,7 @@ const callHuggingFaceSpace = async (imageUri) => {
       throw new Error('The AI service did not return a detection job id.');
     }
 
-    // 3. Read the result event stream.
+    
     const streamResponse = await fetch(
       `${HF_SPACE_URL}/gradio_api/call/detect/${eventId}`,
       { signal: controller.signal }
@@ -340,7 +340,7 @@ const callHuggingFaceSpace = async (imageUri) => {
       try {
         detail = JSON.parse(detail);
       } catch {
-        // Keep the raw error text.
+        
       }
       throw new Error(
         `The AI service returned an error${
@@ -477,82 +477,82 @@ const callFastApiInference = async (imageUri) => {
   }
 };
 
-// const INPUT_SIZE = 640;
-// let ort = null;
-// let session = null;
+
+
+
 
 export const initYOLOv8 = async () => {
-  // REAL INFERENCE (uncomment after adding onnxruntime-react-native):
-  //
-  // if (session) return session;
-  // ort = require('onnxruntime-react-native');
-  // const { Asset } = require('expo-asset');
-  // const asset = Asset.fromModule(require('../../assets/models/best.onnx'));
-  // await asset.downloadAsync();
-  // session = await ort.InferenceSession.create(asset.localUri, {
-  //   executionProviders: ['cpu'],
-  // });
-  // return session;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   return null;
 };
 
-/**
- * Run detection on an image.
- *
- * @param {string} imageUri local file uri from the camera or gallery
- * @returns {Promise<{
- *   label: string,
- *   confidence: number,
- *   bbox: number[],
- *   alternatives: Array<{label: string, confidence: number}>,
- *   annotatedImageUrl: string | null
- * }>}
- */
+
+
+
+
+
+
+
+
+
+
+
+
 export const detect = async (imageUri) => {
-  // Self-hosted FastAPI service, when configured, takes precedence.
+  
   if (INFERENCE_URL) {
     return callFastApiInference(imageUri);
   }
 
-  // Default production path: Hugging Face Gradio Space object detection.
+  
   if (HF_SPACE_URL) {
     return callHuggingFaceSpace(imageUri);
   }
 
-  // ON-DEVICE INFERENCE (uncomment after adding the trained model and a
-  // custom development build):
-  //
-  // const { ImageManipulator, SaveFormat } = require('expo-image-manipulator');
-  // const context = ImageManipulator.manipulate(imageUri, {
-  //   maxWidth: INPUT_SIZE,
-  //   maxHeight: INPUT_SIZE,
-  // });
-  // context.resize({ width: INPUT_SIZE, height: INPUT_SIZE });
-  // const rendered = await context.renderAsync();
-  // const { base64 } = await rendered.saveAsync({
-  //   format: SaveFormat.JPEG,
-  //   base64: true,
-  //   compress: 0.9,
-  // });
-  // const pixels = decodeJpegToCHW(base64); // jpeg-js decode + ImageNet normalize
-  // const tensor = new ort.Tensor('float32', pixels, [1, 3, INPUT_SIZE, INPUT_SIZE]);
-  // const outputs = await session.run({ images: tensor });
-  // return parseYoloOutput(outputs); // top-k softmax + class probabilities
-  //
-  // parseYoloOutput maps the output tensor to per-class probabilities. For a
-  // YOLOv8-cls export the output is [1, num_classes]; for a YOLOv8 detect
-  // export it is [1, 4 + num_classes, anchors] and boxes need NMS. Either way,
-  // return the highest-scoring class plus the next two as alternatives.
-  // Add `jpeg-js` and `expo-image-manipulator` with `npx expo install`.
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   throw new Error(
     'No inference service is configured. Set EXPO_PUBLIC_HF_SPACE_URL or EXPO_PUBLIC_INFERENCE_URL.'
   );
 };
 
-/* ------------------------------------------------------------------ */
-/* Disease knowledge base                                              */
-/* ------------------------------------------------------------------ */
+
+
+
 
 export const DISEASE_INFO = {
   healthy: {
@@ -635,10 +635,10 @@ export const getRecommendations = (disease) => {
 
 export const FEATURED_CONDITIONS = Object.values(DISEASE_INFO);
 
-/**
- * Compact snapshot stored with a detection so the History screen can show the
- * guidance that belonged to that result even if the knowledge base changes.
- */
+
+
+
+
 export const getRecommendationSnapshot = (disease) => {
   const info = getRecommendations(disease);
   return {

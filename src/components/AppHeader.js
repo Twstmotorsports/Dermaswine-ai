@@ -11,10 +11,10 @@ import {
   logOut,
 } from '../services/FirebaseService';
 
-/**
- * Top navigation bar shown on every tab.
- * Brand on the left, authentication action on the right.
- */
+
+
+
+
 export default function AppHeader() {
   const router = useRouter();
   const insets = useSafeAreaInsets();

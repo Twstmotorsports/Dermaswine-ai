@@ -32,7 +32,7 @@ ALLOWED_ORIGINS = [
     for origin in os.getenv("ALLOWED_ORIGINS", "*").split(",")
     if origin.strip()
 ]
-MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 CLASS_IDS = {
     "healthy": "healthy",
@@ -57,7 +57,7 @@ def load_model():
             model_error = f"No model file found at {MODEL_PATH}."
             return
         model = YOLO(MODEL_PATH)
-    except Exception as exc:  # pragma: no cover - startup diagnostics
+    except Exception as exc:
         model_error = str(exc)
         model = None
 
@@ -115,7 +115,7 @@ def rank_from_probs(result):
         label = normalize_label(class_name(result.names, index))
         if label:
             output.append({"label": label, "confidence": round(float(score), 4)})
-    # Keep one row per app class, highest score first.
+
     deduped = {}
     for item in output:
         deduped.setdefault(item["label"], item)

@@ -68,12 +68,12 @@ export default function Home() {
 
   useEffect(() => {
     let unsubscribeDetections = () => {};
-    // Re-subscribe whenever the signed-in user changes so the history query
-    // runs with the restored Firebase uid, not the initial anonymous one.
+    
+    
     const unsubscribeAuth = subscribeToAuth((nextUser) => {
       unsubscribeDetections();
-      // Local history is keyed per device and works for guests. Firestore
-      // history needs an authenticated uid for ownership rules.
+      
+      
       if (!nextUser && historyBackend !== 'local') {
         setRecent([]);
         return;
@@ -111,9 +111,9 @@ export default function Home() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* ---------------------------------------------------------- */}
-      {/* Hero                                                       */}
-      {/* ---------------------------------------------------------- */}
+      {}
+      {}
+      {}
       <LinearGradient
         colors={[colors.primaryDeep, colors.primary, colors.accent]}
         start={{ x: 0, y: 0 }}
@@ -172,9 +172,9 @@ export default function Home() {
         </View>
       </LinearGradient>
 
-      {/* ---------------------------------------------------------- */}
-      {/* Key benefits                                               */}
-      {/* ---------------------------------------------------------- */}
+      {}
+      {}
+      {}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionEyebrow}>WHY DERMASWINE AI</Text>
         <Text style={styles.sectionTitle}>Built for timely, informed decisions</Text>
@@ -192,9 +192,9 @@ export default function Home() {
         ))}
       </View>
 
-      {/* ---------------------------------------------------------- */}
-      {/* How it works                                               */}
-      {/* ---------------------------------------------------------- */}
+      {}
+      {}
+      {}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionEyebrow}>HOW IT WORKS</Text>
         <Text style={styles.sectionTitle}>Three steps from image to insight</Text>
@@ -225,9 +225,9 @@ export default function Home() {
         </TouchableOpacity>
       </View>
 
-      {/* ---------------------------------------------------------- */}
-      {/* Featured skin conditions                                   */}
-      {/* ---------------------------------------------------------- */}
+      {}
+      {}
+      {}
       <View style={styles.sectionHeaderRow}>
         <View>
           <Text style={styles.sectionEyebrow}>FEATURED CONDITIONS</Text>
