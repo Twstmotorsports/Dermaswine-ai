@@ -26,9 +26,9 @@ def ffmpeg(*args):
 
 def verify_narration_track(plan, tracks, output):
     with wave.open(str(output), 'wb') as new:
-        for _, track, start, first, last in plan:
+        for i, (_, track, start, first, last) in enumerate(plan):
             with wave.open(str(tracks[track]), 'rb') as original:
-                if not new.getnchannels():
+                if i == 0:
                     new.setparams(original.getparams())
                 assert original.getframerate() % FPS == 0
                 samples = original.getframerate() // FPS

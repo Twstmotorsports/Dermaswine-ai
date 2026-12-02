@@ -145,10 +145,8 @@ try {
       await at(.45); await tap(tab('Open Live Camera'));
       await text('Camera access needed').waitFor();
       await at(1.65);
-      await Promise.all([
-        tap(text('Grant Camera Permission')),
-        at(1.95).then(() => context.grantPermissions(['camera'], { origin })),
-      ]);
+      await context.grantPermissions(['camera'], { origin });
+      if (await text('Grant Camera Permission').isVisible()) await tap(text('Grant Camera Permission'));
       await text('Center the affected skin inside the frame').waitFor();
       await page.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
       await tab('Switch camera').waitFor();
