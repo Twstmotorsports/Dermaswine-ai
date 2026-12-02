@@ -1,0 +1,12 @@
+{
+  "name": "dermaswine-actual-screen-capture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node capture-local.mjs --check",
+    "capture": "node capture-local.mjs --capture"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

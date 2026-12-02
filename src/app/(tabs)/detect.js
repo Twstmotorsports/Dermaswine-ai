@@ -1,0 +1,1013 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  Image,
+} from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import {
+  Accordion,
+  AppText,
+  Button,
+  Card,
+  LoadingOverlay,
+} from '../../components/ui';
+import { radius, spacing } from '../../theme';
+import { useAppTheme } from '../../services/themeMode';
+import {
+  detect,
+  getRecommendations,
+  getRecommendationSnapshot,
+} from '../../services/YOLOService';
+import {
+  getCurrentUser,
+  historyBackend,
+  subscribeToAuth,
+  subscribeToFarms,
+  subscribeToPigs,
+  saveScreeningRecord,
+} from '../../services/FirebaseService';
+import {
+  hasConsent,
+  giveConsent,
+  revokeConsent,
+} from '../../services/consent';
+import {
+  isDemoMode,
+  subscribeToDemoMode,
+  subscribeToDemoFarms,
+  subscribeToDemoPigs,
+  runDemoDetection,
+  saveDemoScreening,
+} from '../../services/demoMode';
+import { showNotice } from '../../utils/dialog';
+import { SAMPLE_PHOTOS } from '../../data/samplePhotos';
+
+const AGE_GROUPS = ['Piglet', 'Weaner', 'Grower', 'Finisher', 'Sow / Boar'];
+const BEHAVIOR_SIGNS = [
+  'Itching / Rubbing',
+  'Crusting / Scabs',
+  'Redness',
+  'Greasy skin',
+  'Lethargy',
+];
+
+const COMPACT_CONSENT_POINTS = [
+  'Images are used only for swine skin disease screening.',
+  'Capture close-up swine skin only. No human faces.',
+  'Images and results are saved with an alphanumeric record ID.',
+  'Results are preliminary and are not a veterinary diagnosis.',
+  'You can delete records or withdraw consent at any time.',
+];
+
+const pickRandomSample = () =>
+  SAMPLE_PHOTOS[Math.floor(Math.random() * SAMPLE_PHOTOS.length)];
+
+export default function Detect() {
+  const router = useRouter();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const [consented, setConsented] = useState(hasConsent());
+  const [checked, setChecked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [user, setUser] = useState(getCurrentUser());
+  const [demo, setDemo] = useState(isDemoMode());
+  const [farms, setFarms] = useState([]);
+  const [pigs, setPigs] = useState([]);
+  const [selectedFarmId, setSelectedFarmId] = useState('');
+  const [selectedPigDocId, setSelectedPigDocId] = useState('');
+  const [ageGroup, setAgeGroup] = useState('');
+  const [selectedSigns, setSelectedSigns] = useState([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setConsented(hasConsent());
+    }, [])
+  );
+
+  useEffect(() => subscribeToDemoMode(setDemo), []);
+
+  useEffect(() => {
+    let unsubFarms = () => {};
+    let unsubPigs = () => {};
+
+    if (demo) {
+      unsubFarms = subscribeToDemoFarms((nextFarms) => {
+        setFarms(nextFarms);
+        setSelectedFarmId((prev) =>
+          nextFarms.some((f) => f.id === prev) ? prev : ''
+        );
+      });
+      unsubPigs = subscribeToDemoPigs((nextPigs) => {
+        setPigs(nextPigs);
+        setSelectedPigDocId((prev) =>
+          nextPigs.some((p) => p.id === prev) ? prev : ''
+        );
+      });
+      return () => {
+        unsubFarms();
+        unsubPigs();
+      };
+    }
+
+    const unsubAuth = subscribeToAuth((nextUser) => {
+      setUser(nextUser);
+      unsubFarms();
+      unsubPigs();
+      setSelectedFarmId('');
+      setSelectedPigDocId('');
+      unsubFarms = subscribeToFarms(setFarms);
+      unsubPigs = subscribeToPigs(setPigs);
+    });
+
+    return () => {
+      unsubAuth?.();
+      unsubFarms?.();
+      unsubPigs?.();
+    };
+  }, [demo]);
+
+  const farmPigs = useMemo(
+    () => pigs.filter((p) => !selectedFarmId || p.farmId === selectedFarmId),
+    [pigs, selectedFarmId]
+  );
+
+  const selectedFarm = useMemo(
+    () => farms.find((f) => f.id === selectedFarmId) || null,
+    [farms, selectedFarmId]
+  );
+  const selectedPig = useMemo(
+    () => pigs.find((p) => p.id === selectedPigDocId) || null,
+    [pigs, selectedPigDocId]
+  );
+
+  const acceptConsent = () => {
+    if (!checked) {
+      showNotice(
+        'Consent required',
+        'Please confirm that you understand how images and results are used.'
+      );
+      return;
+    }
+    giveConsent();
+    setConsented(true);
+  };
+
+  const toggleSign = (sign) => {
+    setSelectedSigns((prev) =>
+      prev.includes(sign) ? prev.filter((s) => s !== sign) : [...prev, sign]
+    );
+  };
+
+  const fieldNotes = useMemo(() => {
+    const parts = [];
+    if (ageGroup) parts.push(`Age: ${ageGroup}`);
+    if (selectedSigns.length > 0) parts.push(`Signs: ${selectedSigns.join(', ')}`);
+    return parts.join(' | ');
+  }, [ageGroup, selectedSigns]);
+
+  const analyze = async (uri = '') => {
+    setBusy(true);
+    try {
+      const result = demo ? await runDemoDetection() : await detect(uri);
+      const info = getRecommendations(result.label);
+
+      const payload = {
+        imageUri: uri,
+        annotatedImageUrl: result.annotatedImageUrl || '',
+        predictedDisease: result.label,
+        diseaseTitle: info.title,
+        confidence: result.confidence,
+        alternatives: result.alternatives || [],
+        recommendation: getRecommendationSnapshot(result.label),
+        screeningStatus: demo ? 'Demo' : 'Completed',
+        imageSource: demo ? 'demo' : 'uploaded',
+        farmId: selectedFarm?.id || '',
+        farmName: selectedFarm?.name || '',
+        farmIdentification: selectedFarm?.farmIdentification || '',
+        pigDocId: selectedPig?.id || '',
+        pigId: selectedPig?.pigId || '',
+        notes: fieldNotes,
+        userDisplayName: getCurrentUser()?.displayName || '',
+        userEmail: getCurrentUser()?.email || '',
+      };
+
+      const saved = demo
+        ? await saveDemoScreening(payload)
+        : await saveScreeningRecord(payload);
+
+      if (!saved?.success) throw new Error(saved?.error || 'Could not save the screening.');
+
+      router.push({
+        pathname: '/Results',
+        params: {
+          imageUri: saved.screening?.imageUri || uri,
+          annotatedImageUrl: result.annotatedImageUrl || '',
+          disease: result.label,
+          confidence: String(result.confidence),
+          alternatives: JSON.stringify(result.alternatives || []),
+          farmName: selectedFarm?.name || '',
+          pigId: selectedPig?.pigId || '',
+          screeningId: saved?.screening?.screeningId || '',
+          notes: fieldNotes,
+        },
+      });
+    } catch (error) {
+      showNotice('Analysis failed', error?.message || 'Could not analyze the image.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runSampleScan = async (sampleItem = null) => {
+    setBusy(true);
+    try {
+      const picked = sampleItem || pickRandomSample();
+      const base = await runDemoDetection();
+      const label = picked?.key || base.label;
+      const confidence = picked?.confidence || base.confidence;
+      const sampleImg = picked?.imageUri || '';
+      const otherLabels = ['healthy', 'exudative_epidermitis', 'sarcoptic_mange', 'swine_pox'].filter(
+        (k) => k !== label
+      );
+      const rest = Math.max(0.02, 1 - confidence);
+      const alt1 = Math.round(rest * 0.6 * 100) / 100;
+      const alt2 = Math.max(0.01, Math.round((rest - alt1) * 100) / 100);
+      const alternatives = [
+        { label: otherLabels[0], confidence: alt1 },
+        { label: otherLabels[1], confidence: alt2 },
+      ];
+
+      const info = getRecommendations(label);
+      const payload = {
+        imageUri: sampleImg,
+        annotatedImageUrl: sampleImg,
+        predictedDisease: label,
+        diseaseTitle: info.title,
+        confidence,
+        alternatives,
+        recommendation: getRecommendationSnapshot(label),
+        screeningStatus: 'Demo',
+        imageSource: 'sample',
+        farmId: selectedFarm?.id || '',
+        farmName: selectedFarm?.name || '',
+        farmIdentification: selectedFarm?.farmIdentification || '',
+        pigDocId: selectedPig?.id || '',
+        pigId: selectedPig?.pigId || '',
+        notes: fieldNotes,
+        userDisplayName: getCurrentUser()?.displayName || '',
+        userEmail: getCurrentUser()?.email || '',
+      };
+
+      const saved = await saveDemoScreening(payload);
+
+      router.push({
+        pathname: '/Results',
+        params: {
+          imageUri: sampleImg,
+          annotatedImageUrl: sampleImg,
+          disease: label,
+          confidence: String(confidence),
+          alternatives: JSON.stringify(alternatives),
+          farmName: selectedFarm?.name || '',
+          pigId: selectedPig?.pigId || '',
+          screeningId: saved?.screening?.screeningId || 'DEMO-SAMPLE',
+          notes: fieldNotes,
+          box: picked?.box ? JSON.stringify(picked.box) : '',
+        },
+      });
+    } catch (error) {
+      showNotice('Sample scan failed', error?.message || 'Could not run sample scan.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const uploadPhoto = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+      });
+      if (!result.canceled && result.assets?.length) {
+        await analyze(result.assets[0].uri);
+      }
+    } catch (error) {
+      showNotice('Upload failed', error?.message || 'Could not open image library.');
+    }
+  };
+
+  const openCamera = () => {
+    router.push({
+      pathname: '/Camera',
+      params: {
+        farmId: selectedFarm?.id || '',
+        farmName: selectedFarm?.name || '',
+        farmIdentification: selectedFarm?.farmIdentification || '',
+        pigDocId: selectedPig?.id || '',
+        pigId: selectedPig?.pigId || '',
+      },
+    });
+  };
+
+  if (!consented) {
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.consentHeader}>
+          <View style={styles.consentIcon}>
+            <Ionicons name="shield-checkmark-outline" size={26} color={colors.primary} />
+          </View>
+          <AppText variant="pageTitle" align="center" style={styles.consentTitle}>
+            Screening Consent
+          </AppText>
+          <AppText
+            variant="supporting"
+            color={colors.textMuted}
+            align="center"
+            style={styles.consentSub}
+          >
+            RA 10173 compliant · Capture close-up swine skin only (no human faces).
+          </AppText>
+        </View>
+
+        <Card style={styles.consentCard} padding={14}>
+          {COMPACT_CONSENT_POINTS.map((point) => (
+            <View key={point} style={styles.consentPoint}>
+              <Ionicons name="checkmark" size={16} color={colors.healthy} style={styles.pointIcon} />
+              <AppText variant="caption" color={colors.textSecondary} style={styles.pointText}>
+                {point}
+              </AppText>
+            </View>
+          ))}
+        </Card>
+
+        <Pressable
+          style={styles.checkRow}
+          onPress={() => setChecked((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked }}
+        >
+          <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
+            {checked ? <Ionicons name="checkmark" size={15} color={colors.white} /> : null}
+          </View>
+          <AppText variant="supporting" color={colors.text} style={styles.checkText}>
+            I understand and consent to image capture, analysis, and storage for
+            swine skin disease screening.
+          </AppText>
+        </Pressable>
+
+        <Button
+          label="I Agree & Continue"
+          onPress={acceptConsent}
+          disabled={!checked}
+          style={styles.consentBtn}
+        />
+
+        <AppText variant="caption" color={colors.textMuted} align="center" style={styles.footnote}>
+          You can withdraw consent at any time from this screen.
+        </AppText>
+      </ScrollView>
+    );
+  }
+
+  return (
+    <View style={styles.screen}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.titleRow}>
+          <AppText variant="pageTitle" style={styles.pageTitle} numberOfLines={1}>
+            New Screening
+          </AppText>
+          <Pressable
+            onPress={() => {
+              revokeConsent();
+              setConsented(false);
+              setChecked(false);
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            style={styles.consentPill}
+          >
+            <Ionicons name="shield-checkmark" size={13} color={colors.primary} />
+            <AppText variant="label" color={colors.danger} style={styles.withdrawText}>
+              Withdraw
+            </AppText>
+          </Pressable>
+        </View>
+
+        {/* Clear 3-Step Screening Flow Indicator */}
+        <View style={styles.stepStrip}>
+          <View style={styles.stepItem}>
+            <Ionicons name="checkmark-circle" size={15} color={colors.healthy} />
+            <AppText variant="caption" color={colors.primary}>
+              1. Consent
+            </AppText>
+          </View>
+          <Ionicons name="chevron-forward" size={13} color={colors.textSoft} />
+          <View style={styles.stepItem}>
+            <View style={[styles.stepNum, (selectedFarm || fieldNotes) && styles.stepNumDone]}>
+              <AppText variant="label" color={colors.white} style={styles.stepNumText}>
+                2
+              </AppText>
+            </View>
+            <AppText variant="caption" color={colors.textSecondary}>
+              Context
+            </AppText>
+          </View>
+          <Ionicons name="chevron-forward" size={13} color={colors.textSoft} />
+          <View style={styles.stepItem}>
+            <View style={styles.stepNum}>
+              <AppText variant="label" color={colors.white} style={styles.stepNumText}>
+                3
+              </AppText>
+            </View>
+            <AppText variant="caption" color={colors.text}>
+              Capture
+            </AppText>
+          </View>
+        </View>
+
+        {selectedPig ? (
+          <Card variant="tinted" padding={12} style={styles.linkedBanner}>
+            <View style={styles.linkedRow}>
+              <View style={[styles.linkedIcon, { backgroundColor: colors.surface }]}>
+                <Ionicons name="location-outline" size={17} color={colors.primary} />
+              </View>
+              <View style={styles.flex1}>
+                <AppText variant="caption" color={colors.textMuted}>
+                  Linked to
+                </AppText>
+                <AppText variant="bodyStrong" numberOfLines={1}>
+                  {[selectedFarm?.name, `Pig ${selectedPig.pigId}`].filter(Boolean).join(' · ')}
+                </AppText>
+              </View>
+            </View>
+          </Card>
+        ) : null}
+
+        {/* Primary Screening Methods */}
+        <View style={styles.methodGrid}>
+          <Card
+            style={styles.methodCard}
+            padding={16}
+            onPress={busy ? undefined : openCamera}
+            accessibilityLabel="Open Live Camera"
+          >
+            <View style={[styles.methodIcon, styles.methodIconPrimary]}>
+              <Ionicons name="camera-outline" size={23} color={colors.white} />
+            </View>
+            <AppText variant="cardTitle" style={styles.methodTitle}>
+              Live Camera
+            </AppText>
+            <AppText variant="caption" color={colors.textMuted} style={styles.methodSub}>
+              Auto-scan every 3s
+            </AppText>
+          </Card>
+
+          <Card
+            style={styles.methodCard}
+            padding={16}
+            onPress={busy ? undefined : uploadPhoto}
+            accessibilityLabel="Upload Photo"
+          >
+            <View style={styles.methodIcon}>
+              <Ionicons name="images-outline" size={23} color={colors.primary} />
+            </View>
+            <AppText variant="cardTitle" style={styles.methodTitle}>
+              Upload Photo
+            </AppText>
+            <AppText variant="caption" color={colors.textMuted} style={styles.methodSub}>
+              From gallery
+            </AppText>
+          </Card>
+        </View>
+
+        {/* Try a sample photo (3rd capture method) */}
+        <Card style={styles.sampleCard} padding={14}>
+          <View style={styles.contextHeader}>
+            <AppText variant="cardTitle">Try a sample</AppText>
+            <AppText variant="caption" color={colors.textMuted}>
+              Tap to scan
+            </AppText>
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.sampleRow}
+          >
+            {SAMPLE_PHOTOS.map((item) => (
+              <Pressable
+                key={item.id}
+                disabled={busy}
+                onPress={() => runSampleScan(item)}
+                style={({ pressed }) => [
+                  styles.sampleTile,
+                  { borderColor: colors.border },
+                  pressed && { opacity: 0.85, transform: [{ scale: 0.96 }] },
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={`Try sample: ${item.label}`}
+              >
+                <Image
+                  source={{ uri: item.imageUri }}
+                  style={styles.sampleThumb}
+                  resizeMode="cover"
+                />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </Card>
+
+        {demo && (
+          <Button
+            label="Run Sample Demo Scan"
+            icon="flask-outline"
+            variant="secondary"
+            onPress={() => runSampleScan()}
+            disabled={busy}
+            style={styles.demoScanBtn}
+          />
+        )}
+
+        {/* Optional Farm & Pig Context */}
+        <Card style={styles.contextCard} padding={16}>
+          <View style={styles.contextHeader}>
+            <View style={styles.contextHeaderLeft}>
+              <Ionicons name="leaf-outline" size={17} color={colors.primary} />
+              <AppText variant="cardTitle">Link Farm & Pig</AppText>
+            </View>
+            <AppText variant="caption" color={colors.textMuted}>
+              Optional
+            </AppText>
+          </View>
+
+          {selectedFarm || selectedPig ? (
+            <View style={styles.selectedSummary}>
+              <Ionicons name="checkmark-circle" size={15} color={colors.healthy} />
+              <AppText variant="caption" color={colors.primary} numberOfLines={1} style={styles.flex1}>
+                {[selectedFarm?.name, selectedPig ? `Pig ${selectedPig.pigId}` : '']
+                  .filter(Boolean)
+                  .join(' · ')}
+              </AppText>
+            </View>
+          ) : null}
+
+          {farms.length === 0 ? (
+            <Button
+              label="Register Farm & Pigs"
+              variant="secondary"
+              size="md"
+              iconRight="chevron-forward"
+              onPress={() => router.push('/FarmManagement')}
+              style={styles.registerBtn}
+            />
+          ) : (
+            <>
+              <View style={styles.wrapChips}>
+                <Pressable
+                  style={[styles.chip, !selectedFarmId && styles.chipActive]}
+                  onPress={() => {
+                    setSelectedFarmId('');
+                    setSelectedPigDocId('');
+                  }}
+                >
+                  <AppText
+                    variant="label"
+                    color={!selectedFarmId ? colors.white : colors.text}
+                  >
+                    No farm
+                  </AppText>
+                </Pressable>
+                {farms.map((farm) => {
+                  const active = selectedFarmId === farm.id;
+                  return (
+                    <Pressable
+                      key={farm.id}
+                      style={[styles.chip, active && styles.chipActive]}
+                      onPress={() => {
+                        setSelectedFarmId(farm.id);
+                        setSelectedPigDocId('');
+                      }}
+                    >
+                      <AppText
+                        variant="label"
+                        color={active ? colors.white : colors.text}
+                      >
+                        {farm.name}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {selectedFarmId ? (
+                <View style={styles.wrapChips}>
+                  <Pressable
+                    style={[styles.chip, !selectedPigDocId && styles.chipActive]}
+                    onPress={() => setSelectedPigDocId('')}
+                  >
+                    <AppText
+                      variant="label"
+                      color={!selectedPigDocId ? colors.white : colors.text}
+                    >
+                      No pig
+                    </AppText>
+                  </Pressable>
+                  {farmPigs.map((pig) => {
+                    const active = selectedPigDocId === pig.id;
+                    return (
+                      <Pressable
+                        key={pig.id}
+                        style={[styles.chip, active && styles.chipActive]}
+                        onPress={() => setSelectedPigDocId(pig.id)}
+                      >
+                        <AppText
+                          variant="label"
+                          color={active ? colors.white : colors.text}
+                        >
+                          {pig.pigId}
+                        </AppText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : null}
+            </>
+          )}
+        </Card>
+
+        {/* Optional Field Metadata (Age Group & Behavioral Signs) */}
+        <Accordion
+          title={fieldNotes ? 'Field Notes (Added)' : 'Field Notes (Optional)'}
+          icon="clipboard-outline"
+          style={styles.fieldNotesCard}
+        >
+          <AppText variant="label" color={colors.textMuted}>
+            Age group
+          </AppText>
+          <View style={styles.wrapChips}>
+            {AGE_GROUPS.map((group) => {
+              const active = ageGroup === group;
+              return (
+                <Pressable
+                  key={group}
+                  style={[styles.chip, active && styles.chipActive]}
+                  onPress={() => setAgeGroup(active ? '' : group)}
+                >
+                  <AppText
+                    variant="label"
+                    color={active ? colors.white : colors.text}
+                  >
+                    {group}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <AppText variant="label" color={colors.textMuted} style={styles.signsLabel}>
+            Observed signs
+          </AppText>
+          <View style={styles.wrapChips}>
+            {BEHAVIOR_SIGNS.map((sign) => {
+              const active = selectedSigns.includes(sign);
+              return (
+                <Pressable
+                  key={sign}
+                  style={[styles.chip, active && styles.chipActive]}
+                  onPress={() => toggleSign(sign)}
+                >
+                  <AppText
+                    variant="label"
+                    color={active ? colors.white : colors.text}
+                  >
+                    {sign}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Accordion>
+
+        {!user && (
+          <Card
+            variant="tinted"
+            padding={13}
+            style={styles.guestCard}
+            onPress={() => router.push('/Auth')}
+          >
+            <View style={styles.guestRow}>
+              <Ionicons name="cloud-upload-outline" size={17} color={colors.primary} />
+              <AppText variant="caption" color={colors.primary} style={styles.flex1}>
+                {historyBackend === 'local'
+                  ? 'Guest mode · Sign in to sync across devices'
+                  : 'Guest mode · Sign in to save to your account'}
+              </AppText>
+              <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+            </View>
+          </Card>
+        )}
+
+        <View style={styles.notice}>
+          <Ionicons name="alert-circle-outline" size={17} color={colors.warning} />
+          <AppText variant="caption" color={colors.warningText} style={styles.flex1}>
+            Preliminary screening only. Confirm with a licensed veterinarian.
+          </AppText>
+        </View>
+      </ScrollView>
+
+      <LoadingOverlay
+        visible={busy}
+        title="Analyzing image…"
+        subtitle="Running YOLOv8 swine skin screening"
+      />
+    </View>
+  );
+}
+
+const createStyles = (colors) => StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    paddingHorizontal: spacing.screen,
+    paddingTop: spacing.lg,
+    paddingBottom: 32,
+  },
+  flex1: {
+    flex: 1,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  stepStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    marginTop: 12,
+  },
+  stepItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  stepNum: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepNumDone: {
+    backgroundColor: colors.healthy,
+  },
+  stepNumText: {
+    fontSize: 10.5,
+  },
+  fieldNotesCard: {
+    marginTop: 12,
+  },
+  wrapChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 8,
+  },
+  signsLabel: {
+    marginTop: 14,
+  },
+  pageTitle: {
+    flex: 1,
+  },
+  consentPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.light,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  withdrawText: {
+    marginLeft: 4,
+    fontSize: 11.5,
+  },
+  methodGrid: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 18,
+  },
+  linkedBanner: {
+    marginTop: 12,
+  },
+  linkedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  linkedIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  methodCard: {
+    flex: 1,
+  },
+  methodIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.md,
+    backgroundColor: colors.light,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  methodIconPrimary: {
+    backgroundColor: colors.primary,
+  },
+  methodTitle: {
+    marginTop: 14,
+    fontSize: 16,
+  },
+  demoScanBtn: {
+    marginTop: 12,
+  },
+  sampleCard: {
+    marginTop: 12,
+  },
+  sampleRow: {
+    gap: 10,
+    paddingTop: 12,
+  },
+  sampleTile: {
+    width: 84,
+    height: 84,
+    borderRadius: 14,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  sampleThumb: {
+    width: '100%',
+    height: '100%',
+  },
+  methodSub: {
+    marginTop: 3,
+  },
+  contextCard: {
+    marginTop: 16,
+  },
+  contextHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  contextHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  contextHint: {
+    marginTop: 6,
+  },
+  selectedSummary: {
+    marginTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.lightAlt,
+    borderRadius: radius.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  registerBtn: {
+    marginTop: 12,
+  },
+  chipsRow: {
+    gap: 8,
+    paddingTop: 12,
+  },
+  chip: {
+    backgroundColor: colors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    minHeight: 36,
+    justifyContent: 'center',
+  },
+  chipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  guestCard: {
+    marginTop: 14,
+  },
+  guestRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 16,
+    backgroundColor: colors.warningBg,
+    borderRadius: radius.md,
+    padding: 13,
+    gap: 9,
+  },
+  consentHeader: {
+    alignItems: 'center',
+    marginTop: 0,
+  },
+  consentIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.md,
+    backgroundColor: colors.light,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  consentTitle: {
+    marginTop: 10,
+  },
+  consentSub: {
+    marginTop: 4,
+    maxWidth: 310,
+  },
+  consentCard: {
+    marginTop: 12,
+    gap: 8,
+  },
+  consentPoint: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  pointIcon: {
+    marginTop: 1,
+  },
+  pointText: {
+    flex: 1,
+    lineHeight: 18,
+  },
+  checkRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginTop: 12,
+    gap: 10,
+    minHeight: 44,
+    padding: 12,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  checkboxChecked: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  checkText: {
+    flex: 1,
+  },
+  consentBtn: {
+    marginTop: 14,
+  },
+  footnote: {
+    marginTop: 12,
+  },
+});

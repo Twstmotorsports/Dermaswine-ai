@@ -1,0 +1,14 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root=path.dirname(fileURLToPath(import.meta.url));
+const directory=path.join(root,'reference');
+await fs.mkdir(directory,{recursive:true});
+const source='https://upload.wikimedia.org/wikipedia/commons/d/db/Sarcoptic_mange_in_a_piglet.jpg';
+const response=await fetch(source,{headers:{'User-Agent':'DermaSwineDemo/1.0 (educational video asset download)'},signal:AbortSignal.timeout(30000)});
+if(!response.ok)throw new Error(`Reference download ${response.status}`);
+const data=Buffer.from(await response.arrayBuffer());
+if(data[0]!==0xff||data[1]!==0xd8)throw new Error('Expected JPEG');
+await fs.writeFile(path.join(directory,'skin-reference.jpg'),data);
+await fs.writeFile(path.join(directory,'credit.json'),JSON.stringify({title:'Sarcoptic mange in a piglet',author:'Wiki-Znachor',license:'CC0 1.0',source:'https://commons.wikimedia.org/wiki/File:Sarcoptic_mange_in_a_piglet.jpg',download:source},null,2));
+console.log('Downloaded CC0 reference image:',data.length,'bytes');

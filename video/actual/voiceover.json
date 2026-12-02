@@ -1,0 +1,14 @@
+[
+  {"start":0,"end":8,"screen":"Home","voice":"When you notice a change in a pig's skin, what do you do next?"},
+  {"start":8,"end":18,"screen":"Home","voice":"DermaSwine AI helps you screen a skin photo, understand the result, and keep it connected to your farm records."},
+  {"start":18,"end":34,"screen":"FarmManagement","voice":"Let's start with a farm. Add its name and identification, then register a pig. That pig ID gives the screening a clear connection to the animal you're checking."},
+  {"start":34,"end":46,"screen":"Detection consent","voice":"Before we continue, review how your image will be used, then give consent. The app sends images to a hosted AI service."},
+  {"start":46,"end":66,"screen":"Detection upload","voice":"Now choose the farm and pig, and tap Upload a Photo. Select a clear image of the skin. The app prepares it for hosted analysis. For the rest of this walkthrough, we'll use sample screening records."},
+  {"start":66,"end":87,"screen":"Results","voice":"This sample record shows the app's actual results screen. You can review the leading class and model confidence, with an image and alternatives when available. Confidence describes one prediction; it doesn't measure the system's overall accuracy."},
+  {"start":87,"end":104,"screen":"Results guidance","voice":"Scroll down for an overview, treatment information, management, and biosecurity guidance. This gives you context for a conversation with a veterinarian, who should confirm the finding and any treatment."},
+  {"start":104,"end":118,"screen":"FarmManagement updated","voice":"Back on the pig record, you can review its health status and latest screening reference. Linked screenings are designed to keep that information connected to the animal."},
+  {"start":118,"end":138,"screen":"History","voice":"You can come back to that result in Screening History. The record keeps the screening ID, date, farm, pig, confidence, and guidance together. Open it again whenever you need to review the details."},
+  {"start":138,"end":156,"screen":"Analytics","voice":"Once screenings are saved, the dashboard gives you an overview. You can review totals, suspected cases, pig status, and screening activity. These figures summarize the records you've collected; they don't represent a veterinary diagnosis."},
+  {"start":156,"end":170,"screen":"Camera","voice":"Here's the live camera screen, shown with a reference feed. You can pause or resume scanning, review history, and open result details when a prediction is available."},
+  {"start":170,"end":180,"screen":"Home closing","voice":"DermaSwine AI connects your screenings and farm records. Confirm findings with a veterinarian."}
+]
