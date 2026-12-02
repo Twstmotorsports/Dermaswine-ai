@@ -1,0 +1,18 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Segoe UI,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:08.00,Copy,,0,0,0,,{\pos(985,170)\fs26\b1\fsp3\1c&H394568&\fad(200,90)}DERMASWINE AI
+Dialogue: 0,00:00:00.09,00:00:08.00,Copy,,0,0,0,,{\move(1030,295,985,282,0,470)\fs103\b1\1c&H1a223b&\fad(250,90)}Back to
+Dialogue: 0,00:00:00.20,00:00:08.00,Copy,,0,0,0,,{\move(1030,421,985,408,0,470)\fs103\b1\1c&H2b449b&\fad(250,90)}the pen.
+Dialogue: 0,00:00:00.15,00:00:08.00,Copy,,0,0,0,,{\pos(985,603)\fs28\b1\1c&H394568&\fad(200,80)}Discuss findings with your veterinarian
+Dialogue: 0,00:00:00.15,00:00:02.35,Copy,,0,0,0,,{\pos(985,767)\1c&H1a223b&\fad(80,50)}Next time you’re back at that pen, you’ll
+Dialogue: 0,00:00:02.35,00:00:04.34,Copy,,0,0,0,,{\pos(985,767)\1c&H1a223b&\fad(80,50)}know what you saw and when. Bring the
+Dialogue: 0,00:00:04.34,00:00:06.44,Copy,,0,0,0,,{\pos(985,767)\1c&H1a223b&\fad(80,50)}record along when you talk to your vet.
+Dialogue: 0,00:00:00.00,00:00:08.00,Copy,,0,0,0,,{\pos(985,992)\1c&H2b449b&\p1\fscx0\t(0,8000,\fscx100)}m 0 0 l 700 0 700 3 0 3

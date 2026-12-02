@@ -1,0 +1,18 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Segoe UI,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:09.28,Copy,,0,0,0,,{\pos(135,171)\fs26\b1\fsp4\1c&Hbccbe8&\fad(300,80)}ANALYTICS
+Dialogue: 0,00:00:00.07,00:00:09.28,Copy,,0,0,0,,{\move(155,296,135,280,0,580)\fs113\b1\1c&Hdff1ff&\fad(450,70)}See the
+Dialogue: 0,00:00:00.16,00:00:09.28,Copy,,0,0,0,,{\move(155,423,135,407,0,580)\fs113\b1\1c&H91c6ff&\fad(450,70)}herd view.
+Dialogue: 0,00:00:00.15,00:00:09.00,Copy,,0,0,0,,{\pos(135,603)\fs23\b1\fsp2\1c&H91c6ff&\fad(140,80)}SAMPLE SCREENING
+Dialogue: 0,00:00:00.20,00:00:04.64,Copy,,0,0,0,,{\pos(135,770)\fs38\1c&Hdff1ff&\fad(130,95)}Analytics gives you a wider view. See how\Nmany screenings you’ve saved, how the
+Dialogue: 0,00:00:04.64,00:00:07.38,Copy,,0,0,0,,{\pos(135,770)\fs38\1c&Hdff1ff&\fad(130,95)}results break down, and what’s changed\Nover time.
+Dialogue: 0,00:00:00.00,00:00:09.28,Copy,,0,0,0,,{\pos(135,987)\1c&H91c6ff&\alpha&H55&\p1}m 0 0 l 690 0 690 2 0 2
+Dialogue: 0,00:00:00.00,00:00:09.28,Copy,,0,0,0,,{\pos(135,987)\1c&H91c6ff&\p1\fscx0\t(0,9000,\fscx100)}m 0 0 l 690 0 690 4 0 4

@@ -1,0 +1,46 @@
+1
+00:00:00,200 --> 00:00:07,304
+It’s morning rounds, and one pig has a rough patch you
+don’t remember seeing yesterday. That’s where
+DermaSwine AI comes in.
+
+2
+00:00:09,300 --> 00:00:15,636
+Start with the farm and the pig. Now you’ve got the right
+animal in front of you, and a place to keep what you find.
+
+3
+00:00:19,200 --> 00:00:26,112
+Open Scan and review the image consent. Once you agree,
+you can use the live camera or choose a photo from your
+gallery.
+
+4
+00:00:29,250 --> 00:00:36,594
+Let’s try a sample. Select the farm and pig in the screening
+form, then run the check. The result stays linked to that
+animal.
+
+5
+00:00:39,250 --> 00:00:48,298
+Here’s the leading condition, with a confidence score and
+other possibilities. Scroll down for guidance you can
+discuss with your vet. The result is preliminary.
+
+6
+00:00:51,250 --> 00:00:58,714
+Later, look up the pig in History. Open the saved check to
+see the photo and the result together, even after you’ve
+left the screen.
+
+7
+00:01:01,200 --> 00:01:08,376
+Analytics gives you a wider view. See how many screenings
+you’ve saved, how the results break down, and what’s
+changed over time.
+
+8
+00:01:10,150 --> 00:01:16,438
+Next time you’re back at that pen, you’ll know what you
+saw and when. Bring the record along when you talk to
+your vet.

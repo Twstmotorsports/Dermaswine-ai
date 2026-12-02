@@ -1,0 +1,17 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Segoe UI,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:10.00,Copy,,0,0,0,,{\pos(135,170)\fs26\b1\fsp3\1c&Hbccbe8&\fad(200,90)}SCREENING CONSENT
+Dialogue: 0,00:00:00.09,00:00:10.00,Copy,,0,0,0,,{\move(180,295,135,282,0,470)\fs103\b1\1c&Hdff1ff&\fad(250,90)}Before you
+Dialogue: 0,00:00:00.20,00:00:10.00,Copy,,0,0,0,,{\move(180,421,135,408,0,470)\fs103\b1\1c&H91c6ff&\fad(250,90)}take a photo.
+Dialogue: 0,00:00:00.20,00:00:02.48,Copy,,0,0,0,,{\pos(135,767)\1c&Hdff1ff&\fad(80,50)}Open Scan and review the image consent.
+Dialogue: 0,00:00:02.48,00:00:05.00,Copy,,0,0,0,,{\pos(135,767)\1c&Hdff1ff&\fad(80,50)}Once you agree, you can use the live camera
+Dialogue: 0,00:00:05.00,00:00:07.11,Copy,,0,0,0,,{\pos(135,767)\1c&Hdff1ff&\fad(80,50)}or choose a photo from your gallery.
+Dialogue: 0,00:00:00.00,00:00:10.00,Copy,,0,0,0,,{\pos(135,992)\1c&H91c6ff&\p1\fscx0\t(0,10000,\fscx100)}m 0 0 l 700 0 700 3 0 3

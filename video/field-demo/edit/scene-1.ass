@@ -1,0 +1,17 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Segoe UI,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:10.00,Copy,,0,0,0,,{\pos(985,170)\fs26\b1\fsp3\1c&H3b4d6e&\fad(200,90)}FARM RECORDS
+Dialogue: 0,00:00:00.09,00:00:10.00,Copy,,0,0,0,,{\move(1030,295,985,282,0,470)\fs103\b1\1c&H151d36&\fad(250,90)}Find the
+Dialogue: 0,00:00:00.20,00:00:10.00,Copy,,0,0,0,,{\move(1030,421,985,408,0,470)\fs103\b1\1c&H2d4ba8&\fad(250,90)}right pig.
+Dialogue: 0,00:00:00.30,00:00:02.69,Copy,,0,0,0,,{\pos(985,767)\1c&H151d36&\fad(80,50)}Start with the farm and the pig. Now you’ve
+Dialogue: 0,00:00:02.69,00:00:05.08,Copy,,0,0,0,,{\pos(985,767)\1c&H151d36&\fad(80,50)}got the right animal in front of you, and a
+Dialogue: 0,00:00:05.08,00:00:06.64,Copy,,0,0,0,,{\pos(985,767)\1c&H151d36&\fad(80,50)}place to keep what you find.
+Dialogue: 0,00:00:00.00,00:00:10.00,Copy,,0,0,0,,{\pos(985,992)\1c&H2d4ba8&\p1\fscx0\t(0,10000,\fscx100)}m 0 0 l 700 0 700 3 0 3

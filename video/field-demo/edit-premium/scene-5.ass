@@ -1,0 +1,18 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Segoe UI,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:10.28,Copy,,0,0,0,,{\pos(985,171)\fs26\b1\fsp4\1c&H3b4d6e&\fad(300,80)}SCREENING HISTORY
+Dialogue: 0,00:00:00.07,00:00:10.28,Copy,,0,0,0,,{\move(1005,296,985,280,0,580)\fs113\b1\1c&H151d36&\fad(450,70)}Pick up
+Dialogue: 0,00:00:00.16,00:00:10.28,Copy,,0,0,0,,{\move(1005,423,985,407,0,580)\fs94\b1\1c&H2d4ba8&\fad(450,70)}where you left off.
+Dialogue: 0,00:00:00.15,00:00:10.00,Copy,,0,0,0,,{\pos(985,603)\fs23\b1\fsp2\1c&H2d4ba8&\fad(140,80)}SAMPLE SCREENING
+Dialogue: 0,00:00:00.25,00:00:04.59,Copy,,0,0,0,,{\pos(985,770)\fs38\1c&H151d36&\fad(130,95)}Later, look up the pig in History. Open\Nthe saved check to see the photo and
+Dialogue: 0,00:00:04.59,00:00:07.71,Copy,,0,0,0,,{\pos(985,770)\fs38\1c&H151d36&\fad(130,95)}the result together, even after you’ve left\Nthe screen.
+Dialogue: 0,00:00:00.00,00:00:10.28,Copy,,0,0,0,,{\pos(985,987)\1c&H2d4ba8&\alpha&H55&\p1}m 0 0 l 690 0 690 2 0 2
+Dialogue: 0,00:00:00.00,00:00:10.28,Copy,,0,0,0,,{\pos(985,987)\1c&H2d4ba8&\p1\fscx0\t(0,10000,\fscx100)}m 0 0 l 690 0 690 4 0 4

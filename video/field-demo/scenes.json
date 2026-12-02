@@ -1,0 +1,10 @@
+[
+  {"id":"home","duration":9,"title":["A closer","look."],"topic":"DermaSwine AI","line":"It’s morning rounds, and one pig has a rough patch you don’t remember seeing yesterday. That’s where DermaSwine AI comes in.","cue":0.2},
+  {"id":"farm","duration":10,"title":["Find the","right pig."],"topic":"Farm records","line":"Start with the farm and the pig. Now you’ve got the right animal in front of you, and a place to keep what you find.","cue":0.3},
+  {"id":"consent","duration":10,"title":["Before you","take a photo."],"topic":"Screening consent","line":"Open Scan and review the image consent. Once you agree, you can use the live camera or choose a photo from your gallery.","cue":0.2},
+  {"id":"scan","duration":10,"title":["Run a","skin check."],"topic":"Demo Mode","line":"Let’s try a sample. Select the farm and pig in the screening form, then run the check. The result stays linked to that animal.","cue":0.25,"demo":true},
+  {"id":"result","duration":12,"title":["Read the","result."],"topic":"Screening result","line":"Here’s the leading condition, with a confidence score and other possibilities. Scroll down for guidance you can discuss with your vet. The result is preliminary.","cue":0.25,"demo":true},
+  {"id":"history","duration":10,"title":["Pick up","where you left off."],"topic":"Screening History","line":"Later, look up the pig in History. Open the saved check to see the photo and the result together, even after you’ve left the screen.","cue":0.25,"demo":true},
+  {"id":"analytics","duration":9,"title":["See the","herd view."],"topic":"Analytics","line":"Analytics gives you a wider view. See how many screenings you’ve saved, how the results break down, and what’s changed over time.","cue":0.2,"demo":true},
+  {"id":"close","duration":8,"title":["Back to","the pen."],"topic":"DermaSwine AI","line":"Next time you’re back at that pen, you’ll know what you saw and when. Bring the record along when you talk to your vet.","cue":0.15}
+]

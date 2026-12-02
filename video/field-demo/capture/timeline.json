@@ -1,0 +1,114 @@
+{
+  "chapters": [
+    {
+      "id": "home",
+      "offset": 2.8571022000000004,
+      "duration": 9
+    },
+    {
+      "id": "farm",
+      "offset": 11.8623711,
+      "duration": 10
+    },
+    {
+      "id": "consent",
+      "offset": 21.8672446,
+      "duration": 10
+    },
+    {
+      "id": "scan",
+      "offset": 31.8786164,
+      "duration": 10
+    },
+    {
+      "id": "result",
+      "offset": 41.88183969999999,
+      "duration": 12
+    },
+    {
+      "id": "history",
+      "offset": 53.888729500000004,
+      "duration": 10
+    },
+    {
+      "id": "analytics",
+      "offset": 63.895973999999995,
+      "duration": 9
+    },
+    {
+      "id": "close",
+      "offset": 72.8993901,
+      "duration": 8
+    }
+  ],
+  "events": [
+    {
+      "scene": "farm",
+      "time": 0.4323752000000004
+    },
+    {
+      "scene": "farm",
+      "time": 2.330198699999999
+    },
+    {
+      "scene": "consent",
+      "time": 0.4909811000000009
+    },
+    {
+      "scene": "consent",
+      "time": 3.336350200000001
+    },
+    {
+      "scene": "consent",
+      "time": 4.684972000000002
+    },
+    {
+      "scene": "scan",
+      "time": 2.6393381999999983
+    },
+    {
+      "scene": "scan",
+      "time": 3.953648499999996
+    },
+    {
+      "scene": "scan",
+      "time": 7.236563699999999
+    },
+    {
+      "scene": "history",
+      "time": 0.3364046999999991
+    },
+    {
+      "scene": "history",
+      "time": 0.4540833999999959
+    },
+    {
+      "scene": "history",
+      "time": 2.0282528999999996
+    },
+    {
+      "scene": "history",
+      "time": 4.643786099999997
+    },
+    {
+      "scene": "analytics",
+      "time": 0.2282028000000064
+    },
+    {
+      "scene": "analytics",
+      "time": 0.3505283000000054
+    },
+    {
+      "scene": "analytics",
+      "time": 0.44105200000000333
+    },
+    {
+      "scene": "analytics",
+      "time": 0.567032100000004
+    },
+    {
+      "scene": "close",
+      "time": 0.43667919999999866
+    }
+  ]
+}
