@@ -46,6 +46,13 @@ import {
 } from '../../services/demoMode';
 import { showNotice } from '../../utils/dialog';
 import { SAMPLE_PHOTOS } from '../../data/samplePhotos';
+import InvalidSampleModal from '../../components/InvalidSampleModal';
+import {
+  buildNoDetectionRejection,
+  isNoSwineDetectionError,
+  validateDetectionResult,
+  validateImageInput,
+} from '../../services/sampleValidator';
 
 const AGE_GROUPS = ['Piglet', 'Weaner', 'Grower', 'Finisher', 'Sow / Boar'];
 const BEHAVIOR_SIGNS = [
@@ -82,6 +89,7 @@ export default function Detect() {
   const [selectedPigDocId, setSelectedPigDocId] = useState('');
   const [ageGroup, setAgeGroup] = useState('');
   const [selectedSigns, setSelectedSigns] = useState([]);
+  const [invalidSample, setInvalidSample] = useState(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -170,10 +178,42 @@ export default function Detect() {
     return parts.join(' | ');
   }, [ageGroup, selectedSigns]);
 
-  const analyze = async (uri = '') => {
+  const analyze = async (uri = '', meta = {}) => {
+    if (!demo) {
+      const preCheck = validateImageInput({
+        uri,
+        width: meta.width || 0,
+        height: meta.height || 0,
+        fileSize: meta.fileSize || 0,
+      });
+      if (!preCheck.valid) {
+        setInvalidSample({
+          imageUri: uri,
+          title: preCheck.title,
+          reason: preCheck.reason,
+          confidence: 0,
+        });
+        return;
+      }
+    }
+
     setBusy(true);
     try {
       const result = demo ? await runDemoDetection() : await detect(uri);
+
+      if (!demo) {
+        const postCheck = validateDetectionResult(result);
+        if (!postCheck.valid) {
+          setInvalidSample({
+            imageUri: uri,
+            title: postCheck.title,
+            reason: postCheck.reason,
+            confidence: postCheck.confidence || 0,
+          });
+          return;
+        }
+      }
+
       const info = getRecommendations(result.label);
 
       const payload = {
@@ -217,6 +257,16 @@ export default function Detect() {
         },
       });
     } catch (error) {
+      if (!demo && isNoSwineDetectionError(error)) {
+        const rejection = buildNoDetectionRejection(error);
+        setInvalidSample({
+          imageUri: uri,
+          title: rejection.title,
+          reason: rejection.reason,
+          confidence: 0,
+        });
+        return;
+      }
       showNotice('Analysis failed', error?.message || 'Could not analyze the image.');
     } finally {
       setBusy(false);
@@ -294,7 +344,12 @@ export default function Detect() {
         quality: 0.7,
       });
       if (!result.canceled && result.assets?.length) {
-        await analyze(result.assets[0].uri);
+        const asset = result.assets[0];
+        await analyze(asset.uri, {
+          width: asset.width || 0,
+          height: asset.height || 0,
+          fileSize: asset.fileSize || 0,
+        });
       }
     } catch (error) {
       showNotice('Upload failed', error?.message || 'Could not open image library.');
@@ -729,7 +784,24 @@ export default function Detect() {
       <LoadingOverlay
         visible={busy}
         title="Analyzing image…"
-        subtitle="Running YOLOv8 swine skin screening"
+        subtitle="Verifying swine sample & running YOLOv8 screening"
+      />
+
+      <InvalidSampleModal
+        visible={Boolean(invalidSample)}
+        imageUri={invalidSample?.imageUri || ''}
+        title={invalidSample?.title}
+        reason={invalidSample?.reason}
+        confidence={invalidSample?.confidence || 0}
+        onTryAnother={() => {
+          setInvalidSample(null);
+          uploadPhoto();
+        }}
+        onOpenCamera={() => {
+          setInvalidSample(null);
+          openCamera();
+        }}
+        onClose={() => setInvalidSample(null)}
       />
     </View>
   );

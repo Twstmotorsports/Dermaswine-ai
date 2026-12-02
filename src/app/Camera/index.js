@@ -44,14 +44,18 @@ import {
 } from '../../services/demoMode';
 import { confirmAction, showNotice } from '../../utils/dialog';
 import { colors, radius, shadow } from '../../theme';
+import {
+  isNoSwineDetectionError,
+  validateDetectionResult,
+} from '../../services/sampleValidator';
 
 const SCAN_INTERVAL_MS = 3000;
 const CAPTURE_QUALITY = 0.4;
 
 const friendlyScanError = (message) => {
   const text = String(message || '');
-  if (/could not confidently|no class reached|no detections?/i.test(text)) {
-    return 'No confident match yet. Move closer to the affected skin and hold steady.';
+  if (/could not confidently|no class reached|no detections?|could not identify/i.test(text)) {
+    return 'Not a pig or valid sample — point camera clearly at swine skin (not graded).';
   }
   if (/timed out|network|failed to fetch|connection/i.test(text)) {
     return 'The AI service is slow or offline. Auto-scan will retry.';
@@ -185,6 +189,13 @@ export default function CameraScreen() {
       const result = await detect(photo.uri);
       if (!mountedRef.current || !focusedRef.current) return;
 
+      const check = validateDetectionResult(result);
+      if (!check.valid) {
+        setPreview(null);
+        setScanNote(`${check.title} · Point camera at pig skin (not graded).`);
+        return;
+      }
+
       previewIdRef.current += 1;
       setPreview({
         id: previewIdRef.current,
@@ -195,6 +206,9 @@ export default function CameraScreen() {
       setScanNote(null);
     } catch (error) {
       if (!mountedRef.current || !focusedRef.current) return;
+      if (isNoSwineDetectionError(error)) {
+        setPreview(null);
+      }
       setScanNote(friendlyScanError(error.message));
     } finally {
       analyzingRef.current = false;
