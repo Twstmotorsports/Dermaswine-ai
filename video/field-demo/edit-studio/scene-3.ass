@@ -1,0 +1,26 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Satoshi,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:10.23,Copy,,0,0,0,,{\pos(177,42)\fs29\b1\1c&H2A170F&}DermaSwine AI
+Dialogue: 0,00:00:00.00,00:00:10.23,Copy,,0,0,0,,{\an8\pos(1617,43)\fs21\b1\fsp2\1c&H866D06&}04 / DEMO MODE
+Dialogue: 0,00:00:00.07,00:00:10.23,Copy,,0,0,0,,{\move(970,278,970,260,0,360)\fnSatoshi\b1\fs100\fsp-3\1c&H2A170F&\fad(260,100)}Run a linked
+Dialogue: 0,00:00:00.15,00:00:10.23,Copy,,0,0,0,,{\move(970,394,970,376,0,360)\fnInstrument Serif\i1\fs128\fsp-2\1c&H866D06&\fad(260,100)}skin screening.
+Dialogue: 0,00:00:00.22,00:00:10.23,Copy,,0,0,0,,{\pos(970,552)\an7\p1\1c&H866D06&\alpha&HCD&\fad(240,95)}m 18 0 l 137 0 b 161 0 161 38 137 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.22,00:00:10.23,Copy,,0,0,0,,{\pos(987,557)\fs22\b1\1c&H705640&\fad(240,95)}Linked farm
+Dialogue: 0,00:00:00.30,00:00:10.23,Copy,,0,0,0,,{\pos(1138,552)\an7\p1\1c&H866D06&\alpha&HCD&\fad(240,95)}m 18 0 l 120 0 b 144 0 144 38 120 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.30,00:00:10.23,Copy,,0,0,0,,{\pos(1155,557)\fs22\b1\1c&H705640&\fad(240,95)}Linked pig
+Dialogue: 0,00:00:00.37,00:00:10.23,Copy,,0,0,0,,{\pos(1289,552)\an7\p1\1c&H866D06&\alpha&HCD&\fad(240,95)}m 18 0 l 156 0 b 180 0 180 38 156 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.37,00:00:10.23,Copy,,0,0,0,,{\pos(1306,557)\fs22\b1\1c&H705640&\fad(240,95)}Sample photo
+Dialogue: 0,00:00:00.15,00:00:10.00,Copy,,0,0,0,,{\pos(970,630)\fs22\b1\fsp2\1c&H866D06&\fad(140,80)}SAMPLE SCREENING
+Dialogue: 0,00:00:00.25,00:00:04.91,Copy,,0,0,0,,{\pos(970,788)\fs37\1c&H2A170F&\fad(130,95)}Let’s try a sample. Select the farm and\Npig in the screening form, then run the
+Dialogue: 0,00:00:04.91,00:00:07.59,Copy,,0,0,0,,{\pos(970,788)\fs37\1c&H2A170F&\fad(130,95)}check. The result stays linked to that\Nanimal.
+Dialogue: 0,00:00:00.00,00:00:10.23,Copy,,0,0,0,,{\pos(970,987)\1c&H866D06&\alpha&H55&\p1}m 0 0 l 690 0 690 2 0 2
+Dialogue: 0,00:00:00.00,00:00:10.23,Copy,,0,0,0,,{\pos(970,987)\1c&H866D06&\p1\fscx0\t(0,10000,\fscx100)}m 0 0 l 690 0 690 4 0 4
+Dialogue: 0,00:00:07.23,00:00:07.77,Copy,,0,0,0,,{\move(300,166,300,950,0,540)\p1\1c&HFFE77B&\alpha&H28&\blur1.5\fad(70,110)}m 0 0 l 402 0 402 4 0 4

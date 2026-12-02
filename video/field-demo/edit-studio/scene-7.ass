@@ -1,0 +1,25 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Satoshi,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:08.23,Copy,,0,0,0,,{\pos(177,42)\fs29\b1\1c&HFFF9F6&}DermaSwine AI
+Dialogue: 0,00:00:00.00,00:00:08.23,Copy,,0,0,0,,{\an8\pos(1617,43)\fs21\b1\fsp2\1c&HF0DD72&}08 / DERMASWINE AI
+Dialogue: 0,00:00:00.07,00:00:08.23,Copy,,0,0,0,,{\move(970,278,970,260,0,360)\fnSatoshi\b1\fs100\fsp-3\1c&HFFF9F6&\fad(260,100)}DermaSwine AI
+Dialogue: 0,00:00:00.15,00:00:08.23,Copy,,0,0,0,,{\move(970,394,970,376,0,360)\fnInstrument Serif\i1\fs128\fsp-2\1c&HF0DD72&\fad(260,100)}Bring the record.
+Dialogue: 0,00:00:00.22,00:00:08.23,Copy,,0,0,0,,{\pos(970,552)\an7\p1\1c&HF0DD72&\alpha&HCD&\fad(240,95)}m 18 0 l 128 0 b 152 0 152 38 128 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.22,00:00:08.23,Copy,,0,0,0,,{\pos(987,557)\fs22\b1\1c&HE1CBB9&\fad(240,95)}Field notes
+Dialogue: 0,00:00:00.30,00:00:08.23,Copy,,0,0,0,,{\pos(1129,552)\an7\p1\1c&HF0DD72&\alpha&HCD&\fad(240,95)}m 18 0 l 192 0 b 216 0 216 38 192 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.30,00:00:08.23,Copy,,0,0,0,,{\pos(1146,557)\fs22\b1\1c&HE1CBB9&\fad(240,95)}Screening record
+Dialogue: 0,00:00:00.37,00:00:08.23,Copy,,0,0,0,,{\pos(1352,552)\an7\p1\1c&HF0DD72&\alpha&HCD&\fad(240,95)}m 18 0 l 226 0 b 250 0 250 38 226 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.37,00:00:08.23,Copy,,0,0,0,,{\pos(1369,557)\fs22\b1\1c&HE1CBB9&\fad(240,95)}Veterinary follow-up
+Dialogue: 0,00:00:00.15,00:00:08.00,Copy,,0,0,0,,{\pos(970,630)\fs27\b1\1c&HE1CBB9&\fad(200,80)}Discuss findings with your veterinarian
+Dialogue: 0,00:00:00.15,00:00:04.34,Copy,,0,0,0,,{\pos(970,788)\fs37\1c&HFFF9F6&\fad(130,95)}Next time you’re back at that pen, you’ll\Nknow what you saw and when. Bring the
+Dialogue: 0,00:00:04.34,00:00:06.44,Copy,,0,0,0,,{\pos(970,788)\fs37\1c&HFFF9F6&\fad(130,95)}record along when you talk to your vet.
+Dialogue: 0,00:00:00.00,00:00:08.23,Copy,,0,0,0,,{\pos(970,987)\1c&HF0DD72&\alpha&H55&\p1}m 0 0 l 690 0 690 2 0 2
+Dialogue: 0,00:00:00.00,00:00:08.23,Copy,,0,0,0,,{\pos(970,987)\1c&HF0DD72&\p1\fscx0\t(0,8000,\fscx100)}m 0 0 l 690 0 690 4 0 4

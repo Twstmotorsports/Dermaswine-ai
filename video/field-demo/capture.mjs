@@ -8,9 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const folder = path.dirname(fileURLToPath(import.meta.url));
-const output = path.join(folder, 'capture-premium');
-const exported = process.argv[2] || path.join(process.env.TEMP, 'dermaswine-e2e-20261202-fixed-web');
-const scenes = JSON.parse(await fs.readFile(path.join(folder, 'scenes.json'), 'utf8'));
+const camera = process.argv.includes('--camera');
+const output = path.join(folder, camera ? 'capture-camera' : 'capture-premium');
+const exported = process.argv.slice(2).find(arg => arg !== '--camera') || path.join(process.env.TEMP, 'dermaswine-e2e-20261202-fixed-web');
+const scenes = JSON.parse(await fs.readFile(path.join(folder, camera ? 'camera-scenes.json' : 'scenes.json'), 'utf8'));
 const mime = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 await fs.mkdir(output, { recursive: true });
 const server = http.createServer(async (req, res) => {
@@ -30,11 +31,34 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 
 try {
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const cameraArgs = ['--use-fake-device-for-media-stream',
+    `--use-file-for-fake-video-capture=${path.resolve(folder, '../actual/reference/camera-motion.y4m')}`];
+  browser = await chromium.launch({ channel: 'chrome', headless: true, args: camera ? cameraArgs : [] });
   const context = await browser.newContext({ viewport: { width: 480, height: 984 }, deviceScaleFactor: 1 });
-  await context.route('**/*', route => {
-    const url = new URL(route.request().url());
-    return url.origin === origin || ['blob:', 'data:'].includes(url.protocol) ? route.continue() : route.abort('blockedbyclient');
+  const mockRequests = [];
+  await context.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin === origin || ['blob:', 'data:'].includes(url.protocol)) return route.continue();
+    if (!camera || !url.pathname.startsWith('/gradio_api/')) return route.abort('blockedbyclient');
+    const headers = {'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    mockRequests.push(url.pathname);
+    if (url.pathname.endsWith('/upload')) return route.fulfill({ headers, json: ['/tmp/demo/reference.jpg'] });
+    if (url.pathname.endsWith('/v2/detect')) return route.fulfill({ headers, json: { event_id: 'camera-demo' } });
+    if (url.pathname.endsWith('/camera-demo')) {
+      await new Promise(resolve => setTimeout(resolve, 1400));
+      const result = [null, 'Result: Sarcoptic Mange (87%)', 'sarcoptic_mange: 0.87\nswine_pox: 0.56'];
+      return route.fulfill({ headers, contentType: 'text/event-stream', body: `event: complete\ndata: ${JSON.stringify(result)}\n\n` });
+    }
+    return route.abort('blockedbyclient');
+  });
+  if (camera) await context.addInitScript(() => {
+    if (localStorage.getItem('@dermaswine/farms/anonymous')) return;
+    const farm = { id: 'reference-farm', name: 'Davao Green Valley Farm', location: 'Davao City', createdAt: Date.now() };
+    const pig = { id: 'reference-pig', farmId: farm.id, farmName: farm.name, pigId: 'PIG-014', createdAt: Date.now() };
+    localStorage.setItem('@dermaswine/farms/anonymous', JSON.stringify([farm]));
+    localStorage.setItem('@dermaswine/pigs/anonymous', JSON.stringify([pig]));
   });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
@@ -109,6 +133,49 @@ try {
     console.log(`Captured ${id}`);
   };
 
+  if (camera) {
+    await page.goto(`${origin}/detect`);
+    await tap(text(/I understand and consent to image capture/));
+    await tap(text('I Agree & Continue'));
+    await tap(text('Davao Green Valley Farm'));
+    await tap(text('PIG-014'));
+    await tab('Open Live Camera').scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.fonts.ready);
+    await shoot('camera-access', async () => {
+      await at(.45); await tap(tab('Open Live Camera'));
+      await text('Camera access needed').waitFor();
+      await at(1.65);
+      await Promise.all([
+        tap(text('Grant Camera Permission')),
+        at(1.95).then(() => context.grantPermissions(['camera'], { origin })),
+      ]);
+      await text('Center the affected skin inside the frame').waitFor();
+      await page.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
+      await tab('Switch camera').waitFor();
+      await at(5.15); await tap(tab('Pause auto-scan'));
+      await text('Paused').waitFor();
+    });
+    await shoot('camera-scan', async () => {
+      await at(.45); await tap(tab('Resume auto-scan'));
+      await text('Analyzing…').waitFor();
+      await text('Sarcoptic Mange').waitFor();
+      await at(5.05); await tap(tab('Pause auto-scan'));
+      await text('Paused').waitFor();
+      await text('Full Result').waitFor();
+    });
+    await shoot('camera-save', async () => {
+      await at(1.05); await tap(text('Save'));
+      await text('Saved').waitFor();
+      await at(3.05); await tap(text('Full Result'));
+      await text('Screening Result').waitFor();
+      await text('Sarcoptic Mange').waitFor();
+      await at(4.65); await scroll(550, 2.5);
+    });
+    assert.ok(mockRequests.some(route => route.endsWith('/camera-demo')), 'Analysis did not complete');
+    const records = await page.evaluate(() => JSON.parse(localStorage.getItem('@dermaswine/screenings/anonymous')));
+    assert.equal(records[0].pigId, 'PIG-014');
+    assert.equal(records[0].imageSource, 'captured');
+  } else {
   await page.goto(`${origin}/more`);
   await tap(page.getByRole('switch').nth(1));
   await text('Using sample farms, pigs, and scans').waitFor();
@@ -177,6 +244,7 @@ try {
     await at(1.4); await scroll(540, 2.8);
     await at(5.0); await scroll(-540, 2.0);
   });
+  }
   await wait(0.45);
   assert.deepEqual(errors, []);
   const end = (performance.now() - opened) / 1000;

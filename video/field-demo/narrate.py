@@ -13,8 +13,9 @@ import edge_tts
 
 VOICE = 'en-US-AndrewNeural'
 RATE = 48000
-SCENES = json.loads((ROOT / 'scenes.json').read_text(encoding='utf-8'))
-AUDIO = ROOT / 'audio'
+CAMERA = '--camera' in sys.argv
+SCENES = json.loads((ROOT / ('camera-scenes.json' if CAMERA else 'scenes.json')).read_text(encoding='utf-8'))
+AUDIO = ROOT / ('audio-camera' if CAMERA else 'audio')
 AUDIO.mkdir(exist_ok=True)
 
 

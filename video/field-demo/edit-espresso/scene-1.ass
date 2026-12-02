@@ -1,0 +1,16 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Satoshi,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:10.23,Copy,,0,0,0,,{\pos(168,37)\fs28\b1\1c&H182032&}DermaSwine AI
+Dialogue: 0,00:00:00.13,00:00:10.23,Copy,,0,0,0,,{\pos(970,194)\fs23\b1\fsp2\1c&H334259&\fad(210,80)}FARM RECORDS
+Dialogue: 0,00:00:00.07,00:00:10.23,Copy,,0,0,0,,{\move(970,308,970,290,0,360)\fnSatoshi\b900\fs115\fsp-3\1c&H182032&\fad(260,100)}Start with the
+Dialogue: 0,00:00:00.15,00:00:10.23,Copy,,0,0,0,,{\move(970,438,970,420,0,360)\fnSatoshi\b900\fs115\fsp-3\1c&H2F4A8B&\fad(260,100)}right pig.
+Dialogue: 0,00:00:00.30,00:00:04.47,Copy,,0,0,0,,{\pos(970,788)\fs37\1c&H182032&\fad(130,95)}Start with the farm and the pig. Now\Nyou’ve got the right animal in front of
+Dialogue: 0,00:00:04.47,00:00:06.64,Copy,,0,0,0,,{\pos(970,788)\fs37\1c&H182032&\fad(130,95)}you, and a place to keep what you find.

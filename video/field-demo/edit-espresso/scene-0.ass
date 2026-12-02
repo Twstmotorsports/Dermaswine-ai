@@ -1,0 +1,17 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Satoshi,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:09.23,Copy,,0,0,0,,{\pos(168,37)\fs28\b1\1c&HE4F1FC&}DermaSwine AI
+Dialogue: 0,00:00:00.07,00:00:04.90,Copy,,0,0,0,,{\move(140,308,140,290,0,360)\fnSatoshi\b900\fs115\fsp-3\1c&HE4F1FC&\fad(260,100)}When one pig
+Dialogue: 0,00:00:00.15,00:00:04.90,Copy,,0,0,0,,{\move(140,438,140,420,0,360)\fnSatoshi\b900\fs103\fsp-3\1c&H84B0F2&\fad(260,100)}looks different.
+Dialogue: 0,00:00:04.97,00:00:09.23,Copy,,0,0,0,,{\move(140,308,140,290,0,360)\fnSatoshi\b900\fs115\fsp-3\1c&HE4F1FC&\fad(260,100)}DermaSwine AI
+Dialogue: 0,00:00:05.05,00:00:09.23,Copy,,0,0,0,,{\move(140,438,140,420,0,360)\fnSatoshi\b900\fs115\fsp-3\1c&H84B0F2&\fad(260,100)}A closer look.
+Dialogue: 0,00:00:00.20,00:00:04.60,Copy,,0,0,0,,{\pos(140,788)\fs37\1c&HE4F1FC&\fad(130,95)}It’s morning rounds, and one pig has a\Nrough patch you don’t remember seeing
+Dialogue: 0,00:00:04.60,00:00:07.30,Copy,,0,0,0,,{\pos(140,788)\fs37\1c&HE4F1FC&\fad(130,95)}yesterday. That’s where DermaSwine AI\Ncomes in.

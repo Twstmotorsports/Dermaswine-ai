@@ -15,9 +15,9 @@ import numpy as np
 
 SCENES = json.loads((ROOT / 'scenes.json').read_text(encoding='utf-8'))
 TIMING = json.loads((ROOT / 'audio/timings.json').read_text(encoding='utf-8'))
-WORK = ROOT / 'edit-studio'
+WORK = ROOT / 'edit-espresso'
 WORK.mkdir(exist_ok=True)
-FONTS = ROOT / 'studio-fonts'
+FONTS = WORK / 'fonts'
 BRAND = ROOT.parents[1] / 'assets'
 TOTAL = sum(scene['duration'] for scene in SCENES)
 WIDTH, HEIGHT, FPS = 1920, 1080, 60
@@ -25,21 +25,15 @@ SCREEN_W, SCREEN_H = 432, 886
 TRANSITION = 14 / FPS
 MARGIN_X, MARGIN_Y = 18, 30
 RATE = 48000
-DARK = ('#090D16', '#0F223B', '#F6F9FF', '#72DDF0', '#B9CBE1')
-LIGHT = ('#F4F7FB', '#DBEDF8', '#0F172A', '#066D86', '#405670')
-REVIEW = ('#0B101C', '#2F2623', '#F6F9FF', '#FFD08B', '#CCD7E6')
-PALETTES = [DARK, LIGHT, LIGHT, LIGHT, REVIEW, LIGHT, LIGHT, DARK]
+DARK = ('#140D09', '#49281A', '#FCF1E4', '#F2B084', '#D9B9A7')
+LIGHT = ('#EFE0CD', '#F9F0E4', '#322018', '#8B4A2F', '#594233')
+REVIEW = ('#1D100A', '#512C1D', '#FFF3E8', '#FFC39A', '#DFC0AD')
+PALETTES = [DARK, LIGHT, LIGHT, DARK, REVIEW, LIGHT, LIGHT, DARK, DARK, DARK, REVIEW]
 TITLES = [
     ('When one pig', 'looks different.'), ('Start with the', 'right pig.'),
     ('Take a moment', 'for consent.'), ('Run a linked', 'skin screening.'),
     ('Read the result', 'with context.'), ('Go back to', 'the evidence.'),
     ('See patterns', 'across the herd.'), ('DermaSwine AI', 'Bring the record.'),
-]
-PILLS = [
-    ('Field rounds', 'Swine skin', 'Follow-up'), ('Farm record', 'PIG-014', 'Demo Mode'),
-    ('Consent', 'Live camera', 'Gallery photo'), ('Linked farm', 'Linked pig', 'Sample photo'),
-    ('Preliminary', 'Low confidence', 'Veterinary review'), ('Saved photo', 'Pig ID search', 'Sample record'),
-    ('Screening totals', 'Result breakdown', 'Trends'), ('Field notes', 'Screening record', 'Veterinary follow-up'),
 ]
 
 
@@ -50,7 +44,7 @@ def ffmpeg(*args):
         raise RuntimeError(result.stderr)
 
 
-def assets(index, phone_x, ink, accent):
+def assets(index, phone_x, accent):
     base, glow, *_ = PALETTES[index]
     stage_width, stage_height = WIDTH + 120, HEIGHT + 96
     x, y = np.meshgrid(np.linspace(0, 1, stage_width, dtype=np.float32), np.linspace(0, 1, stage_height, dtype=np.float32))
@@ -63,22 +57,18 @@ def assets(index, phone_x, ink, accent):
     layer = Image.new('RGBA', (WIDTH, HEIGHT))
     draw = ImageDraw.Draw(layer)
     cx, cy = phone_x + 232, 505
-    for size, opacity in ((364, 66), (502, 43), (718, 29)):
+    for size, opacity in ((364, 34), (570, 19)):
         draw.ellipse((cx-size, cy-size, cx+size, cy+size), outline=(*rgb(accent), opacity), width=2)
     layer.save(WORK / f'midground-{index}.png')
     foreground = Image.new('RGBA', (WIDTH, HEIGHT))
     draw = ImageDraw.Draw(foreground)
     edge = 40 if index % 2 == 0 else 1790
-    draw.line((edge - 210, 650, edge + 690, 1200), fill=(*rgb(accent), 96), width=4)
-    draw.line((edge - 310, 715, edge + 610, 1200), fill=(*rgb(accent), 45), width=9)
-    foreground.filter(ImageFilter.GaussianBlur(5)).save(WORK / f'foreground-{index}.png')
+    draw.line((edge - 210, 750, edge + 690, 1200), fill=(*rgb(accent), 49), width=10)
+    foreground.filter(ImageFilter.GaussianBlur(12)).save(WORK / f'foreground-{index}.png')
     chrome = Image.new('RGBA', (WIDTH, HEIGHT))
-    draw = ImageDraw.Draw(chrome)
-    draw.line((115, 105, 1805, 105), fill=(*rgb(ink), 47), width=1)
-    draw.rounded_rectangle((1430, 32, 1805, 83), radius=24, fill=(*rgb(accent), 21), outline=(*rgb(accent), 100), width=1)
-    mark = Image.open(BRAND / 'icon.png').convert('RGBA').resize((46, 46), Image.Resampling.LANCZOS)
+    mark = Image.open(BRAND / 'icon.png').convert('RGBA').resize((38, 38), Image.Resampling.LANCZOS)
     mask = Image.new('L', mark.size)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 45, 45), 11, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 37, 37), 9, fill=255)
     mark.putalpha(mask)
     chrome.alpha_composite(mark, (115, 34))
     chrome.save(WORK / f'chrome-{index}.png')
@@ -150,59 +140,53 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     def event(a, b, tags, text):
         entries.append(f'Dialogue: 0,{stamp(a)},{stamp(b)},Copy,,0,0,0,,{{{tags}}}{text}')
     stop = duration + TRANSITION
-    event(0, stop, rf'\pos(177,42)\fs29\b1\1c{ass_color(ink)}', 'DermaSwine AI')
-    event(0, stop, rf'\an8\pos(1617,43)\fs21\b1\fsp2\1c{ass_color(accent)}', f'{index+1:02d} / {scene["topic"].upper()}')
+    event(0, stop, rf'\pos(168,37)\fs28\b1\1c{ass_color(ink)}', 'DermaSwine AI')
+    if index not in (0, 7):
+        event(.13, stop, rf'\pos({x},194)\fs23\b1\fsp2\1c{ass_color(subtle)}\fad(210,80)', scene['topic'].upper())
     def headline(lines, began, end):
         for i, line in enumerate(lines):
-            y = (260, 376)[i]
+            y = (290, 420)[i]
             color = ink if i == 0 else accent
-            font = r'\fnSatoshi\b1\fs100\fsp-3' if i == 0 else r'\fnInstrument Serif\i1\fs128\fsp-2'
+            size = 103 if len(line) > 15 else 115
+            font = rf'\fnSatoshi\b900\fs{size}\fsp-3'
             event(began + .07 + i * .075, end, rf'\move({x},{y+18},{x},{y},0,360){font}\1c{ass_color(color)}\fad(260,100)', line)
-    headline(TITLES[index], 0, 4.9 if index == 0 else stop)
+    headline(scene['headline'] if 'headline' in scene else TITLES[index],
+             0, 4.9 if index == 0 else 2.82 if index == 7 else stop)
     if index == 0:
         headline(('DermaSwine AI', 'A closer look.'), 4.9, stop)
-    bold = ImageFont.truetype(str(BRAND / 'fonts/Satoshi-Bold.ttf'), 22)
-    left = x
-    for i, label in enumerate(PILLS[index]):
-        width = round(bold.getlength(label) + 34)
-        if index == 0:
-            began = .8 + i*.18
-            y = 565 + i * 51
-        else:
-            began = .22 + i*.075
-            y = 552
-        end = 4.9 if index == 0 else stop
-        radius = 18
-        shape = f'm {radius} 0 l {width-radius} 0 b {width+6} 0 {width+6} 38 {width-radius} 38 l {radius} 38 b -6 38 -6 0 {radius} 0'
-        event(began, end, rf'\pos({left},{y})\an7\p1\1c{ass_color(accent)}\alpha&HCD&\fad(240,95)', shape)
-        event(began, end, rf'\pos({left+17},{y+5})\fs22\b1\1c{ass_color(subtle)}\fad(240,95)', label)
-        if index != 0:
-            left += width + 13
     if scene.get('demo'):
         event(.15, duration, rf'\pos({x},630)\fs22\b1\fsp2\1c{ass_color(accent)}\fad(140,80)', 'SAMPLE SCREENING')
+    if scene['id'].startswith('camera-'):
+        event(.1, stop, rf'\pos({x},632)\fs22\b1\fsp2\1c{ass_color(accent)}\fad(180,80)', 'REFERENCE FEED  ·  SIMULATED INFERENCE')
     if scene['id'] == 'close':
-        event(.15, duration, rf'\pos({x},630)\fs27\b1\1c{ass_color(subtle)}\fad(200,80)', 'Discuss findings with your veterinarian')
-    cue = TIMING[index]
+        event(3.0, duration, rf'\an8\pos(960,322)\b900\fs128\fsp-4\1c{ass_color(ink)}\fad(360,0)', 'DermaSwine AI')
+        event(3.25, duration, rf'\an8\pos(960,495)\fs54\b1\fsp-1\1c{ass_color(accent)}\fad(380,0)', 'Bring the record.')
+        event(3.4, duration, rf'\an8\pos(960,612)\fs27\1c{ass_color(subtle)}\fad(320,0)', 'Discuss findings with your veterinarian')
+    cue = scene['timing'] if 'timing' in scene else TIMING[index]
     chunks = wrap(cue['text'], 690, 38)
     groups = [chunks[i:i+2] for i in range(0, len(chunks), 2)]
     elapsed = cue['start'] - start
     chars = sum(map(len, chunks))
     for lines in groups:
         end = elapsed + sum(map(len, lines)) / chars * (cue['end'] - cue['start'])
-        event(elapsed, end, rf'\pos({x},788)\fs37\1c{ass_color(ink)}\fad(130,95)', '\\N'.join(lines))
+        captions = '\\N'.join(lines)
+        if index == 7 and end > 3:
+            if elapsed < 3:
+                event(elapsed, 3, rf'\pos({x},788)\fs37\1c{ass_color(ink)}\fad(130,95)', captions)
+            event(max(elapsed, 3), end, rf'\an8\pos(960,788)\fs37\1c{ass_color(ink)}\fad(130,95)', captions)
+        else:
+            event(elapsed, end, rf'\pos({x},788)\fs37\1c{ass_color(ink)}\fad(130,95)', captions)
         elapsed = end
-    event(0, duration + TRANSITION, rf'\pos({x},987)\1c{ass_color(accent)}\alpha&H55&\p1', 'm 0 0 l 690 0 690 2 0 2')
-    event(0, duration + TRANSITION, rf'\pos({x},987)\1c{ass_color(accent)}\p1\fscx0\t(0,{duration*1000},\fscx100)', 'm 0 0 l 690 0 690 4 0 4')
     if scene['id'] == 'scan' and tap_times:
         began = tap_times[-1]
-        event(began, began + .54, rf'\move({phone_x+15},166,{phone_x+15},950,0,540)\p1\1c&HFFE77B&\alpha&H28&\blur1.5\fad(70,110)', f'm 0 0 l {SCREEN_W-30} 0 {SCREEN_W-30} 4 0 4')
+        event(began, began + .54, rf'\move({phone_x+15},166,{phone_x+15},950,0,540)\p1\1c&H84B4FF&\alpha&H28&\blur1.5\fad(70,110)', f'm 0 0 l {SCREEN_W-30} 0 {SCREEN_W-30} 4 0 4')
     (WORK / f'scene-{index}.ass').write_text(header + '\n'.join(entries), encoding='utf-8-sig')
 
 
-def make_mix(events):
-    with wave.open(str(ROOT / 'audio/narration.wav'), 'rb') as wav:
+def make_mix(events, narration=ROOT / 'audio/narration.wav', output=WORK / 'mix.wav', cues=(0.04, 9, 19, 29, 39, 51, 61, 70)):
+    with wave.open(str(narration), 'rb') as wav:
         voice = np.frombuffer(wav.readframes(wav.getnframes()), dtype='<i2').astype(np.float32) / 32768
-    assert len(voice) == TOTAL * RATE
+    duration = len(voice) / RATE
     music = np.zeros(len(voice), dtype=np.float32)
     effects = np.zeros(len(voice), dtype=np.float32)
     rng = np.random.default_rng(17)
@@ -214,7 +198,7 @@ def make_mix(events):
             track[start:start + length] += note[:length]
     beat = .60
     t = np.arange(round(.68 * RATE)) / RATE
-    for i in range(math.ceil(TOTAL / beat)):
+    for i in range(math.ceil(duration / beat)):
         notes = chord[(i // 8) % len(chord)]
         hz = notes[[0, 2, 1, 2][i % 4]] * (1 if i % 4 == 0 else 2)
         note = (.017 * np.sin(2*np.pi*hz*t) + .003*np.sin(4*np.pi*hz*t)) * np.exp(-6.4*t) * np.minimum(t/.019, 1)
@@ -225,41 +209,42 @@ def make_mix(events):
     for event in events:
         place(effects, event, .027*np.sin(2*np.pi*790*t)*np.exp(-58*t)*np.minimum(t/.011,1))
     t = np.arange(round(.28 * RATE)) / RATE
-    for when in (0.04, 9, 19, 29, 39, 51, 61, 70):
+    for when in cues:
         noise = rng.normal(0, 1, len(t))
         air = np.convolve(noise, np.ones(21)/21, 'same') * np.sin(np.pi*t/.28)**2
         place(effects, when, .031*air)
     timeline = np.arange(len(voice)) / RATE
-    fade = np.minimum(1, timeline/.45)*np.minimum(1, (TOTAL-timeline)/1.5)
+    fade = np.minimum(1, timeline/.45)*np.minimum(1, (duration-timeline)/1.5)
     left = .92*voice + (music + effects)*fade
     right = .92*voice + (.96*music + np.roll(effects, 135))*fade
     stereo = np.column_stack((left, right))
-    with wave.open(str(WORK / 'mix.wav'), 'wb') as wav:
+    with wave.open(str(output), 'wb') as wav:
         wav.setparams((2, 2, RATE, 0, 'NONE', 'not compressed'))
         wav.writeframes((np.clip(stereo, -.98, .98)*32767).astype('<i2').tobytes())
 
 
 def render(index, scene, capture, start, pad, tap_times):
-    phone_x = (1185, 245, 1200, 285, 1140, 245, 1160, 270)[index]
+    phone_x = (1185, 245, 1200, 285, 1140, 245, 1160, 270, 1170, 242, 1170)[index]
     copy_x = 140 if index % 2 == 0 else 970
     _, _, ink, accent, subtle = PALETTES[index]
-    assets(index, phone_x, ink, accent)
+    assets(index, phone_x, accent)
     titles(index, scene, start, copy_x, phone_x, ink, accent, subtle, tap_times)
     direction = 1 if index % 2 == 0 else -1
     duration = scene['duration']
     still = 'tpad=stop=-1:stop_mode=clone'
     drift = f'min(t/{duration},1)'
-    closing = f',fade=t=out:st={duration-1}:d=1' if index == len(SCENES)-1 else ''
+    closing = f',fade=t=out:st={duration-1}:d=1' if scene['id'] == 'close' else ''
+    device_fade = ',fade=t=out:st=2.38:d=0.62:alpha=1' if closing else ''
     graph = (
         f"[0:v]{still},crop={WIDTH}:{HEIGHT}:x='60+{direction}*19*{drift}':y=48[far];"
         f'[4:v]{still}[rings];[5:v]{still}[glints];[6:v]{still}[chrome];'
         f"[far][rings]overlay=x='{direction}*42*{drift}':y='-16*{drift}':shortest=1[stage];"
         f'[1:v]trim=duration={duration},fps={FPS},scale={SCREEN_W}:{SCREEN_H}:flags=lanczos,setsar=1,format=rgb24,tpad=stop_mode=clone:stop_duration=0.5[ui];'
         f'[2:v]{still}[case];[3:v]{still}[matte];[ui][matte]alphamerge[screen];'
-        f'[case][screen]overlay=x={pad+MARGIN_X}:y={pad+MARGIN_Y}:format=auto:shortest=1,format=rgba[device];'
+        f'[case][screen]overlay=x={pad+MARGIN_X}:y={pad+MARGIN_Y}:format=auto:shortest=1,format=rgba{device_fade}[device];'
         f'[stage][device]overlay=x={phone_x-pad-MARGIN_X}:y={126-pad-MARGIN_Y}:shortest=1[hero];'
         f"[hero][glints]overlay=x='{direction}*83*{drift}':y='38*{drift}':shortest=1[depth];"
-        f'[depth][chrome]overlay=shortest=1,ass=edit-studio/scene-{index}.ass:fontsdir=studio-fonts{closing},format=yuv420p[video]'
+        f'[depth][chrome]overlay=shortest=1,ass=edit-espresso/scene-{index}.ass:fontsdir=edit-espresso/fonts{closing},format=yuv420p[video]'
     )
     target = WORK / f'scene-{index}.mp4'
     ffmpeg('-framerate',FPS,'-i',WORK / f'background-{index}.png',
@@ -277,7 +262,8 @@ def render(index, scene, capture, start, pad, tap_times):
 
 def main():
     assert TOTAL <= 90
-    for name in ('Satoshi-Regular.ttf','Satoshi-Bold.ttf'):
+    FONTS.mkdir(exist_ok=True)
+    for name in ('Satoshi-Regular.ttf', 'Satoshi-Bold.ttf', 'Satoshi-Black.ttf'):
         shutil.copyfile(BRAND / 'fonts' / name, FONTS / name)
     capture = json.loads((ROOT / 'capture-premium/timeline.json').read_text(encoding='utf-8'))
     starts = {scene['id']:sum(item['duration'] for item in SCENES[:i]) for i, scene in enumerate(SCENES)}
@@ -289,8 +275,8 @@ def main():
                             [event['time'] for event in capture['events'] if event['scene'] == scene['id']])
                 for i,(scene,chapter) in enumerate(zip(SCENES,capture['chapters']))]
         clips = [job.result() for job in jobs]
-    final = ROOT / 'DermaSwine_AI_Studio_60fps.mp4'
-    subtitles = ROOT / 'DermaSwine_AI_Studio_60fps.srt'
+    final = ROOT / 'DermaSwine_AI_Espresso_60fps.mp4'
+    subtitles = ROOT / 'DermaSwine_AI_Espresso_60fps.srt'
     subtitles.write_text('\n\n'.join(
         f"{i+1}\n{stamp(cue['start'],True)} --> {stamp(cue['end'],True)}\n" + '\n'.join(wrap(cue['text'], 845, 32))
         for i,cue in enumerate(TIMING))+'\n',encoding='utf-8')

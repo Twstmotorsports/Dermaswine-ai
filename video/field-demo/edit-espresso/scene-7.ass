@@ -1,0 +1,19 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Satoshi,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:08.23,Copy,,0,0,0,,{\pos(168,37)\fs28\b1\1c&HE4F1FC&}DermaSwine AI
+Dialogue: 0,00:00:00.07,00:00:02.82,Copy,,0,0,0,,{\move(970,308,970,290,0,360)\fnSatoshi\b900\fs115\fsp-3\1c&HE4F1FC&\fad(260,100)}DermaSwine AI
+Dialogue: 0,00:00:00.15,00:00:02.82,Copy,,0,0,0,,{\move(970,438,970,420,0,360)\fnSatoshi\b900\fs103\fsp-3\1c&H84B0F2&\fad(260,100)}Bring the record.
+Dialogue: 0,00:00:03.00,00:00:08.00,Copy,,0,0,0,,{\an8\pos(960,322)\b900\fs128\fsp-4\1c&HE4F1FC&\fad(360,0)}DermaSwine AI
+Dialogue: 0,00:00:03.25,00:00:08.00,Copy,,0,0,0,,{\an8\pos(960,495)\fs54\b1\fsp-1\1c&H84B0F2&\fad(380,0)}Bring the record.
+Dialogue: 0,00:00:03.40,00:00:08.00,Copy,,0,0,0,,{\an8\pos(960,612)\fs27\1c&HA7B9D9&\fad(320,0)}Discuss findings with your veterinarian
+Dialogue: 0,00:00:00.15,00:00:03.00,Copy,,0,0,0,,{\pos(970,788)\fs37\1c&HE4F1FC&\fad(130,95)}Next time you’re back at that pen, you’ll\Nknow what you saw and when. Bring the
+Dialogue: 0,00:00:03.00,00:00:04.34,Copy,,0,0,0,,{\an8\pos(960,788)\fs37\1c&HE4F1FC&\fad(130,95)}Next time you’re back at that pen, you’ll\Nknow what you saw and when. Bring the
+Dialogue: 0,00:00:04.34,00:00:06.44,Copy,,0,0,0,,{\an8\pos(960,788)\fs37\1c&HE4F1FC&\fad(130,95)}record along when you talk to your vet.

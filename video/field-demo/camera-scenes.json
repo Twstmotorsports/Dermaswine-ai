@@ -1,0 +1,5 @@
+[
+  {"id":"camera-access","duration":8,"topic":"Live camera","headline":["Open the","live camera."],"line":"Tap Live Camera and allow camera access. Center the affected skin in the guide. The top-right button switches cameras.","cue":0.12},
+  {"id":"camera-scan","duration":9,"topic":"Automatic screening","headline":["Frame it.","Let it scan."],"line":"Auto-scan waits about three seconds between checks. Watch the analyzing indicator, then pause or resume the scan when you need to reposition.","cue":0.12},
+  {"id":"camera-save","duration":8,"topic":"Camera screening result","headline":["Review the match.","Save the record."],"line":"Check the preview and confidence. Tap Save to keep it in History, then open Full Result for the photo and guidance.","cue":0.12}
+]

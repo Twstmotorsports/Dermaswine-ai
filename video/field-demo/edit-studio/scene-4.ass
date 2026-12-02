@@ -1,0 +1,25 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Satoshi,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:12.23,Copy,,0,0,0,,{\pos(177,42)\fs29\b1\1c&HFFF9F6&}DermaSwine AI
+Dialogue: 0,00:00:00.00,00:00:12.23,Copy,,0,0,0,,{\an8\pos(1617,43)\fs21\b1\fsp2\1c&H8BD0FF&}05 / SCREENING RESULT
+Dialogue: 0,00:00:00.07,00:00:12.23,Copy,,0,0,0,,{\move(140,278,140,260,0,360)\fnSatoshi\b1\fs100\fsp-3\1c&HFFF9F6&\fad(260,100)}Read the result
+Dialogue: 0,00:00:00.15,00:00:12.23,Copy,,0,0,0,,{\move(140,394,140,376,0,360)\fnInstrument Serif\i1\fs128\fsp-2\1c&H8BD0FF&\fad(260,100)}with context.
+Dialogue: 0,00:00:00.22,00:00:12.23,Copy,,0,0,0,,{\pos(140,552)\an7\p1\1c&H8BD0FF&\alpha&HCD&\fad(240,95)}m 18 0 l 130 0 b 154 0 154 38 130 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.22,00:00:12.23,Copy,,0,0,0,,{\pos(157,557)\fs22\b1\1c&HE6D7CC&\fad(240,95)}Preliminary
+Dialogue: 0,00:00:00.30,00:00:12.23,Copy,,0,0,0,,{\pos(301,552)\an7\p1\1c&H8BD0FF&\alpha&HCD&\fad(240,95)}m 18 0 l 178 0 b 202 0 202 38 178 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.30,00:00:12.23,Copy,,0,0,0,,{\pos(318,557)\fs22\b1\1c&HE6D7CC&\fad(240,95)}Low confidence
+Dialogue: 0,00:00:00.37,00:00:12.23,Copy,,0,0,0,,{\pos(510,552)\an7\p1\1c&H8BD0FF&\alpha&HCD&\fad(240,95)}m 18 0 l 197 0 b 221 0 221 38 197 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.37,00:00:12.23,Copy,,0,0,0,,{\pos(527,557)\fs22\b1\1c&HE6D7CC&\fad(240,95)}Veterinary review
+Dialogue: 0,00:00:00.15,00:00:12.00,Copy,,0,0,0,,{\pos(140,630)\fs22\b1\fsp2\1c&H8BD0FF&\fad(140,80)}SAMPLE SCREENING
+Dialogue: 0,00:00:00.25,00:00:04.66,Copy,,0,0,0,,{\pos(140,788)\fs37\1c&HFFF9F6&\fad(130,95)}Here’s the leading condition, with a\Nconfidence score and other possibilities.
+Dialogue: 0,00:00:04.66,00:00:09.30,Copy,,0,0,0,,{\pos(140,788)\fs37\1c&HFFF9F6&\fad(130,95)}Scroll down for guidance you can discuss\Nwith your vet. The result is preliminary.
+Dialogue: 0,00:00:00.00,00:00:12.23,Copy,,0,0,0,,{\pos(140,987)\1c&H8BD0FF&\alpha&H55&\p1}m 0 0 l 690 0 690 2 0 2
+Dialogue: 0,00:00:00.00,00:00:12.23,Copy,,0,0,0,,{\pos(140,987)\1c&H8BD0FF&\p1\fscx0\t(0,12000,\fscx100)}m 0 0 l 690 0 690 4 0 4

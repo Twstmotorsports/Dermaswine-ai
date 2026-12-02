@@ -1,4 +1,4 @@
-# DermaSwine AI studio cut
+# DermaSwine AI espresso cut
 
 The app boots through Expo Router. The demo follows a farm operator reviewing one pig, PIG-014, from the farm record to a sample skin screening and follow-up.
 
@@ -13,4 +13,4 @@ The app boots through Expo Router. The demo follows a farm operator reviewing on
 | 7 | Analytics | Review saved screening totals and trends. |
 | 8 | Home and studio lockup | Return to the farm story and close on veterinary follow-up. |
 
-The recording uses the app’s Demo Mode and a bundled sample photo. The live gallery path sends the selected image to the inference service. The consent gate, preliminary result warning, and on-device records are visible in the recorded flow. The studio graphics use Satoshi from the app and Instrument Serif Italic from the template.
+The recording uses the app’s Demo Mode and a bundled sample photo. The live gallery path sends the selected image to the inference service. The consent gate, preliminary result warning, and on-device records are visible in the recorded flow. The espresso cut uses Satoshi throughout.

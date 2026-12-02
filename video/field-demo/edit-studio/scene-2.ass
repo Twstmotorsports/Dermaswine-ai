@@ -1,0 +1,24 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Copy,Satoshi,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:00.00,00:00:10.23,Copy,,0,0,0,,{\pos(177,42)\fs29\b1\1c&H2A170F&}DermaSwine AI
+Dialogue: 0,00:00:00.00,00:00:10.23,Copy,,0,0,0,,{\an8\pos(1617,43)\fs21\b1\fsp2\1c&H866D06&}03 / SCREENING CONSENT
+Dialogue: 0,00:00:00.07,00:00:10.23,Copy,,0,0,0,,{\move(140,278,140,260,0,360)\fnSatoshi\b1\fs100\fsp-3\1c&H2A170F&\fad(260,100)}Take a moment
+Dialogue: 0,00:00:00.15,00:00:10.23,Copy,,0,0,0,,{\move(140,394,140,376,0,360)\fnInstrument Serif\i1\fs128\fsp-2\1c&H866D06&\fad(260,100)}for consent.
+Dialogue: 0,00:00:00.22,00:00:10.23,Copy,,0,0,0,,{\pos(140,552)\an7\p1\1c&H866D06&\alpha&HCD&\fad(240,95)}m 18 0 l 102 0 b 126 0 126 38 102 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.22,00:00:10.23,Copy,,0,0,0,,{\pos(157,557)\fs22\b1\1c&H705640&\fad(240,95)}Consent
+Dialogue: 0,00:00:00.30,00:00:10.23,Copy,,0,0,0,,{\pos(273,552)\an7\p1\1c&H866D06&\alpha&HCD&\fad(240,95)}m 18 0 l 139 0 b 163 0 163 38 139 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.30,00:00:10.23,Copy,,0,0,0,,{\pos(290,557)\fs22\b1\1c&H705640&\fad(240,95)}Live camera
+Dialogue: 0,00:00:00.37,00:00:10.23,Copy,,0,0,0,,{\pos(443,552)\an7\p1\1c&H866D06&\alpha&HCD&\fad(240,95)}m 18 0 l 154 0 b 178 0 178 38 154 38 l 18 38 b -6 38 -6 0 18 0
+Dialogue: 0,00:00:00.37,00:00:10.23,Copy,,0,0,0,,{\pos(460,557)\fs22\b1\1c&H705640&\fad(240,95)}Gallery photo
+Dialogue: 0,00:00:00.20,00:00:04.10,Copy,,0,0,0,,{\pos(140,788)\fs37\1c&H2A170F&\fad(130,95)}Open Scan and review the image\Nconsent. Once you agree, you can use
+Dialogue: 0,00:00:04.10,00:00:07.11,Copy,,0,0,0,,{\pos(140,788)\fs37\1c&H2A170F&\fad(130,95)}the live camera or choose a photo from\Nyour gallery.
+Dialogue: 0,00:00:00.00,00:00:10.23,Copy,,0,0,0,,{\pos(140,987)\1c&H866D06&\alpha&H55&\p1}m 0 0 l 690 0 690 2 0 2
+Dialogue: 0,00:00:00.00,00:00:10.23,Copy,,0,0,0,,{\pos(140,987)\1c&H866D06&\p1\fscx0\t(0,10000,\fscx100)}m 0 0 l 690 0 690 4 0 4

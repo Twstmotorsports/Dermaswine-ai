@@ -1,0 +1,20 @@
+[
+  {
+    "id": "camera-access",
+    "start": 0.12,
+    "end": 7.776,
+    "text": "Tap Live Camera and allow camera access. Center the affected skin in the guide. The top-right button switches cameras."
+  },
+  {
+    "id": "camera-scan",
+    "start": 8.12,
+    "end": 16.232,
+    "text": "Auto-scan waits about three seconds between checks. Watch the analyzing indicator, then pause or resume the scan when you need to reposition."
+  },
+  {
+    "id": "camera-save",
+    "start": 17.12,
+    "end": 24.056,
+    "text": "Check the preview and confidence. Tap Save to keep it in History, then open Full Result for the photo and guidance."
+  }
+]
