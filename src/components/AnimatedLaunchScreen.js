@@ -1,154 +1,109 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Platform,
+  StyleSheet,
+} from 'react-native';
+import { useAppTheme } from '../services/themeMode';
 import Logo from './Logo';
-import { colors } from '../theme';
+import { AppText } from './ui';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 export default function AnimatedLaunchScreen({ onFinish }) {
+  const { colors } = useAppTheme();
   const [containerOpacity] = useState(() => new Animated.Value(1));
-  const [logoScale] = useState(() => new Animated.Value(0.82));
-  const [logoOpacity] = useState(() => new Animated.Value(0));
-  const [titleTranslate] = useState(() => new Animated.Value(14));
-  const [titleOpacity] = useState(() => new Animated.Value(0));
-  const [subtitleOpacity] = useState(() => new Animated.Value(0));
-  const [loaderOpacity] = useState(() => new Animated.Value(0));
-  const [dot1] = useState(() => new Animated.Value(0.35));
-  const [dot2] = useState(() => new Animated.Value(0.35));
-  const [dot3] = useState(() => new Animated.Value(0.35));
+  const [contentOpacity] = useState(() => new Animated.Value(0));
+  const [contentScale] = useState(() => new Animated.Value(0.94));
   const finishedRef = useRef(false);
 
   useEffect(() => {
-    const pulse = (value, delay) =>
-      Animated.loop(
-        Animated.sequence([
-          Animated.delay(delay),
-          Animated.timing(value, {
-            toValue: 1,
-            duration: 420,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(value, {
-            toValue: 0.35,
-            duration: 420,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ])
-      );
+    let cancelled = false;
 
-    const pulse1 = pulse(dot1, 0);
-    const pulse2 = pulse(dot2, 140);
-    const pulse3 = pulse(dot3, 280);
-    pulse1.start();
-    pulse2.start();
-    pulse3.start();
-
-    Animated.sequence([
-      Animated.parallel([
-        Animated.spring(logoScale, {
-          toValue: 1,
-          friction: 7,
-          tension: 55,
-          useNativeDriver: true,
-        }),
-        Animated.timing(logoOpacity, {
-          toValue: 1,
-          duration: 520,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-      ]),
-      Animated.parallel([
-        Animated.timing(titleOpacity, {
-          toValue: 1,
-          duration: 420,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.timing(titleTranslate, {
-          toValue: 0,
-          duration: 420,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-      ]),
-      Animated.parallel([
-        Animated.timing(subtitleOpacity, {
-          toValue: 1,
-          duration: 360,
-          useNativeDriver: true,
-        }),
-        Animated.timing(loaderOpacity, {
-          toValue: 1,
-          duration: 360,
-          useNativeDriver: true,
-        }),
-      ]),
-      Animated.delay(900),
-      Animated.timing(containerOpacity, {
-        toValue: 0,
-        duration: 420,
-        easing: Easing.inOut(Easing.cubic),
-        useNativeDriver: true,
-      }),
-    ]).start(({ finished }) => {
-      pulse1.stop();
-      pulse2.stop();
-      pulse3.stop();
-      if (finished && !finishedRef.current) {
+    const complete = () => {
+      if (!finishedRef.current && !cancelled) {
         finishedRef.current = true;
         onFinish?.();
       }
-    });
+    };
+
+    const run = async () => {
+      let reduceMotion = false;
+      try {
+        reduceMotion = await AccessibilityInfo.isReduceMotionEnabled();
+      } catch {
+        reduceMotion = false;
+      }
+
+      if (cancelled) return;
+
+      if (reduceMotion) {
+        contentOpacity.setValue(1);
+        contentScale.setValue(1);
+        setTimeout(complete, 220);
+        return;
+      }
+
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(contentOpacity, {
+            toValue: 1,
+            duration: 280,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+          Animated.timing(contentScale, {
+            toValue: 1,
+            duration: 280,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+        ]),
+        Animated.delay(380),
+        Animated.timing(containerOpacity, {
+          toValue: 0,
+          duration: 220,
+          easing: Easing.inOut(Easing.cubic),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ]).start(({ finished }) => {
+        if (finished) complete();
+      });
+    };
+
+    void run();
 
     return () => {
-      pulse1.stop();
-      pulse2.stop();
-      pulse3.stop();
+      cancelled = true;
     };
-  }, [containerOpacity, dot1, dot2, dot3, loaderOpacity, logoOpacity, logoScale, onFinish, subtitleOpacity, titleOpacity, titleTranslate]);
+  }, [containerOpacity, contentOpacity, contentScale, onFinish]);
 
   return (
-    <Animated.View style={[styles.container, { opacity: containerOpacity }]}>
-      <LinearGradient
-        colors={[colors.background, colors.lightAlt, colors.light]}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={styles.content}>
-        <Animated.View
-          style={{
-            opacity: logoOpacity,
-            transform: [{ scale: logoScale }],
-          }}
-        >
-          <Logo size={112} showWordmark={false} />
-        </Animated.View>
-
-        <Animated.View
-          style={{
-            opacity: titleOpacity,
-            transform: [{ translateY: titleTranslate }],
-            alignItems: 'center',
-          }}
-        >
-          <Text style={styles.title}>
-            Derma<Text style={styles.titleAccent}>Swine</Text> AI
-          </Text>
-        </Animated.View>
-
-        <Animated.Text style={[styles.subtitle, { opacity: subtitleOpacity }]}>
-          AI-assisted swine skin screening
-        </Animated.Text>
-
-        <Animated.View style={[styles.loaderRow, { opacity: loaderOpacity }]}>
-          <Animated.View style={[styles.dot, { opacity: dot1 }]} />
-          <Animated.View style={[styles.dot, { opacity: dot2 }]} />
-          <Animated.View style={[styles.dot, { opacity: dot3 }]} />
-        </Animated.View>
-      </View>
+    <Animated.View
+      style={[
+        styles.container,
+        { backgroundColor: colors.background, opacity: containerOpacity },
+      ]}
+    >
+      <Animated.View
+        style={[
+          styles.content,
+          {
+            opacity: contentOpacity,
+            transform: [{ scale: contentScale }],
+          },
+        ]}
+      >
+        <Logo size={92} showWordmark={false} />
+        <AppText variant="display" color={colors.text} style={styles.title}>
+          Derma<AppText variant="display" color={colors.accent}>Swine</AppText> AI
+        </AppText>
+        <AppText variant="supporting" color={colors.textMuted} style={styles.subtitle}>
+          Swine skin health screening
+        </AppText>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -167,31 +122,8 @@ const styles = StyleSheet.create({
   },
   title: {
     marginTop: 18,
-    fontSize: 34,
-    fontWeight: '900',
-    color: colors.primary,
-    letterSpacing: 0.3,
-  },
-  titleAccent: {
-    color: colors.accent,
   },
   subtitle: {
-    marginTop: 8,
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  loaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 28,
-    gap: 8,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.accent,
+    marginTop: 6,
   },
 });

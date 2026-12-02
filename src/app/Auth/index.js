@@ -1,42 +1,146 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
+  Pressable,
   Image,
-  Alert,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import Logo from '../../components/Logo';
-import { colors, radius, shadow } from '../../theme';
-import { signIn, signUp, isImageStorageEnabled } from '../../services/FirebaseService';
+import {
+  AppText,
+  Button,
+  Card,
+  FormField,
+  ScreenContainer,
+  ScreenHeader,
+} from '../../components/ui';
+import { radius, shadow } from '../../theme';
+import { useAppTheme } from '../../services/themeMode';
+import {
+  getCurrentUser,
+  subscribeToAuth,
+  signIn,
+  signUp,
+  logOut,
+  isImageStorageEnabled,
+} from '../../services/FirebaseService';
+import { confirmAction, showNotice, showToast, showWelcomeModal } from '../../utils/dialog';
+import { hasPassedGate, passGate, resetGate, startTour } from '../../services/tourService';
+
+const formatAuthError = (rawError, isLogin) => {
+  const msg = String(rawError || '').toLowerCase();
+  if (msg.includes('user-not-found')) {
+    return 'No registered account was found with this email. Please check the address or tap Sign up to register.';
+  }
+  if (msg.includes('wrong-password')) {
+    return 'Wrong password. Please check your password and try again.';
+  }
+  if (msg.includes('invalid-credential') || msg.includes('invalid-login-credentials')) {
+    return isLogin
+      ? 'Wrong password or unregistered email. Check your password and try again, or tap Sign up to register.'
+      : 'Invalid credentials provided. Please check your email and password.';
+  }
+  if (msg.includes('email-already-in-use')) {
+    return 'This email is already registered. Switch to Sign in to access your account.';
+  }
+  if (msg.includes('invalid-email')) {
+    return 'Please enter a valid email address.';
+  }
+  if (msg.includes('weak-password')) {
+    return 'Password is too weak. Please use at least 6 characters.';
+  }
+  if (msg.includes('too-many-requests')) {
+    return 'Too many failed sign-in attempts. Please wait a moment and try again.';
+  }
+  if (msg.includes('network-request-failed')) {
+    return 'Network error. Check your internet connection and try again.';
+  }
+  return rawError || (isLogin ? 'Could not sign in. Please try again.' : 'Could not create account. Please try again.');
+};
 
 export default function Auth() {
   const router = useRouter();
-  const [mode, setMode] = useState('login'); 
+  const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
+  const [user, setUser] = useState(getCurrentUser());
+  const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [photo, setPhoto] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => subscribeToAuth(setUser), []);
 
   const isLogin = mode === 'login';
+  const topPad = Math.max(insets.top, Platform.OS === 'ios' ? 48 : 16);
 
-  const close = () => {
+  const extractName = (rawEmail) => {
+    const local = String(rawEmail || '').split('@')[0];
+    const match = local.match(/[A-Za-z]+/);
+    if (!match) return 'there';
+    const word = match[0];
+    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+  };
+
+  const enterApp = (displayName, isGuest = false) => {
+    passGate();
+    if (router.canDismiss()) {
+      router.dismissAll();
+    } else {
+      router.replace('/');
+    }
+    if (isGuest) {
+      showToast('Guest mode · data stays on this device');
+      return;
+    }
+    setTimeout(() => {
+      showWelcomeModal({
+        name: displayName || 'there',
+        onTour: () => startTour(),
+        onScreen: () => router.navigate('/detect'),
+      });
+    }, 240);
+  };
+
+  const goBack = () => {
+    if (!hasPassedGate()) {
+      enterApp('there', true);
+      return;
+    }
     if (router.canGoBack()) {
       router.back();
     } else {
       router.replace('/');
     }
+  };
+
+  const handleSignOut = () => {
+    confirmAction({
+      title: 'Sign out?',
+      message: 'You will switch back to on-device guest mode until you sign in again.',
+      confirmText: 'Sign out',
+      cancelText: 'Stay',
+      destructive: true,
+      icon: 'log-out-outline',
+      onConfirm: async () => {
+        await logOut();
+        setUser(null);
+        resetGate();
+        showToast('Signed out');
+        router.replace('/Onboarding');
+      },
+    });
   };
 
   const pickPhoto = async (fromCamera) => {
@@ -55,17 +159,22 @@ export default function Auth() {
         setPhoto(result.assets[0].uri);
       }
     } catch (error) {
-      Alert.alert('Photo error', error.message);
+      showNotice('Photo error', error?.message || 'Could not select photo.');
     }
   };
 
   const validate = () => {
+    setErrorMsg('');
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      Alert.alert('Invalid email', 'Please enter a valid email address.');
+      setErrorMsg('Please enter a valid email address.');
       return false;
     }
     if (password.length < 6) {
-      Alert.alert('Weak password', 'Password must be at least 6 characters.');
+      setErrorMsg('Password must be at least 6 characters.');
+      return false;
+    }
+    if (!isLogin && password !== confirmPassword) {
+      setErrorMsg('Passwords do not match. Please re-enter both fields.');
       return false;
     }
     return true;
@@ -73,369 +182,525 @@ export default function Auth() {
 
   const handleSubmit = async () => {
     if (!validate()) return;
+    setErrorMsg('');
     setLoading(true);
 
-    const result = isLogin
-      ? await signIn(email.trim(), password)
-      : await signUp(email.trim(), password, { imageUri: photo });
+    const origConsoleError = console.error;
+    console.error = (...args) => {
+      const first = String(args[0] || '');
+      if (first.startsWith('Sign-in failed:') || first.startsWith('Sign-up failed:')) {
+        return;
+      }
+      origConsoleError(...args);
+    };
+
+    let result;
+    try {
+      result = isLogin
+        ? await signIn(email.trim(), password)
+        : await signUp(email.trim(), password, { imageUri: photo });
+    } finally {
+      console.error = origConsoleError;
+    }
 
     setLoading(false);
 
     if (!result.success) {
-      Alert.alert(isLogin ? 'Sign in failed' : 'Sign up failed', result.error);
+      const raw = String(result.error || '').toLowerCase();
+      const friendly = formatAuthError(result.error, isLogin);
+      setErrorMsg(friendly);
+
+      if (isLogin && raw.includes('wrong-password')) {
+        showNotice(
+          'Wrong password',
+          'The password you entered for this account is incorrect. Please try again.',
+          {
+            tone: 'bad',
+            icon: 'lock-closed-outline',
+          }
+        );
+        return;
+      }
+
+      if (isLogin && raw.includes('user-not-found')) {
+        confirmAction({
+          title: 'Account not registered?',
+          message: `No registered account was found for ${email.trim()}. Would you like to sign up with this email?`,
+          cancelText: 'Try again',
+          confirmText: 'Sign up',
+          destructive: false,
+          icon: 'person-add-outline',
+          onConfirm: () => {
+            setMode('signup');
+            setConfirmPassword('');
+            setErrorMsg('');
+          },
+        });
+        return;
+      }
+
+      if (
+        isLogin &&
+        (raw.includes('invalid-credential') ||
+          raw.includes('invalid-login-credentials'))
+      ) {
+        confirmAction({
+          title: 'Wrong password or not registered',
+          message: `Either the password for ${email.trim()} is wrong, or this email isn't registered yet.`,
+          cancelText: 'Try again',
+          confirmText: 'Sign up',
+          destructive: false,
+          icon: 'lock-closed-outline',
+          onConfirm: () => {
+            setMode('signup');
+            setConfirmPassword('');
+            setErrorMsg('');
+          },
+        });
+        return;
+      }
+
+      showNotice(isLogin ? 'Sign in failed' : 'Sign up failed', friendly, {
+        tone: 'bad',
+        icon: 'alert-circle-outline',
+      });
       return;
     }
 
-    if (router.canDismiss()) {
-      router.dismissAll();
-    } else {
-      router.replace('/');
-    }
+    enterApp(extractName(email.trim()), false);
   };
 
-  return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <TouchableOpacity style={styles.back} onPress={close}>
-            <Ionicons name="chevron-back" size={20} color={colors.primary} />
-            <Text style={styles.backText}>Back</Text>
-          </TouchableOpacity>
-
-          <View style={styles.header}>
-            <Logo size={64} showWordmark={false} />
-            <Text style={styles.brand}>
-              Derma<Text style={styles.brandAccent}>Swine</Text> AI
-            </Text>
-            <Text style={styles.title}>
-              {isLogin ? 'Welcome back' : 'Create your account'}
-            </Text>
-            <Text style={styles.subtitle}>
-              {isLogin
-                ? 'Sign in to sync detections and recommendations across devices.'
-                : 'Register to keep your farm screening records in one place.'}
-            </Text>
+  if (user) {
+    const initial = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
+    return (
+      <ScreenContainer header={<ScreenHeader title="Account" />}>
+        <View style={styles.signedInHeader}>
+          <View
+            style={[
+              styles.signedInAvatar,
+              { backgroundColor: colors.light, borderColor: colors.primary },
+            ]}
+          >
+            {user.photoURL ? (
+              <Image source={{ uri: user.photoURL }} style={styles.avatar} />
+            ) : (
+              <AppText variant="display" color={colors.primary}>
+                {initial}
+              </AppText>
+            )}
           </View>
+          <AppText variant="pageTitle" style={styles.signedInTitle}>
+            {user.displayName || 'Signed in'}
+          </AppText>
+          <AppText variant="supporting" color={colors.textMuted} style={styles.signedInSub}>
+            {user.email || 'Account active'}
+          </AppText>
+        </View>
 
-          {!isLogin && isImageStorageEnabled && (
-            <View style={styles.photoSection}>
-              <TouchableOpacity
-                style={styles.avatarWrap}
-                onPress={() => pickPhoto(false)}
-                activeOpacity={0.8}
+        <Card style={styles.syncCard} padding={16}>
+          <View style={styles.syncRow}>
+            <Ionicons name="cloud-done-outline" size={20} color={colors.primary} />
+            <AppText variant="supporting" color={colors.textSecondary} style={styles.flex1}>
+              Cloud sync is enabled for farms, pigs, and screening history.
+            </AppText>
+          </View>
+        </Card>
+
+        <Button
+          label="Sign Out"
+          icon="log-out-outline"
+          variant="danger"
+          onPress={handleSignOut}
+          style={styles.submitBtn}
+        />
+      </ScreenContainer>
+    );
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={[styles.flex1, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        style={[styles.flex1, { backgroundColor: colors.background }]}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Curved Espresso Header */}
+        <LinearGradient
+          colors={[colors.hero, '#331D11']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.hero, { paddingTop: topPad + 4 }]}
+        >
+          <View style={styles.heroGlow} pointerEvents="none" />
+          {hasPassedGate() ? (
+            <View style={styles.heroTopRow}>
+              <Pressable
+                onPress={goBack}
+                style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
               >
-                {photo ? (
-                  <Image source={{ uri: photo }} style={styles.avatar} />
-                ) : (
-                  <View style={styles.avatarPlaceholder}>
-                    <Ionicons
-                      name="person-outline"
-                      size={30}
-                      color={colors.primary}
-                    />
-                  </View>
-                )}
-                <View style={styles.avatarBadge}>
-                  <Ionicons name="camera" size={11} color={colors.white} />
-                </View>
-              </TouchableOpacity>
-              <View style={styles.photoButtons}>
-                <TouchableOpacity
-                  style={styles.photoButton}
-                  onPress={() => pickPhoto(true)}
+                <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
+              </Pressable>
+            </View>
+          ) : null}
+
+          <View style={styles.heroBrand}>
+            <Logo size={70} showWordmark={false} />
+            <AppText variant="display" color="#FFFFFF" style={styles.heroTitle}>
+              {isLogin ? 'Welcome back' : 'Create account'}
+            </AppText>
+            <AppText variant="supporting" color="rgba(255,255,255,0.78)" align="center" style={styles.heroSub}>
+              {isLogin
+                ? 'Sign in to sync your farm records.'
+                : 'Sync your farm records on every device.'}
+            </AppText>
+          </View>
+        </LinearGradient>
+
+        {/* Overlapping Floating Auth Card */}
+        <View style={styles.cardWrap}>
+          <View
+            style={[
+              styles.floatingCard,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            {/* Segmented Mode Tabs */}
+            <View style={[styles.modeTabs, { backgroundColor: colors.surfaceSubtle }]}>
+              <Pressable
+                style={[
+                  styles.modeTab,
+                  isLogin && [styles.modeTabActive, { backgroundColor: colors.primary }],
+                ]}
+                onPress={() => {
+                  setMode('login');
+                  setPhoto(null);
+                  setConfirmPassword('');
+                  setErrorMsg('');
+                }}
+              >
+                <AppText
+                  variant="bodyStrong"
+                  color={isLogin ? '#FFFFFF' : colors.textMuted}
                 >
-                  <Ionicons name="camera-outline" size={13} color={colors.primary} />
-                  <Text style={styles.photoButtonText}>Camera</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.photoButton}
+                  Sign in
+                </AppText>
+              </Pressable>
+              <Pressable
+                style={[
+                  styles.modeTab,
+                  !isLogin && [styles.modeTabActive, { backgroundColor: colors.primary }],
+                ]}
+                onPress={() => {
+                  setMode('signup');
+                  setPhoto(null);
+                  setConfirmPassword('');
+                  setErrorMsg('');
+                }}
+              >
+                <AppText
+                  variant="bodyStrong"
+                  color={!isLogin ? '#FFFFFF' : colors.textMuted}
+                >
+                  Sign up
+                </AppText>
+              </Pressable>
+            </View>
+
+            {!isLogin && isImageStorageEnabled && (
+              <View style={styles.photoSection}>
+                <Pressable
+                  style={[
+                    styles.avatarDashed,
+                    { borderColor: colors.textMuted, backgroundColor: colors.surfaceSubtle },
+                  ]}
                   onPress={() => pickPhoto(false)}
                 >
-                  <Ionicons name="images-outline" size={13} color={colors.primary} />
-                  <Text style={styles.photoButtonText}>Gallery</Text>
-                </TouchableOpacity>
+                  {photo ? (
+                    <Image source={{ uri: photo }} style={styles.avatar} />
+                  ) : (
+                    <View style={styles.avatarPlaceholder}>
+                      <Ionicons name="camera-outline" size={22} color={colors.textMuted} />
+                      <AppText variant="caption" color={colors.textMuted} style={styles.addPhotoText}>
+                        Add photo
+                      </AppText>
+                    </View>
+                  )}
+                </Pressable>
               </View>
-            </View>
-          )}
+            )}
 
-          <View style={styles.form}>
-            <Text style={styles.label}>Email</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="you@farm.ph"
-              placeholderTextColor={colors.textSoft}
+            <FormField
+              label="Email"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(v) => {
+                setEmail(v);
+                if (errorMsg) setErrorMsg('');
+              }}
+              placeholder="you@example.com"
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
               textContentType="emailAddress"
+              left={<Ionicons name="mail-outline" size={18} color={colors.textMuted} />}
+              style={styles.firstField}
             />
 
-            <Text style={styles.label}>Password</Text>
-            <View style={styles.passwordWrap}>
-              <TextInput
-                style={styles.passwordInput}
-                placeholder="At least 6 characters"
-                placeholderTextColor={colors.textSoft}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-                textContentType={isLogin ? 'password' : 'newPassword'}
-              />
-              <TouchableOpacity
-                style={styles.eye}
-                onPress={() => setShowPassword((value) => !value)}
-              >
-                <Ionicons
-                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                  size={18}
-                  color={colors.textSoft}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <TouchableOpacity
-            style={[styles.submit, loading && styles.submitDisabled]}
-            onPress={handleSubmit}
-            disabled={loading}
-            activeOpacity={0.85}
-          >
-            {loading ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <>
-                <Ionicons
-                  name={isLogin ? 'log-in-outline' : 'person-add-outline'}
-                  size={17}
-                  color={colors.white}
-                />
-                <Text style={styles.submitText}>
-                  {isLogin ? 'Sign In' : 'Create Account'}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
-
-          <View style={styles.switchRow}>
-            <Text style={styles.switchText}>
-              {isLogin ? "Don't have an account? " : 'Already registered? '}
-            </Text>
-            <TouchableOpacity
-              onPress={() => {
-                setMode(isLogin ? 'signup' : 'login');
-                setPhoto(null);
+            <FormField
+              label="Password"
+              value={password}
+              onChangeText={(v) => {
+                setPassword(v);
+                if (errorMsg) setErrorMsg('');
               }}
-            >
-              <Text style={styles.switchAction}>
-                {isLogin ? 'Sign Up' : 'Sign In'}
-              </Text>
-            </TouchableOpacity>
+              placeholder="At least 6 characters"
+              secureTextEntry={!showPassword}
+              textContentType={isLogin ? 'password' : 'newPassword'}
+              left={<Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} />}
+              right={
+                <Pressable
+                  style={styles.eye}
+                  onPress={() => setShowPassword((v) => !v)}
+                  hitSlop={8}
+                  accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  <Ionicons
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={19}
+                    color={colors.textMuted}
+                  />
+                </Pressable>
+              }
+            />
+
+            {!isLogin ? (
+              <FormField
+                label="Confirm password"
+                value={confirmPassword}
+                onChangeText={(v) => {
+                  setConfirmPassword(v);
+                  if (errorMsg) setErrorMsg('');
+                }}
+                placeholder="Repeat password"
+                secureTextEntry={!showPassword}
+                textContentType="newPassword"
+                left={<Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} />}
+              />
+            ) : (
+              <Pressable
+                style={styles.forgotWrap}
+                onPress={() =>
+                  showNotice(
+                    'Password reset',
+                    'Contact dermaswine.ai@gmail.com or use your Firebase account recovery email.'
+                  )
+                }
+                hitSlop={6}
+              >
+                <AppText variant="label" color={colors.accent}>
+                  Forgot password?
+                </AppText>
+              </Pressable>
+            )}
+
+            {errorMsg ? (
+              <View
+                style={[
+                  styles.errorBanner,
+                  { backgroundColor: colors.dangerBg, borderColor: colors.danger },
+                ]}
+                accessibilityRole="alert"
+              >
+                <Ionicons name="alert-circle-outline" size={16} color={colors.danger} />
+                <AppText variant="caption" color={colors.danger} style={styles.flex1}>
+                  {errorMsg}
+                </AppText>
+              </View>
+            ) : null}
+
+            <Button
+              label={isLogin ? 'Sign In' : 'Create Account'}
+              icon={isLogin ? 'log-in-outline' : 'person-add-outline'}
+              onPress={handleSubmit}
+              loading={loading}
+              style={styles.submitBtn}
+            />
+
+            {!hasPassedGate() ? (
+              <>
+                <View style={styles.orRow}>
+                  <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+                  <AppText variant="caption" color={colors.textMuted}>
+                    or
+                  </AppText>
+                  <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+                </View>
+
+                <Button
+                  label="Continue as guest"
+                  variant="secondary"
+                  onPress={() => enterApp('there', true)}
+                />
+              </>
+            ) : null}
           </View>
 
-          <Text style={styles.terms}>
+          <AppText variant="caption" color={colors.textMuted} align="center" style={styles.terms}>
             By continuing you agree to use DermaSwine AI as a screening aid only.
             Results must be confirmed by a licensed veterinarian.
-          </Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+          </AppText>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.background,
+  flex1: { flex: 1 },
+  scrollContent: {
+    paddingBottom: 36,
   },
-  flex: {
-    flex: 1,
+  pressed: { opacity: 0.78 },
+  hero: {
+    paddingHorizontal: 18,
+    paddingBottom: 74,
+    borderBottomLeftRadius: 34,
+    borderBottomRightRadius: 34,
+    overflow: 'hidden',
   },
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 32,
+  heroGlow: {
+    position: 'absolute',
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    right: -60,
+    top: -40,
+    backgroundColor: 'rgba(199, 134, 88, 0.24)',
   },
-  back: {
-    alignSelf: 'flex-start',
+  heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
-    paddingRight: 12,
   },
-  backText: {
-    fontSize: 14,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  header: {
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  brand: {
-    marginTop: 10,
-    fontSize: 16,
-    fontWeight: '900',
-    color: colors.primary,
-    letterSpacing: 0.2,
-  },
-  brandAccent: {
-    color: colors.accent,
-  },
-  title: {
-    marginTop: 14,
-    fontSize: 24,
-    fontWeight: '900',
-    color: colors.text,
-  },
-  subtitle: {
-    marginTop: 6,
-    fontSize: 12.5,
-    lineHeight: 19,
-    color: colors.textMuted,
-    textAlign: 'center',
-    maxWidth: 300,
-  },
-  photoSection: {
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  avatarWrap: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    borderWidth: 2,
-    borderColor: colors.accent,
-    backgroundColor: colors.light,
-  },
-  avatar: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 42,
-  },
-  avatarPlaceholder: {
-    flex: 1,
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  heroBrand: {
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  heroTitle: {
+    marginTop: 14,
+  },
+  heroSub: {
+    marginTop: 6,
+    maxWidth: 280,
+  },
+  cardWrap: {
+    paddingHorizontal: 18,
+    marginTop: -46,
+  },
+  floatingCard: {
+    borderRadius: 28,
+    padding: 20,
+    borderWidth: 1,
+    ...shadow.elevated,
+  },
+  modeTabs: {
+    flexDirection: 'row',
+    borderRadius: radius.pill,
+    padding: 4,
+    marginBottom: 16,
+  },
+  modeTab: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: radius.pill,
+  },
+  modeTabActive: {
+    ...shadow.card,
+  },
+  signedInHeader: { alignItems: 'center', marginTop: 10 },
+  signedInTitle: { marginTop: 14 },
+  signedInSub: { marginTop: 6, maxWidth: 300 },
+  signedInAvatar: {
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  syncCard: { marginTop: 22 },
+  syncRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  photoSection: { alignItems: 'center', marginBottom: 14 },
+  avatarDashed: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    overflow: 'hidden',
+  },
+  addPhotoText: {
+    fontSize: 11.5,
+    marginTop: 2,
+  },
+  avatarWrap: {
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    borderWidth: 2,
+  },
+  avatar: { width: '100%', height: '100%', borderRadius: 38 },
+  avatarPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   avatarBadge: {
     position: 'absolute',
     right: 0,
     bottom: 0,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: colors.accent,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: colors.white,
   },
-  photoButtons: {
+  photoButtons: { flexDirection: 'row', marginTop: 10, gap: 10 },
+  firstField: { marginTop: 0 },
+  eye: { paddingHorizontal: 14, paddingVertical: 12 },
+  submitBtn: { marginTop: 18 },
+  forgotWrap: { alignSelf: 'flex-end', marginTop: 8 },
+  errorBanner: {
     flexDirection: 'row',
-    marginTop: 10,
-    gap: 10,
-  },
-  photoButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: radius.pill,
-    backgroundColor: colors.light,
-  },
-  photoButtonText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  form: {
-    marginTop: 24,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: colors.text,
-    marginBottom: 6,
+    alignItems: 'flex-start',
+    gap: 8,
     marginTop: 12,
-  },
-  input: {
-    backgroundColor: colors.white,
+    padding: 11,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    fontSize: 14.5,
-    color: colors.text,
   },
-  passwordWrap: {
+  orRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.white,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    gap: 12,
+    marginVertical: 14,
   },
-  passwordInput: {
+  orLine: {
     flex: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    fontSize: 14.5,
-    color: colors.text,
+    height: 1,
   },
-  eye: {
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-  },
-  submit: {
-    marginTop: 26,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    backgroundColor: colors.accent,
-    borderRadius: radius.md,
-    paddingVertical: 14,
-    ...shadow.card,
-  },
-  submitDisabled: {
-    opacity: 0.65,
-  },
-  submitText: {
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  switchRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 18,
-  },
-  switchText: {
-    fontSize: 12.5,
-    color: colors.textMuted,
-  },
-  switchAction: {
-    fontSize: 12.5,
-    fontWeight: '800',
-    color: colors.primary,
-  },
-  terms: {
-    marginTop: 22,
-    fontSize: 9.5,
-    lineHeight: 14,
-    color: colors.textSoft,
-    textAlign: 'center',
-  },
+  guestBtn: { marginTop: 12 },
+  terms: { marginTop: 12, paddingHorizontal: 14 },
 });

@@ -1,0 +1,32 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.dirname(fileURLToPath(import.meta.url));
+const base='https://johnnysins123-ddermaai.hf.space';
+const info=await fetch(base+'/gradio_api/info',{signal:AbortSignal.timeout(25000)});
+console.log('Inference service:',info.status);
+if(!info.ok)throw new Error((await info.text()).slice(0,200));
+const metadata=await info.json();
+await fs.writeFile(path.join(root,'reference/inference-api.json'),JSON.stringify(metadata,null,2));
+console.log('Named endpoints:',Object.keys(metadata.named_endpoints||{}));
+if(process.argv.includes('--info'))process.exit(0);
+const image=await fs.readFile(path.join(root,'reference/skin-reference.jpg'));
+const form=new FormData();form.append('files',new Blob([image],{type:'image/jpeg'}),'skin-reference.jpg');
+const upload=await fetch(base+'/gradio_api/upload',{method:'POST',body:form,signal:AbortSignal.timeout(30000)});
+if(!upload.ok)throw new Error('Upload failed: '+upload.status);
+const uploaded=await upload.json();console.log('Public reference uploaded');
+const started=await fetch(base+'/gradio_api/call/detect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[{path:uploaded[0],meta:{_type:'gradio.FileData'}},.5]}),signal:AbortSignal.timeout(30000)});
+if(!started.ok)throw new Error('Inference start: '+started.status+' '+(await started.text()).slice(0,300));
+const job=await started.json();
+const response=await fetch(base+'/gradio_api/call/detect/'+job.event_id,{signal:AbortSignal.timeout(180000)});
+const body=await response.text();
+await fs.writeFile(path.join(root,'reference/inference-response.txt'),body);
+console.log(body.slice(0,1800));
+const complete=body.match(/event: complete\s+data: (.+)/);
+if(!complete)throw new Error('No completed inference response');
+const payload=JSON.parse(complete[1]);
+await fs.writeFile(path.join(root,'reference/actual-result.json'),JSON.stringify({source:'Live hosted inference on public CC0 reference image',threshold:.5,payload},null,2));
+if(payload[0]?.url){
+  const annotated=await fetch(payload[0].url,{signal:AbortSignal.timeout(30000)});
+  if(annotated.ok)await fs.writeFile(path.join(root,'reference/annotated-image.webp'),Buffer.from(await annotated.arrayBuffer()));
+}

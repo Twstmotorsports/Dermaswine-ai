@@ -1,0 +1,98 @@
+{
+  "results": [
+    {
+      "id": "01 Fresh launch, all intro slides and guest entry",
+      "status": "PASS"
+    },
+    {
+      "id": "17 Disease library opens a disease detail page",
+      "status": "PASS"
+    },
+    {
+      "id": "19 Camera blocks preview without permission",
+      "status": "PASS"
+    },
+    {
+      "id": "02 Onboarding stays complete after reload",
+      "status": "PASS"
+    },
+    {
+      "id": "12 Enable Demo Mode and persist preference",
+      "status": "PASS"
+    },
+    {
+      "id": "04 Guest creates a farm and linked pig",
+      "status": "PASS"
+    },
+    {
+      "id": "05 Farm and pig persist after hard reload",
+      "status": "PASS"
+    },
+    {
+      "id": "20 Camera starts preview with a virtual device",
+      "status": "PASS"
+    },
+    {
+      "id": "15 Contact rejects blank and invalid fields",
+      "status": "PASS"
+    },
+    {
+      "id": "18 How It Works renders, empty Results and unknown route recover",
+      "status": "PASS"
+    },
+    {
+      "id": "03 Guided tour opens and closes",
+      "status": "PASS"
+    },
+    {
+      "id": "23 Virtual camera auto-scan, pause and save with mocked inference",
+      "status": "PASS"
+    },
+    {
+      "id": "13 Built-in sample scan produces labeled result locally",
+      "status": "PASS"
+    },
+    {
+      "id": "16 Sign-in rejects missing credentials",
+      "status": "PASS"
+    },
+    {
+      "id": "06 Consent blocks scanning until accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "14 Consent withdrawal re-locks scan",
+      "status": "PASS"
+    },
+    {
+      "id": "07 Gallery upload recovers from 503, retry shows result",
+      "status": "PASS"
+    },
+    {
+      "id": "08 Screening persists, is searchable, and opens from History",
+      "status": "PASS"
+    },
+    {
+      "id": "21 Reopened result displays the original uploaded image",
+      "status": "FAIL",
+      "error": "Reopened image URI must still be readable after reloading"
+    },
+    {
+      "id": "22 Copy report includes linked pig and mock result",
+      "status": "PASS"
+    },
+    {
+      "id": "09 Analytics reads the saved screening",
+      "status": "PASS"
+    },
+    {
+      "id": "10 Screening deletion survives reload",
+      "status": "PASS"
+    },
+    {
+      "id": "11 Farm edit and cascading pig removal",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

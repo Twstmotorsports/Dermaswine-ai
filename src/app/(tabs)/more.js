@@ -1,126 +1,254 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView, Pressable, Switch } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
-import { getCurrentUser, subscribeToAuth } from '../../services/FirebaseService';
+import { LinearGradient } from 'expo-linear-gradient';
+import { AppText, Button, Card, ListRow, SectionHeader } from '../../components/ui';
+import { radius, spacing, shadow } from '../../theme';
+import { useAppTheme } from '../../services/themeMode';
+import {
+  getCurrentUser,
+  subscribeToAuth,
+  logOut,
+} from '../../services/FirebaseService';
+import {
+  isDemoMode,
+  setDemoMode,
+  subscribeToDemoMode,
+  resetDemoData,
+} from '../../services/demoMode';
+import { confirmAction, showNotice, showToast } from '../../utils/dialog';
+import { resetGate, startTour } from '../../services/tourService';
 
 const SECTIONS = [
   {
-    title: 'Farm & Screening',
+    title: 'Information & Support',
     items: [
-      { title: 'Farm Management', subtitle: 'Register farms and pigs, track health status', icon: 'leaf-outline', route: '/FarmManagement' },
-      { title: 'Screening History', subtitle: 'Saved images, results, IDs, and status', icon: 'time-outline', route: '/History' },
-      { title: 'Analytics Dashboard', subtitle: 'Totals, suspected cases, and trends', icon: 'bar-chart-outline', route: '/Analytics' },
-    ],
-  },
-  {
-    title: 'Learn & Support',
-    items: [
-      { title: 'Diseases', subtitle: 'Healthy skin and 3 screened disease classes', icon: 'medkit-outline', route: '/Diseases' },
-      { title: 'How It Works', subtitle: 'Capture, inference, guidance, and history', icon: 'git-branch-outline', route: '/HowItWorks' },
-      { title: 'Contact', subtitle: 'Message the DermaSwine AI team', icon: 'mail-outline', route: '/Contact' },
+      { title: 'How It Works', icon: 'git-branch-outline', route: '/HowItWorks' },
+      { title: 'Contact', icon: 'mail-outline', route: '/Contact' },
     ],
   },
 ];
 
 export default function More() {
   const router = useRouter();
+  const { colors, isDark, setDark } = useAppTheme();
   const [user, setUser] = useState(getCurrentUser());
+  const [demo, setDemo] = useState(isDemoMode());
 
-  useEffect(() => subscribeToAuth(setUser), []);
+  useEffect(() => {
+    const unsubAuth = subscribeToAuth(setUser);
+    const unsubDemo = subscribeToDemoMode(setDemo);
+    return () => {
+      unsubAuth();
+      unsubDemo();
+    };
+  }, []);
+
+  const handleSignOut = () => {
+    confirmAction({
+      title: 'Sign out?',
+      message: 'You can sign back in anytime to access your cloud-synced records.',
+      confirmText: 'Sign out',
+      destructive: true,
+      onConfirm: async () => {
+        await logOut();
+        setUser(null);
+        resetGate();
+        showToast('Signed out');
+        router.replace('/Onboarding');
+      },
+    });
+  };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Text style={styles.eyebrow}>MORE</Text>
-      <Text style={styles.title}>Manage, learn, and review</Text>
-      <Text style={styles.subtitle}>
-        Farm records, screening history, analytics, disease guidance, and support are available here.
-      </Text>
+    <ScrollView
+      style={[styles.screen, { backgroundColor: colors.background }]}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <AppText variant="pageTitle">More</AppText>
 
-      <TouchableOpacity style={styles.profileCard} activeOpacity={0.85} onPress={() => router.push('/Auth')}>
-        <View style={styles.profileIcon}>
-          <Ionicons name={user ? 'person' : 'log-in-outline'} size={22} color={colors.primary} />
-        </View>
-        <View style={styles.profileBody}>
-          <Text style={styles.profileTitle}>{user ? (user.displayName || user.email || 'Signed in') : 'Login / Register'}</Text>
-          <Text style={styles.profileText}>
-            {user
-              ? 'Manage your account and sync farm, pig, and screening records.'
-              : 'Sign in to save farms, pigs, screenings, and reports to your account.'}
-          </Text>
-        </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.textSoft} />
-      </TouchableOpacity>
+      {/* Espresso Gradient Account Card */}
+      <View style={styles.accountWrap}>
+        <LinearGradient
+          colors={['#8A5632', '#4A2C1A', '#2A180D']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.accountCard}
+        >
+          <View style={styles.accountRow}>
+            <Pressable
+              onPress={() => router.push('/Auth')}
+              style={({ pressed }) => [styles.accountMain, pressed && styles.pressed]}
+            >
+              <View style={styles.accountIcon}>
+                <Ionicons
+                  name={user ? 'person' : 'log-in-outline'}
+                  size={22}
+                  color="#FFFFFF"
+                />
+              </View>
+              <View style={styles.accountBody}>
+                <AppText variant="cardTitle" color="#FFFFFF" numberOfLines={1}>
+                  {user ? user.displayName || user.email || 'Signed in' : 'Sign in or Register'}
+                </AppText>
+                <AppText variant="caption" color="rgba(255,255,255,0.8)" style={styles.accountSub}>
+                  {user
+                    ? 'Cloud sync active across devices'
+                    : 'Sync farms, pigs, and screening history'}
+                </AppText>
+              </View>
+              {!user && (
+                <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.75)" />
+              )}
+            </Pressable>
+            {user ? (
+              <Pressable
+                style={styles.signOutPill}
+                onPress={handleSignOut}
+                hitSlop={8}
+              >
+                <AppText variant="label" color="#FFFFFF">
+                  Sign out
+                </AppText>
+              </Pressable>
+            ) : null}
+          </View>
+        </LinearGradient>
+      </View>
+
+      {/* Preferences: Dark Theme + Demo Mode */}
+      <View style={styles.section}>
+        <SectionHeader title="Preferences" />
+        <Card padding={0} style={styles.groupCard}>
+          <ListRow
+            icon={isDark ? 'moon-outline' : 'sunny-outline'}
+            title="Dark theme"
+            subtitle={isDark ? 'Espresso dark mode' : 'Warm cream light mode'}
+            showChevron={false}
+            bordered
+            right={
+              <Switch
+                value={isDark}
+                onValueChange={(value) => setDark(value)}
+                trackColor={{ false: colors.borderStrong, true: colors.primary }}
+                thumbColor="#FFFFFF"
+              />
+            }
+          />
+          <ListRow
+            icon="flask-outline"
+            title="Demo Mode"
+            subtitle={demo ? 'Using sample farms, pigs, and scans' : 'Try the app with sample data'}
+            showChevron={false}
+            bordered
+            right={
+              <Switch
+                value={demo}
+                onValueChange={(value) => setDemoMode(value)}
+                trackColor={{ false: colors.borderStrong, true: colors.primary }}
+                thumbColor="#FFFFFF"
+              />
+            }
+          />
+          {demo && (
+            <ListRow
+              icon="refresh-outline"
+              title="Reset sample data"
+              bordered
+              onPress={() => {
+                resetDemoData();
+                showNotice('Sample data reset', 'Demo farms, pigs, and screenings have been restored.');
+              }}
+            />
+          )}
+          <ListRow
+            icon="compass-outline"
+            title="Take app tour"
+            subtitle="Interactive 1-minute walkthrough"
+            bordered
+            onPress={() => startTour()}
+          />
+          <ListRow
+            icon="sparkles-outline"
+            title="Intro slides"
+            subtitle="Replay the welcome overview"
+            onPress={() => router.push('/Onboarding')}
+          />
+        </Card>
+      </View>
 
       {SECTIONS.map((section) => (
         <View key={section.title} style={styles.section}>
-          <Text style={styles.sectionTitle}>{section.title}</Text>
-          <View style={styles.card}>
-            {section.items.map((item, index) => (
-              <TouchableOpacity
+          <SectionHeader title={section.title} />
+          <Card padding={0} style={styles.groupCard}>
+            {section.items.map((item, idx) => (
+              <ListRow
                 key={item.title}
-                style={[styles.row, index < section.items.length - 1 && styles.rowBorder]}
-                activeOpacity={0.85}
+                icon={item.icon}
+                title={item.title}
+                subtitle={item.subtitle}
+                bordered={idx < section.items.length - 1}
                 onPress={() => router.push(item.route)}
-              >
-                <View style={styles.rowIcon}>
-                  <Ionicons name={item.icon} size={19} color={colors.primary} />
-                </View>
-                <View style={styles.rowBody}>
-                  <Text style={styles.rowTitle}>{item.title}</Text>
-                  <Text style={styles.rowText}>{item.subtitle}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={17} color={colors.textSoft} />
-              </TouchableOpacity>
+              />
             ))}
-          </View>
+          </Card>
         </View>
       ))}
+
+      {user ? (
+        <Button
+          label="Log out"
+          icon="log-out-outline"
+          variant="danger"
+          onPress={handleSignOut}
+          style={styles.logoutBtn}
+        />
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 18, paddingBottom: 32 },
-  eyebrow: { fontSize: 9.5, fontWeight: '800', letterSpacing: 1.2, color: colors.accent },
-  title: { marginTop: 4, fontSize: 24, fontWeight: '900', color: colors.text },
-  subtitle: { marginTop: 6, fontSize: 12.5, lineHeight: 19, color: colors.textMuted },
-  profileCard: {
+  screen: { flex: 1 },
+  content: {
+    paddingHorizontal: spacing.screen,
+    paddingTop: spacing.lg,
+    paddingBottom: 32,
+  },
+  pressed: { opacity: 0.92 },
+  accountWrap: {
     marginTop: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radius.lg,
-    padding: 16,
-    ...shadow.raised,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
+    ...shadow.elevated,
   },
-  profileIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors.light,
+  accountCard: {
+    padding: 18,
+    borderRadius: radius.xl,
+  },
+  accountRow: { flexDirection: 'row', alignItems: 'center' },
+  accountMain: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  accountIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  profileBody: { flex: 1, marginLeft: 12 },
-  profileTitle: { fontSize: 14, fontWeight: '900', color: colors.white },
-  profileText: { marginTop: 3, fontSize: 11, lineHeight: 16, color: 'rgba(255,255,255,0.82)' },
+  accountBody: { flex: 1, marginLeft: 13, marginRight: 8 },
+  accountSub: { marginTop: 2 },
+  signOutPill: {
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
   section: { marginTop: 22 },
-  sectionTitle: { fontSize: 13, fontWeight: '900', color: colors.text, marginBottom: 8 },
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, overflow: 'hidden', ...shadow.card },
-  row: { flexDirection: 'row', alignItems: 'center', padding: 14 },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: colors.light,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowBody: { flex: 1, marginLeft: 12 },
-  rowTitle: { fontSize: 13.5, fontWeight: '800', color: colors.text },
-  rowText: { marginTop: 2, fontSize: 10.5, lineHeight: 15, color: colors.textMuted },
+  groupCard: { overflow: 'hidden' },
+  logoutBtn: { marginTop: 22 },
 });

@@ -1,72 +1,53 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { LogBox, StyleSheet, View } from 'react-native';
+import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { colors } from '../theme';
-import { isFirebaseConfigured } from '../services/FirebaseService';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
+import { getCurrentUser, isFirebaseConfigured } from '../services/FirebaseService';
+import { ThemeProvider, useAppTheme } from '../services/themeMode';
+import { hasPassedGate } from '../services/tourService';
 import AnimatedLaunchScreen from '../components/AnimatedLaunchScreen';
+import AppDialogHost from '../components/AppDialogHost';
+import TourOverlay from '../components/TourOverlay';
+import { AppText } from '../components/ui';
 
-void SplashScreen.preventAutoHideAsync().catch(() => {
-  
-});
+LogBox?.ignoreLogs?.(['Sign-in failed:', 'Sign-up failed:']);
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 
-export default function RootLayout() {
+function AppShell() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { dark, colors } = useAppTheme();
   const [launchDone, setLaunchDone] = useState(false);
-  const [appReady, setAppReady] = useState(false);
-  const [contentOpacity] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    let mounted = true;
-
-    const prepare = async () => {
-      try {
-        
-        
-        await SplashScreen.hideAsync();
-      } catch {
-        
-      } finally {
-        if (mounted) setAppReady(true);
-      }
-    };
-
-    prepare();
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (launchDone) {
-      Animated.timing(contentOpacity, {
-        toValue: 1,
-        duration: 420,
-        useNativeDriver: true,
-      }).start();
-    }
-  }, [contentOpacity, launchDone]);
 
   const handleLaunchFinish = useCallback(() => {
     setLaunchDone(true);
-  }, []);
-
-  if (!appReady) {
-    return <View style={styles.loadingBase} />;
-  }
+    if (isFirebaseConfigured && pathname === '/' && !hasPassedGate() && !getCurrentUser()) {
+      router.replace('/Onboarding');
+    }
+  }, [pathname, router]);
 
   const content = !isFirebaseConfigured ? (
-    <View style={styles.configScreen}>
-      <StatusBar style="dark" />
-      <Text style={styles.configTitle}>Firebase is not configured</Text>
-      <Text style={styles.configBody}>
+    <View style={[styles.configScreen, { backgroundColor: colors.background }]}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <AppText variant="pageTitle" color={colors.primary} align="center">
+        Firebase is not configured
+      </AppText>
+      <AppText
+        variant="supporting"
+        color={colors.textMuted}
+        align="center"
+        style={styles.configBody}
+      >
         Add the EXPO_PUBLIC_FIREBASE_* values to your .env file, then restart
         Expo with `npx expo start -c`.
-      </Text>
+      </AppText>
     </View>
   ) : (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -75,6 +56,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="Onboarding" options={{ animation: 'fade' }} />
         <Stack.Screen
           name="Auth"
           options={{
@@ -96,43 +78,76 @@ export default function RootLayout() {
   );
 
   return (
-    <View style={styles.root}>
-      <Animated.View style={[styles.root, { opacity: launchDone ? contentOpacity : 0 }]}>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <View style={[styles.root, { backgroundColor: colors.background }]}>
         {content}
-      </Animated.View>
+      </View>
+      <TourOverlay />
+      <AppDialogHost />
       {!launchDone && <AnimatedLaunchScreen onFinish={handleLaunchFinish} />}
     </View>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    'Satoshi-Regular': require('../../assets/fonts/Satoshi-Regular.ttf'),
+    'Satoshi-Medium': require('../../assets/fonts/Satoshi-Medium.ttf'),
+    'Satoshi-Bold': require('../../assets/fonts/Satoshi-Bold.ttf'),
+    'Satoshi-Black': require('../../assets/fonts/Satoshi-Black.ttf'),
+  });
+
+  const [appReady, setAppReady] = useState(false);
+
+  useEffect(() => {
+    if (!fontsLoaded && !fontError) return;
+    let mounted = true;
+
+    const prepare = async () => {
+      try {
+        await SplashScreen.hideAsync();
+      } catch {
+        // Ignore if splash is already hidden.
+      } finally {
+        if (mounted) setAppReady(true);
+      }
+    };
+
+    prepare();
+    return () => {
+      mounted = false;
+    };
+  }, [fontsLoaded, fontError]);
+
+  if (!appReady) {
+    return <View style={styles.loadingBase} />;
+  }
+
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AppShell />
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   loadingBase: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#F8F4EE',
   },
   configScreen: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 32,
-    backgroundColor: colors.background,
-  },
-  configTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: colors.primary,
-    textAlign: 'center',
   },
   configBody: {
     marginTop: 12,
-    fontSize: 14,
-    lineHeight: 21,
-    color: colors.textMuted,
-    textAlign: 'center',
     maxWidth: 340,
   },
 });

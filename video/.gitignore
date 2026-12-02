@@ -1,0 +1,11 @@
+vendor/
+out/
+audio/
+frames/
+__pycache__/
+voice-vendor/
+actual/audio/
+actual/out/
+actual/captures/
+actual/reference/*.y4m
+actual/motion/

@@ -51,6 +51,7 @@ import {
   uploadBytes,
 } from 'firebase/storage';
 import { createAuth } from './authPersistence';
+import { persistScreeningImage, removeScreeningImage } from './screeningImages';
 
 
 
@@ -1250,16 +1251,23 @@ export const saveScreeningRecord = async (input = {}) => {
 
   let screeningResult;
   if (!canUseCloud()) {
-    const items = await readLocalStore(LOCAL_SCREENINGS_PREFIX);
+    const id = `scr-${localNow()}-${Math.random().toString(36).slice(2, 6)}`;
+    const imageUri = await persistScreeningImage(value.imageUri, id);
     const record = {
-      id: `scr-${localNow()}-${Math.random().toString(36).slice(2, 6)}`,
+      id,
       ...recordBase,
-      imageUri: value.imageUri || '', // keep local device URI for on-device history
+      imageUri,
       createdAt: localNow(),
       updatedAt: localNow(),
       backend: 'local',
     };
-    await writeLocalStore(LOCAL_SCREENINGS_PREFIX, [record, ...items]);
+    try {
+      const items = await readLocalStore(LOCAL_SCREENINGS_PREFIX, value.ownerId);
+      await writeLocalStore(LOCAL_SCREENINGS_PREFIX, [record, ...items], value.ownerId);
+    } catch (writeError) {
+      await removeScreeningImage(imageUri).catch((error) => console.warn('Could not remove the unsaved screening photo:', error));
+      throw writeError;
+    }
     screeningResult = ok({ id: record.id, screening: record, local: true });
   } else {
     try {
@@ -1352,8 +1360,11 @@ export const subscribeToScreenings = (callback, { farmId, pigDocId } = {}) => {
 export const deleteScreening = async (id) => {
   if (!id) return fail('Screening ID is required.');
   if (!canUseCloud()) {
-    const items = await readLocalStore(LOCAL_SCREENINGS_PREFIX);
-    await writeLocalStore(LOCAL_SCREENINGS_PREFIX, items.filter((i) => i.id !== id));
+    const ownerId = currentUid();
+    const items = await readLocalStore(LOCAL_SCREENINGS_PREFIX, ownerId);
+    const removed = items.find((item) => item.id === id);
+    await writeLocalStore(LOCAL_SCREENINGS_PREFIX, items.filter((i) => i.id !== id), ownerId);
+    await removeScreeningImage(removed?.imageUri).catch((error) => console.warn('Could not remove the deleted screening photo:', error));
     return ok({ id, local: true });
   }
   try {

@@ -1,726 +1,419 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
-  Image,
-  Alert,
+  Pressable,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import Logo from '../../components/Logo';
-import { colors, radius, shadow, severityColor } from '../../theme';
-import { FEATURED_CONDITIONS } from '../../services/YOLOService';
 import {
-  subscribeToDetections,
+  AppText,
+  Card,
+  ConditionThumb,
+  SectionHeader,
+  StatusChip,
+} from '../../components/ui';
+import {
+  radius,
+  spacing,
+} from '../../theme';
+import { useAppTheme } from '../../services/themeMode';
+import {
+  FEATURED_CONDITIONS,
+  getRecommendations,
+} from '../../services/YOLOService';
+import {
+  subscribeToScreenings,
   subscribeToAuth,
-  deleteDetection,
-  historyBackend,
+  deleteScreening,
 } from '../../services/FirebaseService';
+import {
+  isDemoMode,
+  subscribeToDemoMode,
+  subscribeToDemoScreenings,
+  deleteDemoScreening,
+} from '../../services/demoMode';
+import { confirmAction } from '../../utils/dialog';
 
-const BENEFITS = [
-  {
-    icon: 'eye-outline',
-    title: 'Early Detection',
-    body: 'Spot visual signs of common swine skin diseases before they spread through the herd.',
-  },
-  {
-    icon: 'flash-outline',
-    title: 'Fast Results',
-    body: 'Get a preliminary classification with a confidence score in seconds.',
-  },
-  {
-    icon: 'clipboard-outline',
-    title: 'Actionable Guidance',
-    body: 'Receive treatment, management, and biosecurity steps for every result.',
-  },
-  {
-    icon: 'phone-portrait-outline',
-    title: 'Farm-Ready',
-    body: 'Runs on any Android or iOS phone with a camera - no extra hardware.',
-  },
-];
+const REF_META = {
+  healthy: { hint: 'Smooth even skin', badge: 'Healthy' },
+  exudative_epidermitis: { hint: 'Greasy brown coat', badge: 'High concern' },
+  sarcoptic_mange: { hint: 'Itching & crusts', badge: 'High concern' },
+  swine_pox: { hint: 'Red raised scabs', badge: 'Moderate' },
+};
 
-const STEPS = [
-  {
-    icon: 'camera-outline',
-    title: 'Capture',
-    body: 'Give consent, then let the live camera auto-scan the skin or upload an existing image.',
-  },
-  {
-    icon: 'hardware-chip-outline',
-    title: 'AI Analysis',
-    body: 'The YOLOv8 detector identifies skin conditions and ranks them by confidence.',
-  },
-  {
-    icon: 'medkit-outline',
-    title: 'Review & Act',
-    body: 'Check the confidence score, alternatives, and recommended next steps.',
-  },
-];
+const formatShortDate = (value) => {
+  if (!value) return '';
+  const date = value?.toMillis ? new Date(value.toMillis()) : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+};
 
 export default function Home() {
   const router = useRouter();
+  const { colors, dark } = useAppTheme();
   const [recent, setRecent] = useState([]);
+  const [demo, setDemo] = useState(isDemoMode());
+
+  useEffect(() => subscribeToDemoMode(setDemo), []);
 
   useEffect(() => {
-    let unsubscribeDetections = () => {};
-    
-    
-    const unsubscribeAuth = subscribeToAuth((nextUser) => {
-      unsubscribeDetections();
-      
-      
-      if (!nextUser && historyBackend !== 'local') {
-        setRecent([]);
-        return;
-      }
-      unsubscribeDetections = subscribeToDetections((items) => {
-        setRecent(items.slice(0, 3));
+    let unsubscribeScreenings = () => {};
+
+    if (demo) {
+      unsubscribeScreenings = subscribeToDemoScreenings((items) => {
+        setRecent((items || []).slice(0, 3));
+      });
+      return () => unsubscribeScreenings();
+    }
+
+    const unsubscribeAuth = subscribeToAuth(() => {
+      unsubscribeScreenings();
+      unsubscribeScreenings = subscribeToScreenings((items) => {
+        setRecent((items || []).slice(0, 3));
       });
     });
+
     return () => {
       unsubscribeAuth();
-      unsubscribeDetections();
+      unsubscribeScreenings();
     };
-  }, []);
+  }, [demo]);
 
   const confirmDelete = (item) => {
-    Alert.alert(
-      'Delete this scan?',
-      'The detection record will be removed from your history.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            await deleteDetection(item.id);
-          },
-        },
-      ]
-    );
+    confirmAction({
+      title: 'Delete this scan?',
+      message: 'The screening record will be removed from your history.',
+      confirmText: 'Delete',
+      destructive: true,
+      onConfirm: async () => {
+        if (demo) {
+          await deleteDemoScreening(item.id);
+        } else {
+          await deleteScreening(item.id);
+        }
+      },
+    });
   };
 
   return (
     <ScrollView
-      style={styles.screen}
+      style={[styles.screen, { backgroundColor: colors.background }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {}
-      {}
-      {}
-      <LinearGradient
-        colors={[colors.primaryDeep, colors.primary, colors.accent]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
-        <View style={styles.heroBadge}>
-          <View style={styles.heroBadgeDot} />
-          <Text style={styles.heroBadgeText}>AI-POWERED SWINE HEALTH</Text>
-        </View>
+      {/* Espresso Curved Hero (matches DermaSwine_AI prototype) */}
+      <View style={[styles.hero, { backgroundColor: colors.hero }]}>
+        <View style={styles.heroGlowRight} pointerEvents="none" />
+        <View style={styles.heroGlowLeft} pointerEvents="none" />
 
-        <Logo size={78} showWordmark={false} />
+        <AppText variant="caption" color="rgba(255,255,255,0.72)" style={styles.heroOverline}>
+          Davao Region · Field screening
+        </AppText>
+        <AppText variant="display" color="#FFFFFF" style={styles.heroTitle}>
+          Screen swine skin
+        </AppText>
+        <AppText variant="supporting" color="rgba(255,255,255,0.8)" style={styles.heroSub}>
+          Take or upload a close-up of the skin. Results in seconds.
+        </AppText>
 
-        <Text style={styles.heroTitle}>
-          Derma<Text style={styles.heroTitleAccent}>Swine</Text> AI
-        </Text>
-        <Text style={styles.heroSubtitle}>
-          Automated early visual screening for common swine skin diseases using
-          a YOLOv8 convolutional neural network.
-        </Text>
-
-        <View style={styles.heroActions}>
-          <TouchableOpacity
-            style={styles.heroPrimary}
-            activeOpacity={0.85}
-            onPress={() => router.push('/detect')}
-          >
-            <Ionicons name="scan-outline" size={17} color={colors.primary} />
-            <Text style={styles.heroPrimaryText}>Start Screening</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.heroSecondary}
-            activeOpacity={0.85}
-            onPress={() => router.push('/Camera')}
-          >
-            <Ionicons name="camera-outline" size={16} color={colors.white} />
-            <Text style={styles.heroSecondaryText}>Live Camera</Text>
-          </TouchableOpacity>
-        </View>
-
-        <TouchableOpacity
-          style={styles.heroLink}
-          activeOpacity={0.8}
-          onPress={() => router.push('/HowItWorks')}
-        >
-          <Text style={styles.heroLinkText}>See how it works</Text>
-          <Ionicons name="arrow-forward" size={13} color={colors.light} />
-        </TouchableOpacity>
-
-        <View style={styles.heroChips}>
-          {['YOLOv8 CNN', '3 Diseases + Healthy', 'Davao Region'].map((chip) => (
-            <View key={chip} style={styles.heroChip}>
-              <Text style={styles.heroChipText}>{chip}</Text>
-            </View>
-          ))}
-        </View>
-      </LinearGradient>
-
-      {}
-      {}
-      {}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionEyebrow}>WHY DERMASWINE AI</Text>
-        <Text style={styles.sectionTitle}>Built for timely, informed decisions</Text>
-      </View>
-
-      <View style={styles.benefitGrid}>
-        {BENEFITS.map((benefit) => (
-          <View key={benefit.title} style={styles.benefitCard}>
-            <View style={styles.benefitIcon}>
-              <Ionicons name={benefit.icon} size={20} color={colors.primary} />
-            </View>
-            <Text style={styles.benefitTitle}>{benefit.title}</Text>
-            <Text style={styles.benefitBody}>{benefit.body}</Text>
-          </View>
-        ))}
-      </View>
-
-      {}
-      {}
-      {}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionEyebrow}>HOW IT WORKS</Text>
-        <Text style={styles.sectionTitle}>Three steps from image to insight</Text>
-      </View>
-
-      <View style={styles.stepsCard}>
-        {STEPS.map((step, index) => (
-          <View key={step.title} style={styles.stepRow}>
-            <View style={styles.stepNumberWrap}>
-              <Text style={styles.stepNumber}>{index + 1}</Text>
-              {index < STEPS.length - 1 && <View style={styles.stepLine} />}
-            </View>
-            <View style={styles.stepBody}>
-              <View style={styles.stepTitleRow}>
-                <Ionicons name={step.icon} size={15} color={colors.accent} />
-                <Text style={styles.stepTitle}>{step.title}</Text>
-              </View>
-              <Text style={styles.stepText}>{step.body}</Text>
-            </View>
-          </View>
-        ))}
-        <TouchableOpacity
-          style={styles.stepsLink}
-          onPress={() => router.push('/HowItWorks')}
-        >
-          <Text style={styles.stepsLinkText}>See the full process</Text>
-          <Ionicons name="arrow-forward" size={14} color={colors.primary} />
-        </TouchableOpacity>
-      </View>
-
-      {}
-      {}
-      {}
-      <View style={styles.sectionHeaderRow}>
-        <View>
-          <Text style={styles.sectionEyebrow}>FEATURED CONDITIONS</Text>
-          <Text style={styles.sectionTitle}>What DermaSwine AI screens</Text>
-        </View>
-        <TouchableOpacity onPress={() => router.push('/Diseases')}>
-          <Text style={styles.sectionLink}>View all</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.conditionGrid}>
-        {FEATURED_CONDITIONS.map((condition) => (
-          <TouchableOpacity
-            key={condition.id}
-            style={styles.conditionCard}
-            activeOpacity={0.85}
-            onPress={() => router.push(`/disease/${condition.id}`)}
-          >
-            <View style={styles.conditionTop}>
-              <View
-                style={[
-                  styles.conditionDot,
-                  { backgroundColor: severityColor(condition.severity) },
-                ]}
-              />
-              <Ionicons name="chevron-forward" size={14} color={colors.textSoft} />
-            </View>
-            <Text style={styles.conditionTitle} numberOfLines={2}>
-              {condition.title}
-            </Text>
-            <Text style={styles.conditionBody} numberOfLines={2}>
-              {condition.summary}
-            </Text>
-            <View style={styles.conditionTag}>
-              <Text style={styles.conditionTagText}>
-                {condition.severity === 'none'
-                  ? 'No disease'
-                  : condition.severity === 'high'
-                  ? 'High concern'
-                  : 'Moderate concern'}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {/* ---------------------------------------------------------- */}
-      {/* Recent scans                                               */}
-      {/* ---------------------------------------------------------- */}
-      {recent.length > 0 && (
-        <>
-          <View style={styles.sectionHeaderRow}>
-            <View>
-              <Text style={styles.sectionEyebrow}>YOUR HISTORY</Text>
-              <Text style={styles.sectionTitle}>Recent scans</Text>
-            </View>
-            <TouchableOpacity onPress={() => router.push('/History')}>
-              <Text style={styles.sectionLink}>View all</Text>
-            </TouchableOpacity>
-          </View>
-
-          {recent.map((item) => {
-            const condition = FEATURED_CONDITIONS.find(
-              (c) => c.id === item.label
-            );
-            return (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.recentCard}
-                activeOpacity={0.85}
-                onLongPress={() => confirmDelete(item)}
-                onPress={() =>
-                  router.push({
-                    pathname: '/Results',
-                    params: {
-                      imageUri: item.imageUrl || '',
-                      disease: item.label,
-                      confidence: String(item.confidence ?? ''),
-                      alternatives: JSON.stringify(item.alternatives || []),
-                    },
-                  })
-                }
-              >
-                {item.imageUrl ? (
-                  <Image source={{ uri: item.imageUrl }} style={styles.recentThumb} />
-                ) : (
-                  <View style={[styles.recentThumb, styles.recentThumbEmpty]}>
-                    <Ionicons name="image-outline" size={18} color={colors.textSoft} />
-                  </View>
-                )}
-                <View style={styles.recentBody}>
-                  <Text style={styles.recentTitle}>
-                    {condition?.title || item.label}
-                  </Text>
-                  <Text style={styles.recentMeta}>
-                    {Math.round((item.confidence || 0) * 100)}% confidence
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.recentBadge,
-                    {
-                      backgroundColor:
-                        (condition && severityColor(condition.severity)) ||
-                        colors.textSoft,
-                    },
-                  ]}
-                >
-                  <Text style={styles.recentBadgeText}>
-                    {Math.round((item.confidence || 0) * 100)}%
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            );
-          })}
-          <Text style={styles.recentHint}>Long-press a scan to delete it.</Text>
-        </>
-      )}
-
-      {/* ---------------------------------------------------------- */}
-      {/* Farm, screening & analytics                                */}
-      {/* ---------------------------------------------------------- */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionEyebrow}>MANAGE & TRACK</Text>
-        <Text style={styles.sectionTitle}>Farm records, history, and analytics</Text>
-      </View>
-      <View style={styles.manageGrid}>
-        {[
-          { title: 'Farm Management', body: 'Register farms and pigs, track health status.', icon: 'leaf-outline', route: '/FarmManagement' },
-          { title: 'Screening History', body: 'View saved screenings, IDs, images, and guidance.', icon: 'time-outline', route: '/History' },
-          { title: 'Analytics Dashboard', body: 'Totals, healthy/suspected cases, and trends.', icon: 'bar-chart-outline', route: '/Analytics' },
-          { title: 'Contact', body: 'Get support and send feedback.', icon: 'mail-outline', route: '/Contact' },
-        ].map((item) => (
-          <TouchableOpacity key={item.title} style={styles.manageCard} activeOpacity={0.85} onPress={() => router.push(item.route)}>
-            <View style={styles.manageIcon}><Ionicons name={item.icon} size={18} color={colors.primary} /></View>
-            <Text style={styles.manageTitle}>{item.title}</Text>
-            <Text style={styles.manageBody}>{item.body}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-      {/* ---------------------------------------------------------- */}
-      {/* CTA banner                                                 */}
-      {/* ---------------------------------------------------------- */}
-      <View style={styles.ctaBanner}>
-        <Ionicons name="shield-checkmark-outline" size={30} color={colors.accent} />
-        <Text style={styles.ctaTitle}>Ready to screen your herd?</Text>
-        <Text style={styles.ctaBody}>
-          Capture an image, review the AI classification, and act early.
-        </Text>
-        <TouchableOpacity
-          style={styles.ctaButton}
-          activeOpacity={0.85}
+        <Pressable
           onPress={() => router.push('/detect')}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.heroBtn,
+            { backgroundColor: dark ? '#F6EEE5' : '#F8F4EE' },
+            pressed && styles.pressed,
+          ]}
         >
-          <Text style={styles.ctaButtonText}>Open Disease Detection</Text>
-        </TouchableOpacity>
+          <Ionicons name="scan-outline" size={19} color="#4A2C1A" />
+          <AppText variant="bodyStrong" color="#4A2C1A" style={styles.heroBtnText}>
+            Start Screening
+          </AppText>
+        </Pressable>
       </View>
 
-      {/* ---------------------------------------------------------- */}
-      {/* Footer                                                     */}
-      {/* ---------------------------------------------------------- */}
-      <View style={styles.footer}>
-        <Logo size={30} showWordmark={false} />
-        <Text style={styles.footerTitle}>
-          Derma<Text style={styles.footerAccent}>Swine</Text> AI
-        </Text>
-        <Text style={styles.footerText}>
-          AI-assisted swine skin disease screening for producers and animal
-          health workers in the Davao Region.
-        </Text>
-        <Text style={styles.footerNote}>
-          Preliminary results only. Always confirm with a licensed veterinarian.
-        </Text>
+      {/* Overlapping Quick-Action Sheet */}
+      <View style={styles.bodyPad}>
+        <Card style={styles.overlapCard} padding={10}>
+          <View style={styles.quickGrid}>
+            <Pressable
+              onPress={() => router.navigate('/farms')}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.quickBtn, pressed && styles.pressed]}
+            >
+              <View style={[styles.quickIcon, { backgroundColor: colors.light }]}>
+                <Ionicons name="paw-outline" size={19} color={colors.accent} />
+              </View>
+              <AppText variant="cardTitle" style={styles.flex1} numberOfLines={1}>
+                Farms & Pigs
+              </AppText>
+            </Pressable>
+
+            <View style={[styles.quickDivider, { backgroundColor: colors.border }]} />
+
+            <Pressable
+              onPress={() => router.navigate('/history?section=analytics')}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.quickBtn, pressed && styles.pressed]}
+            >
+              <View style={[styles.quickIcon, { backgroundColor: colors.light }]}>
+                <Ionicons name="bar-chart-outline" size={19} color={colors.accent} />
+              </View>
+              <AppText variant="cardTitle" style={styles.flex1} numberOfLines={1}>
+                Analytics
+              </AppText>
+            </Pressable>
+          </View>
+        </Card>
+
+        {/* Recent Screenings */}
+        {recent.length > 0 && (
+          <View style={styles.section}>
+            <SectionHeader
+              title="Recent Screenings"
+              actionLabel="View all"
+              onAction={() => router.push('/History')}
+            />
+
+            <Card padding={4}>
+              {recent.map((item, idx) => {
+                const diseaseKey = item.predictedDisease || item.label;
+                const condition = getRecommendations(diseaseKey);
+                const thumbUri =
+                  item.annotatedImageUrl || item.uploadedImageUrl || item.imageUri || '';
+                const confidencePct = Math.round((Number(item.confidence) || 0) * 100);
+                const subLine = [
+                  item.farmName || 'No farm',
+                  item.pigId ? item.pigId : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+
+                return (
+                  <Pressable
+                    key={item.id}
+                    onLongPress={() => confirmDelete(item)}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/Results',
+                        params: {
+                          imageUri: item.uploadedImageUrl || item.imageUri || '',
+                          annotatedImageUrl: item.annotatedImageUrl || '',
+                          disease: diseaseKey,
+                          confidence: String(item.confidence ?? ''),
+                          alternatives: JSON.stringify(item.alternatives || []),
+                          farmName: item.farmName || '',
+                          pigId: item.pigId || '',
+                          screeningId: item.screeningId || '',
+                          notes: item.notes || '',
+                        },
+                      })
+                    }
+                    style={({ pressed }) => [
+                      styles.recentRow,
+                      idx < recent.length - 1 && {
+                        borderBottomWidth: 1,
+                        borderBottomColor: colors.border,
+                      },
+                      pressed && { backgroundColor: colors.surfaceSubtle },
+                    ]}
+                  >
+                    <ConditionThumb
+                      uri={thumbUri}
+                      diseaseKey={diseaseKey}
+                      size={44}
+                    />
+
+                    <View style={styles.recentBody}>
+                      <AppText variant="cardTitle" numberOfLines={1}>
+                        {condition.title}
+                      </AppText>
+                      <AppText
+                        variant="caption"
+                        color={colors.textMuted}
+                        numberOfLines={1}
+                        style={styles.recentMeta}
+                      >
+                        {subLine}
+                      </AppText>
+                    </View>
+
+                    <View style={styles.recentRight}>
+                      <StatusChip
+                        label={`${confidencePct}%`}
+                        severity={condition.severity}
+                      />
+                      <AppText variant="caption" color={colors.textMuted}>
+                        {formatShortDate(item.screeningDate || item.createdAt)}
+                      </AppText>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </Card>
+          </View>
+        )}
+
+        {/* All 4 Disease References in 2x2 Grid */}
+        <View style={styles.section}>
+          <SectionHeader
+            title="Disease Reference"
+            actionLabel="All 4"
+            onAction={() => router.push('/Diseases')}
+          />
+
+          <View style={styles.refGrid}>
+            {FEATURED_CONDITIONS.map((condition) => {
+              const meta = REF_META[condition.id] || {
+                hint: condition.shortName || '',
+                badge: condition.severity === 'none' ? 'Healthy' : 'Concern',
+              };
+              return (
+                <Card
+                  key={condition.id}
+                  style={styles.refCard}
+                  padding={14}
+                  onPress={() => router.push(`/disease/${condition.id}`)}
+                >
+                  <View style={styles.refTop}>
+                    <ConditionThumb
+                      diseaseKey={condition.id}
+                      size={38}
+                      radius={12}
+                    />
+                    <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
+                  </View>
+                  <AppText variant="cardTitle" style={styles.refTitle} numberOfLines={2}>
+                    {condition.title}
+                  </AppText>
+                  <AppText
+                    variant="caption"
+                    color={colors.textMuted}
+                    style={styles.refHint}
+                    numberOfLines={1}
+                  >
+                    {meta.hint}
+                  </AppText>
+                  <StatusChip
+                    label={meta.badge}
+                    severity={condition.severity}
+                    style={styles.refChip}
+                  />
+                </Card>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* How It Works Row */}
+        <Card
+          style={styles.howRow}
+          padding={14}
+          onPress={() => router.push('/HowItWorks')}
+        >
+          <View style={styles.howInner}>
+            <Ionicons name="information-circle-outline" size={20} color={colors.accent} />
+            <AppText variant="cardTitle" style={styles.flex1}>
+              How it works
+            </AppText>
+            <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+          </View>
+        </Card>
+
+        <AppText variant="caption" color={colors.textMuted} align="center" style={styles.disclaimer}>
+          Preliminary screening only. Confirm with a licensed veterinarian.
+        </AppText>
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    paddingBottom: 30,
-  },
+  screen: { flex: 1 },
+  content: { paddingBottom: 32 },
+  flex1: { flex: 1 },
   hero: {
-    marginHorizontal: 16,
-    marginTop: 16,
-    borderRadius: radius.xl,
-    padding: 22,
-    alignItems: 'center',
+    paddingHorizontal: spacing.screen,
+    paddingTop: 10,
+    paddingBottom: 64,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
     overflow: 'hidden',
+    position: 'relative',
   },
-  heroBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    marginBottom: 16,
+  heroGlowRight: {
+    position: 'absolute',
+    right: -50,
+    top: -60,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    backgroundColor: 'rgba(255,255,255,0.07)',
   },
-  heroBadgeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.light,
-    marginRight: 6,
+  heroGlowLeft: {
+    position: 'absolute',
+    left: -70,
+    bottom: -55,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    backgroundColor: 'rgba(230,180,130,0.16)',
   },
-  heroBadgeText: {
-    color: colors.light,
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 1.1,
-  },
-  heroTitle: {
-    marginTop: 14,
-    fontSize: 32,
-    fontWeight: '900',
-    color: colors.white,
-    letterSpacing: 0.3,
-  },
-  heroTitleAccent: {
-    color: colors.light,
-  },
-  heroSubtitle: {
-    marginTop: 8,
-    fontSize: 13,
-    lineHeight: 20,
-    color: 'rgba(255,255,255,0.86)',
-    textAlign: 'center',
-    maxWidth: 300,
-  },
-  heroActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
+  heroOverline: { fontFamily: 'Satoshi-Medium' },
+  heroTitle: { marginTop: 4 },
+  heroSub: { marginTop: 6 },
+  heroBtn: {
     marginTop: 18,
-    gap: 10,
-  },
-  heroPrimary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.light,
+    minHeight: 52,
     borderRadius: radius.md,
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    gap: 6,
-  },
-  heroPrimaryText: {
-    color: colors.primary,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  heroSecondary: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    borderRadius: radius.md,
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.5)',
-  },
-  heroSecondaryText: {
-    color: colors.white,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  heroLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 14,
-    paddingVertical: 2,
-  },
-  heroLinkText: {
-    color: colors.light,
-    fontSize: 11.5,
-    fontWeight: '700',
-    textDecorationLine: 'underline',
-  },
-  heroChips: {
-    flexDirection: 'row',
-    marginTop: 16,
+    justifyContent: 'center',
     gap: 8,
   },
-  heroChip: {
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+  heroBtnText: { fontSize: 15 },
+  bodyPad: { paddingHorizontal: spacing.screen },
+  overlapCard: {
+    marginTop: -42,
+    borderRadius: 22,
   },
-  heroChipText: {
-    color: 'rgba(255,255,255,0.85)',
-    fontSize: 9.5,
-    fontWeight: '700',
-  },
-  sectionHeader: {
-    marginTop: 28,
-    marginHorizontal: 18,
-  },
-  sectionHeaderRow: {
-    marginTop: 28,
-    marginHorizontal: 18,
+  quickGrid: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-  },
-  sectionEyebrow: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-    color: colors.accent,
-  },
-  sectionTitle: {
-    marginTop: 4,
-    fontSize: 18,
-    fontWeight: '900',
-    color: colors.text,
-  },
-  sectionLink: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: colors.primary,
-  },
-  benefitGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: 12,
-    marginTop: 12,
-  },
-  benefitCard: {
-    width: '50%',
-    paddingHorizontal: 6,
-    marginBottom: 12,
-  },
-  benefitIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: colors.light,
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
   },
-  benefitTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.text,
-  },
-  benefitBody: {
-    marginTop: 4,
-    fontSize: 11.5,
-    lineHeight: 17,
-    color: colors.textMuted,
-  },
-  stepsCard: {
-    marginHorizontal: 16,
-    marginTop: 12,
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: 16,
-    ...shadow.card,
-  },
-  stepRow: {
-    flexDirection: 'row',
-  },
-  stepNumberWrap: {
-    alignItems: 'center',
-    width: 28,
-  },
-  stepNumber: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.light,
-    color: colors.primary,
-    fontSize: 12,
-    fontWeight: '900',
-    textAlign: 'center',
-    lineHeight: 24,
-    overflow: 'hidden',
-  },
-  stepLine: {
+  quickBtn: {
     flex: 1,
-    width: 2,
-    backgroundColor: colors.light,
-    marginVertical: 3,
-  },
-  stepBody: {
-    flex: 1,
-    paddingLeft: 10,
-    paddingBottom: 14,
-  },
-  stepTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-  },
-  stepTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.text,
-  },
-  stepText: {
-    marginTop: 3,
-    fontSize: 11.5,
-    lineHeight: 17,
-    color: colors.textMuted,
-  },
-  stepsLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  stepsLinkText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: colors.primary,
-  },
-  conditionGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    marginTop: 12,
-  },
-  conditionCard: {
-    width: '48.5%',
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: 12,
-    marginBottom: 10,
-    ...shadow.card,
-  },
-  conditionTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  conditionDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-  },
-  conditionTitle: {
-    marginTop: 8,
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.text,
-    minHeight: 34,
-  },
-  conditionBody: {
-    marginTop: 4,
-    fontSize: 11,
-    lineHeight: 16,
-    color: colors.textMuted,
-    minHeight: 32,
-  },
-  conditionTag: {
-    marginTop: 8,
-    alignSelf: 'flex-start',
-    backgroundColor: colors.light,
-    borderRadius: radius.pill,
+    gap: 10,
+    paddingVertical: 8,
     paddingHorizontal: 8,
-    paddingVertical: 3,
   },
-  conditionTagText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: colors.primary,
+  quickDivider: {
+    width: 1,
+    height: 28,
+    marginHorizontal: 4,
   },
-  recentCard: {
+  quickIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  section: { marginTop: 22 },
+  recentRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.white,
-    borderRadius: radius.md,
-    marginHorizontal: 16,
-    marginTop: 8,
-    padding: 10,
-    ...shadow.card,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
   },
   recentThumb: {
-    width: 46,
-    height: 46,
-    borderRadius: 10,
-    backgroundColor: colors.lightAlt,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
   },
   recentThumbEmpty: {
     alignItems: 'center',
@@ -728,129 +421,51 @@ const styles = StyleSheet.create({
   },
   recentBody: {
     flex: 1,
-    marginLeft: 10,
+    marginLeft: 12,
+    marginRight: 8,
   },
-  recentTitle: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: colors.text,
+  recentMeta: { marginTop: 2 },
+  recentRight: {
+    alignItems: 'flex-end',
+    gap: 4,
   },
-  recentMeta: {
-    marginTop: 2,
-    fontSize: 10.5,
-    color: colors.textSoft,
-  },
-  recentBadge: {
-    borderRadius: radius.pill,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-  },
-  recentBadgeText: {
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: '800',
-  },
-  recentHint: {
-    marginTop: 8,
-    marginHorizontal: 18,
-    fontSize: 9.5,
-    color: colors.textSoft,
-  },
-  ctaBanner: {
-    marginHorizontal: 16,
-    marginTop: 28,
-    backgroundColor: colors.primary,
-    borderRadius: radius.lg,
-    padding: 20,
-    alignItems: 'center',
-    ...shadow.raised,
-  },
-  ctaTitle: {
-    marginTop: 8,
-    fontSize: 17,
-    fontWeight: '900',
-    color: colors.white,
-  },
-  ctaBody: {
-    marginTop: 5,
-    fontSize: 12,
-    lineHeight: 18,
-    color: 'rgba(255,255,255,0.82)',
-    textAlign: 'center',
-    maxWidth: 280,
-  },
-  ctaButton: {
-    marginTop: 14,
-    backgroundColor: colors.accent,
-    borderRadius: radius.md,
-    paddingHorizontal: 22,
-    paddingVertical: 11,
-  },
-  ctaButtonText: {
-    color: colors.white,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  manageGrid: {
+  refGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    marginTop: 12,
+    rowGap: 10,
   },
-  manageCard: {
-    width: '48.5%',
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: 13,
-    marginBottom: 10,
-    ...shadow.card,
+  refCard: {
+    width: '48.4%',
   },
-  manageIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    backgroundColor: colors.light,
+  refTop: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
   },
-  manageTitle: {
-    marginTop: 8,
-    fontSize: 12.5,
-    fontWeight: '800',
-    color: colors.text,
-  },
-  manageBody: {
-    marginTop: 3,
-    fontSize: 10.5,
-    lineHeight: 15,
-    color: colors.textMuted,
-  },
-  footer: {
-    marginTop: 30,
-    marginHorizontal: 24,
+  refStatus: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    flex: 1,
   },
-  footerTitle: {
-    marginTop: 8,
-    fontSize: 14,
-    fontWeight: '900',
-    color: colors.primary,
+  refDot: { width: 9, height: 9, borderRadius: 5 },
+  refTitle: { marginTop: 10, fontSize: 14.5, lineHeight: 19 },
+  refHint: { marginTop: 3, fontSize: 11.5 },
+  refChip: { marginTop: 10 },
+  howRow: { marginTop: 18 },
+  howInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
-  footerAccent: {
-    color: colors.accent,
+  disclaimer: {
+    marginTop: 16,
+    paddingHorizontal: 8,
   },
-  footerText: {
-    marginTop: 6,
-    fontSize: 11,
-    lineHeight: 16,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  footerNote: {
-    marginTop: 8,
-    fontSize: 9.5,
-    color: colors.textSoft,
-    textAlign: 'center',
+  pressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.97 }],
   },
 });

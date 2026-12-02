@@ -1,220 +1,246 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import React, { useMemo } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow, severityColor } from '../../theme';
+import {
+  AppText,
+  Button,
+  Card,
+  ConditionThumb,
+  ScreenContainer,
+  ScreenHeader,
+  StatusChip,
+} from '../../components/ui';
+import { radius, severityLabel } from '../../theme';
+import { useAppTheme } from '../../services/themeMode';
 import { getRecommendations } from '../../services/YOLOService';
 
-const SECTIONS = [
-  { key: 'summary', title: 'Overview', icon: 'document-text-outline' },
-  { key: 'treatment', title: 'Treatment', icon: 'medkit-outline' },
-  { key: 'management', title: 'Management', icon: 'construct-outline' },
-  { key: 'biosecurity', title: 'Biosecurity', icon: 'shield-checkmark-outline' },
-];
-
-const severityLabel = (severity) => {
-  switch (severity) {
-    case 'none':
-      return 'Healthy reference';
-    case 'high':
-      return 'High concern';
-    case 'medium':
-      return 'Moderate concern';
-    default:
-      return 'Reference';
-  }
+const QUICK_FACTS = {
+  healthy: {
+    cause: 'No disease',
+    areas: 'Full body',
+    urgency: 'Routine care',
+    signs: ['Smooth even skin', 'No redness or scabs', 'Normal appetite'],
+  },
+  exudative_epidermitis: {
+    cause: 'Bacteria (S. hyicus)',
+    areas: 'Face, ears, body',
+    urgency: 'Consult vet',
+    signs: ['Greasy brown film', 'Dark scabs', 'Common in piglets'],
+  },
+  sarcoptic_mange: {
+    cause: 'Burrowing mites',
+    areas: 'Ears, flanks, legs',
+    urgency: 'Isolate & treat',
+    signs: ['Intense scratching', 'Thickened crusts', 'Hair loss'],
+  },
+  swine_pox: {
+    cause: 'Swinepox virus',
+    areas: 'Belly, ears, flanks',
+    urgency: 'Monitor & vet',
+    signs: ['Small red spots', 'Raised circular bumps', 'Dark scabs'],
+  },
 };
+
+const SECTIONS = [
+  { key: 'summary', title: 'Overview', icon: 'document-text-outline', tone: 'primary' },
+  { key: 'treatment', title: 'Treatment', icon: 'medkit-outline', tone: 'danger' },
+  { key: 'management', title: 'Management', icon: 'construct-outline', tone: 'warning' },
+  { key: 'biosecurity', title: 'Biosecurity', icon: 'shield-checkmark-outline', tone: 'healthy' },
+];
 
 export default function DiseaseDetail() {
   const router = useRouter();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { id } = useLocalSearchParams();
   const info = getRecommendations(String(id));
+  const facts = QUICK_FACTS[info.id] || QUICK_FACTS.healthy;
 
-  const goBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/');
-    }
+  const toneColors = (tone) => {
+    if (tone === 'danger') return { bg: colors.dangerBg, fg: colors.danger };
+    if (tone === 'warning') return { bg: colors.warningBg, fg: colors.warning };
+    if (tone === 'healthy') return { bg: colors.healthyBg, fg: colors.healthy };
+    return { bg: colors.light, fg: colors.primary };
   };
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.back} onPress={goBack}>
-          <Ionicons name="chevron-back" size={20} color={colors.primary} />
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View
-        style={[
-          styles.badge,
-          { backgroundColor: `${severityColor(info.severity)}18` },
-        ]}
-      >
-        <View
-          style={[
-            styles.badgeDot,
-            { backgroundColor: severityColor(info.severity) },
-          ]}
-        />
-        <Text style={[styles.badgeText, { color: severityColor(info.severity) }]}>
-          {severityLabel(info.severity)}
-        </Text>
-      </View>
-
-      <Text style={styles.title}>{info.title}</Text>
-      <Text style={styles.subtitle}>{info.shortName}</Text>
-
-      {SECTIONS.map((section) => (
-        <View key={section.key} style={styles.card}>
-          <View style={styles.cardTitleRow}>
-            <Ionicons name={section.icon} size={17} color={colors.accent} />
-            <Text style={styles.cardTitle}>{section.title}</Text>
+    <ScreenContainer header={<ScreenHeader title={info.shortName || 'Condition'} />}>
+      {/* Visual Hero Card with Custom Skin Pattern SVG */}
+      <Card padding={16} style={styles.heroCard}>
+        <View style={styles.heroRow}>
+          <ConditionThumb diseaseKey={info.id} size={68} radius={20} />
+          <View style={styles.heroText}>
+            <StatusChip label={severityLabel(info.severity)} severity={info.severity} />
+            <AppText variant="pageTitle" style={styles.title}>
+              {info.title}
+            </AppText>
+            {info.shortName && info.shortName !== info.title ? (
+              <AppText variant="caption" color={colors.accent} style={styles.subtitle}>
+                Also known as {info.shortName}
+              </AppText>
+            ) : null}
           </View>
-          <Text style={styles.cardBody}>{info[section.key]}</Text>
         </View>
-      ))}
+
+        {/* Quick At-a-Glance Strip */}
+        <View style={styles.factsGrid}>
+          <View style={[styles.factBox, { backgroundColor: colors.surfaceSubtle }]}>
+            <Ionicons name="bug-outline" size={15} color={colors.accent} />
+            <AppText variant="caption" color={colors.textMuted} style={styles.factLabel}>
+              Cause
+            </AppText>
+            <AppText variant="label" numberOfLines={1}>
+              {facts.cause}
+            </AppText>
+          </View>
+          <View style={[styles.factBox, { backgroundColor: colors.surfaceSubtle }]}>
+            <Ionicons name="locate-outline" size={15} color={colors.accent} />
+            <AppText variant="caption" color={colors.textMuted} style={styles.factLabel}>
+              Check areas
+            </AppText>
+            <AppText variant="label" numberOfLines={1}>
+              {facts.areas}
+            </AppText>
+          </View>
+          <View style={[styles.factBox, { backgroundColor: colors.surfaceSubtle }]}>
+            <Ionicons name="pulse-outline" size={15} color={colors.accent} />
+            <AppText variant="caption" color={colors.textMuted} style={styles.factLabel}>
+              Action
+            </AppText>
+            <AppText variant="label" numberOfLines={1}>
+              {facts.urgency}
+            </AppText>
+          </View>
+        </View>
+
+        {/* Visual Signs Pills */}
+        <View style={styles.signsWrap}>
+          <AppText variant="caption" color={colors.textMuted} style={styles.signsTitle}>
+            What to look for
+          </AppText>
+          <View style={styles.signsRow}>
+            {facts.signs.map((sign) => (
+              <View
+                key={sign}
+                style={[styles.signPill, { backgroundColor: colors.light }]}
+              >
+                <Ionicons name="eye-outline" size={12} color={colors.accent} />
+                <AppText variant="caption" color={colors.primary} style={styles.signText}>
+                  {sign}
+                </AppText>
+              </View>
+            ))}
+          </View>
+        </View>
+      </Card>
+
+      {/* Clinical Guidance Sections */}
+      <View style={styles.sections}>
+        {SECTIONS.map((section) => {
+          const pal = toneColors(section.tone);
+          return (
+            <Card key={section.key} padding={16}>
+              <View style={styles.sectionHeader}>
+                <View style={[styles.sectionIcon, { backgroundColor: pal.bg }]}>
+                  <Ionicons name={section.icon} size={17} color={pal.fg} />
+                </View>
+                <AppText variant="cardTitle">{section.title}</AppText>
+              </View>
+              <AppText variant="body" color={colors.textSecondary} style={styles.sectionBody}>
+                {info[section.key]}
+              </AppText>
+            </Card>
+          );
+        })}
+      </View>
 
       <View style={styles.notice}>
-        <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
-        <Text style={styles.noticeText}>
+        <Ionicons name="alert-circle-outline" size={17} color={colors.warning} style={styles.noticeIcon} />
+        <AppText variant="caption" color={colors.warningText} style={styles.flex1}>
           Reference guidance only. Confirm the diagnosis and any medication with
           a licensed veterinarian before treatment.
-        </Text>
+        </AppText>
       </View>
 
-      <TouchableOpacity
-        style={styles.cta}
-        activeOpacity={0.85}
+      <Button
+        label="Screen for this Condition"
+        icon="scan-outline"
         onPress={() => router.push('/detect')}
-      >
-        <Ionicons name="scan-outline" size={17} color={colors.white} />
-        <Text style={styles.ctaText}>Screen for this Condition</Text>
-      </TouchableOpacity>
-    </ScrollView>
+        style={styles.cta}
+      />
+    </ScreenContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: 18,
-    paddingBottom: 32,
-  },
-  header: {
-    marginBottom: 8,
-  },
-  back: {
+const createStyles = (colors) => StyleSheet.create({
+  flex1: { flex: 1 },
+  heroCard: { marginTop: 2 },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  heroText: { flex: 1 },
+  title: { marginTop: 6, fontSize: 22, lineHeight: 27 },
+  subtitle: { marginTop: 2 },
+  factsGrid: {
     flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    paddingVertical: 4,
-    paddingRight: 10,
-    gap: 2,
-  },
-  backText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    borderRadius: radius.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-  },
-  badgeDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 7,
-  },
-  badgeText: {
-    fontSize: 10.5,
-    fontWeight: '800',
-  },
-  title: {
-    marginTop: 12,
-    fontSize: 24,
-    fontWeight: '900',
-    color: colors.text,
-  },
-  subtitle: {
-    marginTop: 3,
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.accent,
-  },
-  card: {
-    marginTop: 12,
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: 16,
-    ...shadow.card,
-  },
-  cardTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  cardTitle: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: colors.text,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  cardBody: {
-    marginTop: 8,
-    fontSize: 12.5,
-    lineHeight: 19,
-    color: colors.textMuted,
-  },
-  notice: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexWrap: 'wrap',
     gap: 8,
     marginTop: 16,
-    backgroundColor: '#FFF8E6',
-    borderRadius: radius.md,
-    padding: 12,
   },
-  noticeText: {
+  factBox: {
     flex: 1,
-    fontSize: 10.5,
-    lineHeight: 16,
-    color: '#8A5A00',
+    minWidth: 88,
+    borderRadius: radius.md,
+    padding: 10,
+    gap: 2,
   },
-  cta: {
-    marginTop: 18,
+  factLabel: {
+    fontSize: 10.5,
+    marginTop: 2,
+  },
+  signsWrap: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  signsTitle: {
+    marginBottom: 8,
+  },
+  signsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  signPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+  },
+  signText: {
+    fontSize: 11.5,
+  },
+  sections: { marginTop: 14, gap: 12 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  sectionIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.sm,
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
-    backgroundColor: colors.accent,
+  },
+  sectionBody: { marginTop: 10 },
+  notice: {
+    marginTop: 18,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 9,
+    backgroundColor: colors.warningBg,
     borderRadius: radius.md,
-    paddingVertical: 14,
+    padding: 13,
   },
-  ctaText: {
-    color: colors.white,
-    fontSize: 14,
-    fontWeight: '800',
-  },
+  noticeIcon: { marginTop: 1 },
+  cta: { marginTop: 18 },
 });

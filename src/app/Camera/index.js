@@ -1,19 +1,30 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   ActivityIndicator,
   Image,
-  Alert,
   AppState,
+  ScrollView,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  useFocusEffect,
+  useIsFocused,
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
+import {
+  AppText,
+  Button,
+  Card,
+  IconButton,
+  StatusChip,
+} from '../../components/ui';
 import {
   detect,
   getRecommendations,
@@ -25,7 +36,14 @@ import {
   saveScreeningRecord,
 } from '../../services/FirebaseService';
 import { hasConsent, giveConsent, CONSENT_POINTS } from '../../services/consent';
-import { colors, radius, shadow, severityColor } from '../../theme';
+import {
+  isDemoMode,
+  subscribeToDemoMode,
+  runDemoDetection,
+  saveDemoScreening,
+} from '../../services/demoMode';
+import { confirmAction, showNotice } from '../../utils/dialog';
+import { colors, radius, shadow } from '../../theme';
 
 const SCAN_INTERVAL_MS = 3000;
 const CAPTURE_QUALITY = 0.4;
@@ -56,16 +74,28 @@ const formatTime = (value) => {
 
 export default function CameraScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams();
+  const linkedFarmId = String(params.farmId || '').trim();
+  const linkedFarmName = String(params.farmName || '').trim();
+  const linkedFarmIdentification = String(params.farmIdentification || '').trim();
+  const linkedPigDocId = String(params.pigDocId || '').trim();
+  const linkedPigId = String(params.pigId || '').trim();
+
   const isFocused = useIsFocused();
   const cameraRef = useRef(null);
   const [permission, requestPermission] = useCameraPermissions();
+  const [demo, setDemo] = useState(isDemoMode());
   const [consented, setConsented] = useState(hasConsent());
+
+  useEffect(() => subscribeToDemoMode(setDemo), []);
+  const [checked, setChecked] = useState(false);
   const [facing, setFacing] = useState('back');
   const [cameraReady, setCameraReady] = useState(false);
   const [autoScan, setAutoScan] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
   const [preview, setPreview] = useState(null);
-  const [savedPreviewId, setSavedPreviewId] = useState(null);
+  const [savedCapture, setSavedCapture] = useState(null);
   const [saving, setSaving] = useState(false);
   const [scanNote, setScanNote] = useState('Starting camera...');
 
@@ -113,7 +143,30 @@ export default function CameraScreen() {
 
   const scanFrame = useCallback(async () => {
     if (!focusedRef.current || !autoScanRef.current || !appActiveRef.current) return;
-    if (analyzingRef.current || !cameraReadyRef.current) return;
+    if (analyzingRef.current) return;
+
+    if (demo) {
+      analyzingRef.current = true;
+      if (mountedRef.current) setAnalyzing(true);
+      try {
+        const result = await runDemoDetection();
+        if (!mountedRef.current || !focusedRef.current) return;
+        previewIdRef.current += 1;
+        setPreview({
+          id: previewIdRef.current,
+          uri: '',
+          result,
+          capturedAt: Date.now(),
+        });
+        setScanNote('Demo mode · Simulated detection');
+      } finally {
+        analyzingRef.current = false;
+        if (mountedRef.current) setAnalyzing(false);
+      }
+      return;
+    }
+
+    if (!cameraReadyRef.current) return;
     const camera = cameraRef.current;
     if (!camera) return;
 
@@ -147,10 +200,11 @@ export default function CameraScreen() {
       analyzingRef.current = false;
       if (mountedRef.current) setAnalyzing(false);
     }
-  }, []);
+  }, [demo]);
 
   useFocusEffect(
     useCallback(() => {
+      setConsented(hasConsent());
       focusedRef.current = true;
       setScanNote((current) =>
         autoScanRef.current ? current || 'Starting camera...' : 'Auto-scan paused.'
@@ -216,18 +270,17 @@ export default function CameraScreen() {
 
   const saveCurrentResult = async ({ silent = false } = {}) => {
     if (!preview || savingRef.current) return false;
-    if (savedPreviewId === preview.id) return true;
+    if (savedCapture?.previewId === preview.id) return savedCapture;
 
     if (!getCurrentUser() && historyBackend !== 'local') {
       if (!silent) {
-        Alert.alert(
-          'Sign in to save',
-          'Create an account or sign in to store this result in your history.',
-          [
-            { text: 'Not now', style: 'cancel' },
-            { text: 'Sign in', onPress: () => router.push('/Auth') },
-          ]
-        );
+        confirmAction({
+          title: 'Sign in to save',
+          message: 'Create an account or sign in to store this result in your history.',
+          confirmText: 'Sign in',
+          cancelText: 'Not now',
+          onConfirm: () => router.push('/Auth'),
+        });
       }
       return false;
     }
@@ -238,7 +291,7 @@ export default function CameraScreen() {
 
     try {
       const info = getRecommendations(current.result.label);
-      const response = await saveScreeningRecord({
+      const payload = {
         imageUri: current.uri,
         annotatedImageUrl: current.result.annotatedImageUrl || '',
         predictedDisease: current.result.label,
@@ -246,24 +299,37 @@ export default function CameraScreen() {
         confidence: current.result.confidence,
         alternatives: current.result.alternatives || [],
         recommendation: getRecommendationSnapshot(current.result.label),
-        screeningStatus: 'Completed',
-        imageSource: 'captured',
+        screeningStatus: demo ? 'Demo' : 'Completed',
+        imageSource: demo ? 'demo' : 'captured',
+        farmId: linkedFarmId,
+        farmName: linkedFarmName,
+        farmIdentification: linkedFarmIdentification,
+        pigDocId: linkedPigDocId,
+        pigId: linkedPigId,
         userDisplayName: getCurrentUser()?.displayName || '',
         userEmail: getCurrentUser()?.email || '',
-      });
+      };
+      const response = demo
+        ? await saveDemoScreening(payload)
+        : await saveScreeningRecord(payload);
 
       if (!response?.success) {
         throw new Error(response?.error || 'Could not save the screening.');
       }
 
+      const saved = {
+        previewId: current.id,
+        screeningId: response.screening?.screeningId || '',
+        imageUri: response.screening?.imageUri || current.uri,
+      };
       if (mountedRef.current) {
-        setSavedPreviewId(current.id);
+        setSavedCapture(saved);
         if (!silent) setScanNote('Screening saved to Screening History.');
       }
-      return true;
+      return saved;
     } catch (error) {
       if (mountedRef.current && !silent) {
-        Alert.alert('Could not save', error.message);
+        showNotice('Could not save', error.message);
       }
       return false;
     } finally {
@@ -275,115 +341,222 @@ export default function CameraScreen() {
   const openResults = async () => {
     if (!preview) return;
     const current = preview;
-    if (savedPreviewId !== current.id) {
-      await saveCurrentResult({ silent: true });
-    }
+    const saved = await saveCurrentResult({ silent: true });
     router.push({
       pathname: '/Results',
       params: {
-        imageUri: current.uri,
+        imageUri: saved?.imageUri || current.uri,
         annotatedImageUrl: current.result.annotatedImageUrl || '',
         disease: current.result.label,
         confidence: String(current.result.confidence),
         alternatives: JSON.stringify(current.result.alternatives || []),
+        farmName: linkedFarmName,
+        pigId: linkedPigId,
+        screeningId: saved?.screeningId || '',
       },
     });
   };
 
   const resultInfo = preview ? getRecommendations(preview.result.label) : null;
-  const currentSaved = Boolean(preview && savedPreviewId === preview.id);
+  const currentSaved = Boolean(preview && savedCapture?.previewId === preview.id);
   const scanNoteIsWarning = Boolean(
     scanNote && /no confident|slow|offline|failed|could not|error|timed out/i.test(scanNote)
   );
   const liveStatus = !autoScan
-    ? 'Auto-scan paused'
+    ? 'Paused'
     : analyzing
-    ? 'Analyzing frame...'
-    : cameraReady
-    ? 'Auto-scanning live'
-    : 'Starting camera...';
+      ? 'Analyzing…'
+      : cameraReady
+        ? 'Auto-scanning'
+        : 'Starting…';
   const liveDotColor = !autoScan
     ? colors.textSoft
     : analyzing
-    ? colors.warning
-    : cameraReady
-    ? colors.accent
-    : colors.warning;
+      ? colors.warning
+      : cameraReady
+        ? colors.healthy
+        : colors.warning;
 
-  
   if (!consented) {
     return (
-      <SafeAreaView style={styles.center} edges={['top', 'bottom']}>
-        <View style={styles.consentIcon}>
-          <Ionicons name="shield-checkmark-outline" size={30} color={colors.primary} />
-        </View>
-        <Text style={styles.centerTitle}>Consent required</Text>
-        <Text style={styles.centerText}>
-          The live camera can only open after you consent to automatic frame
-          capture and analysis.
-        </Text>
-
-        <View style={styles.consentCard}>
-          {CONSENT_POINTS.slice(0, 3).map((point) => (
-            <View key={point} style={styles.consentPoint}>
-              <Ionicons name="checkmark-circle" size={16} color={colors.accent} />
-              <Text style={styles.consentPointText}>{point}</Text>
-            </View>
-          ))}
-        </View>
-
-        <TouchableOpacity
-          style={styles.grant}
-          onPress={() => {
-            giveConsent();
-            setConsented(true);
-          }}
-          activeOpacity={0.85}
+      <SafeAreaView style={styles.consentSafe} edges={['top', 'bottom']}>
+        <ScrollView
+          contentContainerStyle={styles.consentScroll}
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.grantText}>I Agree - Open Camera</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.link} onPress={goBack}>
-          <Text style={styles.linkText}>Cancel</Text>
-        </TouchableOpacity>
+          <View style={styles.consentIcon}>
+            <Ionicons name="shield-checkmark-outline" size={26} color={colors.primary} />
+          </View>
+          <AppText variant="pageTitle" align="center" style={styles.centerTitle}>
+            Camera Consent
+          </AppText>
+          <AppText
+            variant="supporting"
+            color={colors.textMuted}
+            align="center"
+            style={styles.centerText}
+          >
+            Consent is required before opening the live auto-scan camera.
+          </AppText>
+
+          <Card style={styles.consentCard} padding={16}>
+            {CONSENT_POINTS.map((point) => (
+              <View key={point} style={styles.consentPoint}>
+                <Ionicons name="checkmark-circle" size={17} color={colors.accent} style={styles.pointIcon} />
+                <AppText variant="supporting" color={colors.textSecondary} style={styles.flex1}>
+                  {point}
+                </AppText>
+              </View>
+            ))}
+          </Card>
+
+          <Pressable
+            style={styles.checkRow}
+            onPress={() => setChecked((v) => !v)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked }}
+          >
+            <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
+              {checked ? <Ionicons name="checkmark" size={14} color={colors.white} /> : null}
+            </View>
+            <AppText variant="supporting" color={colors.text} style={styles.flex1}>
+              I understand and consent to image capture, analysis, and storage for
+              swine skin disease screening.
+            </AppText>
+          </Pressable>
+
+          <Button
+            label="I Agree & Open Camera"
+            onPress={() => {
+              if (!checked) {
+                showNotice(
+                  'Consent required',
+                  'Please check the box to confirm your consent before opening the camera.'
+                );
+                return;
+              }
+              giveConsent();
+              setConsented(true);
+            }}
+            disabled={!checked}
+            style={styles.fullBtn}
+          />
+          <Button label="Cancel" variant="ghost" size="md" onPress={goBack} style={styles.cancelBtn} />
+        </ScrollView>
       </SafeAreaView>
     );
   }
 
-  if (!permission) {
+  if (!demo && !permission) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.accent} />
-        <Text style={styles.centerText}>Checking camera permission...</Text>
+        <ActivityIndicator color={colors.primary} />
+        <AppText variant="supporting" color={colors.textMuted} style={styles.centerText}>
+          Checking camera permission…
+        </AppText>
       </View>
     );
   }
 
-  if (!permission.granted) {
+  if (!demo && !permission.granted) {
     return (
       <SafeAreaView style={styles.center} edges={['top', 'bottom']}>
         <View style={styles.consentIcon}>
-          <Ionicons name="camera-outline" size={30} color={colors.primary} />
+          <Ionicons name="camera-outline" size={28} color={colors.primary} />
         </View>
-        <Text style={styles.centerTitle}>Camera access needed</Text>
-        <Text style={styles.centerText}>
-          DermaSwine AI uses the camera to automatically scan swine skin images
-          with the hosted YOLOv8 model. No shutter press is required.
-        </Text>
-        <TouchableOpacity style={styles.grant} onPress={requestPermission}>
-          <Text style={styles.grantText}>Grant Camera Permission</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.link} onPress={goBack}>
-          <Text style={styles.linkText}>Go back</Text>
-        </TouchableOpacity>
+        <AppText variant="pageTitle" align="center" style={styles.centerTitle}>
+          Camera access needed
+        </AppText>
+        <AppText variant="supporting" color={colors.textMuted} align="center" style={styles.centerText}>
+          DermaSwine AI uses the camera to automatically scan swine skin with YOLOv8. No shutter press is required.
+        </AppText>
+        <Button
+          label="Grant Camera Permission"
+          onPress={requestPermission}
+          style={styles.permBtn}
+        />
+        <Button label="Go back" variant="ghost" size="md" onPress={goBack} style={styles.cancelBtn} />
       </SafeAreaView>
     );
   }
+
+  const sheetBottom = Math.max(114, insets.bottom + 102);
 
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
 
-      {isFocused ? (
+      {demo ? (
+        <View style={styles.demoStage}>
+          <SafeAreaView style={styles.overlay} edges={['top', 'bottom']}>
+            <View style={styles.topBar}>
+              <IconButton
+                icon="close"
+                variant="dark"
+                onPress={goBack}
+                accessibilityLabel="Close camera"
+              />
+              <View style={styles.statusPill}>
+                <View style={[styles.liveDot, { backgroundColor: colors.warning }]} />
+                <AppText variant="label" color={colors.white}>
+                  Demo Camera
+                </AppText>
+              </View>
+              <View style={{ width: 42 }} />
+            </View>
+
+            <View style={styles.guideWrap} pointerEvents="none">
+              <View style={styles.guide}>
+                <View style={[styles.corner, styles.cornerTL]} />
+                <View style={[styles.corner, styles.cornerTR]} />
+                <View style={[styles.corner, styles.cornerBL]} />
+                <View style={[styles.corner, styles.cornerBR]} />
+              </View>
+              <View style={styles.guideChip}>
+                <AppText variant="caption" color={colors.white} align="center">
+                  Simulated live auto-scan active
+                </AppText>
+              </View>
+            </View>
+
+            <View style={styles.bottomBar}>
+              <Pressable
+                style={({ pressed }) => [styles.deckBtn, pressed && styles.pressed]}
+                onPress={toggleAutoScan}
+              >
+                <View style={styles.deckIcon}>
+                  <Ionicons name={autoScan ? 'pause' : 'play'} size={20} color={colors.white} />
+                </View>
+                <AppText variant="caption" color={colors.white}>
+                  {autoScan ? 'Pause' : 'Resume'}
+                </AppText>
+              </Pressable>
+
+              <View style={styles.scanIndicator}>
+                <View style={[styles.scanOrb, analyzing && styles.scanOrbActive]}>
+                  {analyzing ? (
+                    <ActivityIndicator color={colors.primary} />
+                  ) : (
+                    <Ionicons name="flask-outline" size={24} color={colors.primary} />
+                  )}
+                </View>
+              </View>
+
+              <Pressable
+                style={({ pressed }) => [styles.deckBtn, pressed && styles.pressed]}
+                onPress={() => router.push('/History')}
+              >
+                <View style={styles.deckIcon}>
+                  <Ionicons name="time-outline" size={20} color={colors.white} />
+                </View>
+                <AppText variant="caption" color={colors.white}>
+                  History
+                </AppText>
+              </Pressable>
+            </View>
+          </SafeAreaView>
+        </View>
+      ) : isFocused ? (
         <CameraView
           key={facing}
           ref={cameraRef}
@@ -395,79 +568,96 @@ export default function CameraScreen() {
         >
           <SafeAreaView style={styles.overlay} edges={['top', 'bottom']}>
             <View style={styles.topBar}>
-              <TouchableOpacity style={styles.iconButton} onPress={goBack}>
-                <Ionicons name="close" size={20} color={colors.white} />
-              </TouchableOpacity>
-              <View style={styles.topTitleWrap}>
-                <Text style={styles.topTitle}>Live Auto Detection</Text>
-                <View style={styles.liveLine}>
-                  <View style={[styles.liveDot, { backgroundColor: liveDotColor }]} />
-                  <Text style={styles.topSubtitle}>{liveStatus}</Text>
-                </View>
+              <IconButton
+                icon="close"
+                variant="dark"
+                onPress={goBack}
+                accessibilityLabel="Close camera"
+              />
+
+              <View style={styles.statusPill}>
+                <View style={[styles.liveDot, { backgroundColor: liveDotColor }]} />
+                <AppText variant="label" color={colors.white}>
+                  {liveStatus}
+                </AppText>
               </View>
-              <TouchableOpacity style={styles.iconButton} onPress={toggleFacing}>
-                <Ionicons
-                  name="camera-reverse-outline"
-                  size={20}
-                  color={colors.white}
-                />
-              </TouchableOpacity>
+
+              <IconButton
+                icon="camera-reverse-outline"
+                variant="dark"
+                onPress={toggleFacing}
+                accessibilityLabel="Switch camera"
+              />
             </View>
 
             <View style={styles.guideWrap} pointerEvents="none">
+              {(linkedFarmName || linkedPigId) ? (
+                <View style={styles.contextBadge}>
+                  <Ionicons name="leaf-outline" size={13} color={colors.light} />
+                  <AppText variant="caption" color={colors.white} numberOfLines={1}>
+                    {[linkedFarmName, linkedPigId ? `Pig ${linkedPigId}` : '']
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </AppText>
+                </View>
+              ) : null}
+
               <View style={styles.guide}>
                 <View style={[styles.corner, styles.cornerTL]} />
                 <View style={[styles.corner, styles.cornerTR]} />
                 <View style={[styles.corner, styles.cornerBL]} />
                 <View style={[styles.corner, styles.cornerBR]} />
               </View>
-              <Text style={styles.guideText}>
-                Hold the affected skin inside the frame.{'\n'}Auto-scan runs every
-                few seconds - no shutter press.
-              </Text>
+
+              <View style={styles.guideChip}>
+                <AppText variant="caption" color={colors.white} align="center">
+                  Center the affected skin inside the frame
+                </AppText>
+              </View>
             </View>
 
             <View style={styles.bottomBar}>
-              <TouchableOpacity
-                style={styles.sideButton}
+              <Pressable
+                style={({ pressed }) => [styles.deckBtn, pressed && styles.pressed]}
                 onPress={toggleAutoScan}
-                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel={autoScan ? 'Pause auto-scan' : 'Resume auto-scan'}
               >
-                <View style={styles.sideIcon}>
+                <View style={styles.deckIcon}>
                   <Ionicons
                     name={autoScan ? 'pause' : 'play'}
                     size={20}
                     color={colors.white}
                   />
                 </View>
-                <Text style={styles.sideButtonText}>
+                <AppText variant="caption" color={colors.white}>
                   {autoScan ? 'Pause' : 'Resume'}
-                </Text>
-              </TouchableOpacity>
+                </AppText>
+              </Pressable>
 
               <View style={styles.scanIndicator}>
                 <View style={[styles.scanOrb, analyzing && styles.scanOrbActive]}>
                   {analyzing ? (
                     <ActivityIndicator color={colors.primary} />
                   ) : (
-                    <Ionicons name="scan-outline" size={26} color={colors.primary} />
+                    <Ionicons name="scan-outline" size={24} color={colors.primary} />
                   )}
                 </View>
-                <Text style={styles.scanIndicatorText}>
-                  {analyzing ? 'Analyzing...' : 'Auto-scan'}
-                </Text>
               </View>
 
-              <TouchableOpacity
-                style={styles.sideButton}
+              <Pressable
+                style={({ pressed }) => [styles.deckBtn, pressed && styles.pressed]}
                 onPress={() => router.push('/History')}
-                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Open screening history"
               >
-                <View style={styles.sideIcon}>
+                <View style={styles.deckIcon}>
                   <Ionicons name="time-outline" size={20} color={colors.white} />
                 </View>
-                <Text style={styles.sideButtonText}>History</Text>
-              </TouchableOpacity>
+                <AppText variant="caption" color={colors.white}>
+                  History
+                </AppText>
+              </Pressable>
             </View>
           </SafeAreaView>
         </CameraView>
@@ -476,80 +666,67 @@ export default function CameraScreen() {
       )}
 
       {preview && resultInfo && (
-        <View style={styles.resultSheet}>
+        <View style={[styles.resultSheet, { bottom: sheetBottom }]}>
           <Image
             source={{ uri: preview.result.annotatedImageUrl || preview.uri }}
             style={styles.resultThumb}
           />
           <View style={styles.resultBody}>
             <View style={styles.resultHeader}>
-              <Text style={styles.resultLabel} numberOfLines={1}>
+              <AppText variant="cardTitle" style={styles.flex1} numberOfLines={1}>
                 {resultInfo.title}
-              </Text>
-              <View
-                style={[
-                  styles.confidencePill,
-                  { backgroundColor: severityColor(resultInfo.severity) },
-                ]}
-              >
-                <Text style={styles.confidencePillText}>
-                  {Math.round(preview.result.confidence * 100)}%
-                </Text>
-              </View>
+              </AppText>
+              <StatusChip
+                label={`${Math.round(preview.result.confidence * 100)}%`}
+                severity={resultInfo.severity}
+                solid
+              />
             </View>
-            <Text style={styles.resultMeta}>
-              Last confident match - {formatTime(preview.capturedAt)}
-            </Text>
-            <Text style={styles.resultSummary} numberOfLines={2}>
-              {resultInfo.summary}
-            </Text>
+
+            <AppText variant="caption" color={colors.textMuted} style={styles.resultMeta}>
+              Matched at {formatTime(preview.capturedAt)}
+            </AppText>
+
             {scanNote ? (
-              <Text
-                style={[
-                  styles.resultNote,
-                  scanNoteIsWarning && styles.resultNoteWarning,
-                ]}
+              <AppText
+                variant="caption"
+                color={scanNoteIsWarning ? colors.warning : colors.primary}
                 numberOfLines={2}
+                style={styles.resultNote}
               >
                 {scanNote}
-              </Text>
+              </AppText>
             ) : null}
+
             <View style={styles.resultActions}>
-              <TouchableOpacity
-                style={styles.primaryAction}
+              <Button
+                label="Full Result"
+                size="md"
                 onPress={openResults}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.primaryActionText}>Full result</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.secondaryAction,
-                  (saving || currentSaved) && styles.secondaryActionDisabled,
-                ]}
+                style={styles.flex1}
+              />
+              <Button
+                label={currentSaved ? 'Saved' : saving ? 'Saving…' : 'Save'}
+                variant="secondary"
+                size="md"
                 onPress={() => saveCurrentResult()}
                 disabled={saving || currentSaved}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.secondaryActionText}>
-                  {currentSaved ? 'Saved' : saving ? 'Saving...' : 'Save'}
-                </Text>
-              </TouchableOpacity>
+              />
             </View>
           </View>
         </View>
       )}
 
       {!preview && (
-        <View style={styles.scanNoteCard}>
+        <View style={[styles.scanNoteCard, { bottom: sheetBottom }]}>
           <Ionicons
             name={analyzing ? 'hourglass-outline' : 'scan-circle-outline'}
-            size={17}
+            size={18}
             color={colors.primary}
           />
-          <Text style={styles.scanNoteText}>
-            {scanNote || 'Move the camera slowly over the affected skin.'}
-          </Text>
+          <AppText variant="caption" color={colors.textSecondary} style={styles.flex1}>
+            {scanNote || 'Hold steady over the affected skin area.'}
+          </AppText>
         </View>
       )}
     </View>
@@ -557,17 +734,11 @@ export default function CameraScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000',
-  },
-  camera: {
-    flex: 1,
-  },
-  overlay: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
+  container: { flex: 1, backgroundColor: '#1E110A' },
+  demoStage: { flex: 1, backgroundColor: '#3A2316' },
+  camera: { flex: 1 },
+  flex1: { flex: 1 },
+  overlay: { flex: 1, justifyContent: 'space-between' },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -575,94 +746,49 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
   },
-  iconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  topTitleWrap: {
-    alignItems: 'center',
-  },
-  topTitle: {
-    color: colors.white,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  liveLine: {
+  statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 2,
-    gap: 5,
+    gap: 7,
+    backgroundColor: 'rgba(9, 39, 24, 0.65)',
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
   },
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  topSubtitle: {
-    color: 'rgba(255,255,255,0.74)',
-    fontSize: 9.5,
-    fontWeight: '700',
-    letterSpacing: 0.3,
-  },
-  guideWrap: {
+  liveDot: { width: 7, height: 7, borderRadius: 4 },
+  guideWrap: { alignItems: 'center', width: '100%', paddingHorizontal: 24 },
+  contextBadge: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(18, 71, 44, 0.85)',
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    marginBottom: 12,
+    maxWidth: '88%',
   },
   guide: {
-    width: '78%',
-    height: '58%',
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    width: '76%',
+    maxWidth: 290,
+    aspectRatio: 1,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.03)',
     position: 'relative',
   },
-  corner: {
-    position: 'absolute',
-    width: 30,
-    height: 30,
-    borderColor: colors.accent,
-  },
-  cornerTL: {
-    top: -1,
-    left: -1,
-    borderTopWidth: 3,
-    borderLeftWidth: 3,
-    borderTopLeftRadius: 20,
-  },
-  cornerTR: {
-    top: -1,
-    right: -1,
-    borderTopWidth: 3,
-    borderRightWidth: 3,
-    borderTopRightRadius: 20,
-  },
-  cornerBL: {
-    bottom: -1,
-    left: -1,
-    borderBottomWidth: 3,
-    borderLeftWidth: 3,
-    borderBottomLeftRadius: 20,
-  },
-  cornerBR: {
-    bottom: -1,
-    right: -1,
-    borderBottomWidth: 3,
-    borderRightWidth: 3,
-    borderBottomRightRadius: 20,
-  },
-  guideText: {
+  corner: { position: 'absolute', width: 28, height: 28, borderColor: colors.white },
+  cornerTL: { top: -1, left: -1, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 18 },
+  cornerTR: { top: -1, right: -1, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 18 },
+  cornerBL: { bottom: -1, left: -1, borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 18 },
+  cornerBR: { bottom: -1, right: -1, borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: 18 },
+  guideChip: {
     marginTop: 12,
-    color: colors.white,
-    fontSize: 11.5,
-    lineHeight: 17,
-    textAlign: 'center',
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(0,0,0,0.52)',
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: radius.pill,
-    overflow: 'hidden',
   },
   bottomBar: {
     flexDirection: 'row',
@@ -671,162 +797,68 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingBottom: 18,
   },
-  sideButton: {
-    width: 76,
-    alignItems: 'center',
-  },
-  sideIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+  deckBtn: { width: 76, alignItems: 'center', gap: 5 },
+  deckIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(9, 39, 24, 0.62)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
   },
-  sideButtonText: {
-    color: colors.white,
-    fontSize: 10.5,
-    fontWeight: '700',
-  },
-  scanIndicator: {
-    alignItems: 'center',
-    width: 100,
-  },
+  scanIndicator: { alignItems: 'center', justifyContent: 'center' },
   scanOrb: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: 'rgba(255,255,255,0.45)',
+    borderColor: 'rgba(255,255,255,0.4)',
   },
-  scanOrbActive: {
-    borderColor: colors.accent,
-  },
-  scanIndicatorText: {
-    marginTop: 5,
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: '700',
-  },
+  scanOrbActive: { borderColor: colors.healthy },
+  pressed: { opacity: 0.78, transform: [{ scale: 0.96 }] },
   resultSheet: {
     position: 'absolute',
-    left: 14,
-    right: 14,
-    bottom: 108,
-    backgroundColor: colors.white,
+    left: 16,
+    right: 16,
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    padding: 13,
+    padding: 14,
     flexDirection: 'row',
     ...shadow.raised,
   },
   resultThumb: {
-    width: 88,
-    height: 88,
+    width: 82,
+    height: 82,
     borderRadius: radius.md,
-    backgroundColor: colors.light,
+    backgroundColor: colors.surfaceSubtle,
   },
-  resultBody: {
-    flex: 1,
-    marginLeft: 12,
-  },
+  resultBody: { flex: 1, marginLeft: 12 },
   resultHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  resultLabel: {
-    flex: 1,
-    marginRight: 8,
-    fontSize: 14,
-    fontWeight: '800',
-    color: colors.text,
-  },
-  confidencePill: {
-    borderRadius: radius.pill,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-  },
-  confidencePillText: {
-    color: colors.white,
-    fontSize: 9.5,
-    fontWeight: '800',
-  },
-  resultMeta: {
-    marginTop: 3,
-    fontSize: 9.5,
-    color: colors.textSoft,
-  },
-  resultSummary: {
-    marginTop: 5,
-    fontSize: 10.5,
-    lineHeight: 15,
-    color: colors.textMuted,
-  },
-  resultNote: {
-    marginTop: 4,
-    fontSize: 9.5,
-    lineHeight: 13,
-    color: colors.textSoft,
-  },
-  resultNoteWarning: {
-    color: colors.warning,
-  },
-  resultActions: {
-    flexDirection: 'row',
-    marginTop: 8,
     gap: 8,
   },
-  primaryAction: {
-    backgroundColor: colors.accent,
-    borderRadius: radius.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    flex: 1,
-  },
-  primaryActionText: {
-    color: colors.white,
-    fontSize: 11,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  secondaryAction: {
-    borderRadius: radius.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: colors.light,
-  },
-  secondaryActionDisabled: {
-    opacity: 0.55,
-  },
-  secondaryActionText: {
-    color: colors.primary,
-    fontSize: 11,
-    fontWeight: '800',
-  },
+  resultMeta: { marginTop: 3 },
+  resultNote: { marginTop: 4 },
+  resultActions: { flexDirection: 'row', marginTop: 10, gap: 8 },
   scanNoteCard: {
     position: 'absolute',
     left: 20,
     right: 20,
-    bottom: 108,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.md,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 9,
     ...shadow.card,
-  },
-  scanNoteText: {
-    flex: 1,
-    fontSize: 10.5,
-    lineHeight: 15,
-    color: colors.textMuted,
-    fontWeight: '600',
   },
   center: {
     flex: 1,
@@ -835,66 +867,47 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     padding: 28,
   },
+  consentSafe: { flex: 1, backgroundColor: colors.background },
+  consentScroll: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+  },
   consentIcon: {
-    width: 62,
-    height: 62,
-    borderRadius: 20,
+    width: 56,
+    height: 56,
+    borderRadius: radius.lg,
     backgroundColor: colors.light,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  centerTitle: {
-    marginTop: 14,
-    fontSize: 20,
-    fontWeight: '900',
-    color: colors.text,
-  },
-  centerText: {
-    marginTop: 10,
-    fontSize: 12.5,
-    lineHeight: 19,
-    color: colors.textMuted,
-    textAlign: 'center',
-    maxWidth: 310,
-  },
-  consentCard: {
-    marginTop: 18,
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: 14,
-    gap: 10,
-    width: '100%',
-    ...shadow.card,
-  },
-  consentPoint: {
+  centerTitle: { marginTop: 14 },
+  centerText: { marginTop: 8, maxWidth: 310 },
+  consentCard: { marginTop: 18, width: '100%', gap: 12 },
+  consentPoint: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  pointIcon: { marginTop: 1 },
+  checkRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 8,
+    marginTop: 16,
+    gap: 10,
+    width: '100%',
+    minHeight: 48,
   },
-  consentPointText: {
-    flex: 1,
-    fontSize: 11.5,
-    lineHeight: 17,
-    color: colors.textMuted,
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
   },
-  grant: {
-    marginTop: 20,
-    backgroundColor: colors.accent,
-    borderRadius: radius.md,
-    paddingHorizontal: 22,
-    paddingVertical: 13,
-  },
-  grantText: {
-    color: colors.white,
-    fontWeight: '800',
-    fontSize: 13.5,
-  },
-  link: {
-    marginTop: 14,
-  },
-  linkText: {
-    color: colors.primary,
-    fontSize: 12.5,
-    fontWeight: '700',
-  },
+  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
+  fullBtn: { marginTop: 16, width: '100%' },
+  permBtn: { marginTop: 20, minWidth: 220 },
+  cancelBtn: { marginTop: 8 },
 });

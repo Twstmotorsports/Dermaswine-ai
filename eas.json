@@ -25,6 +25,9 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
+      "android": {
+        "buildType": "apk"
+      },
       "env": {
         "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyBKzKoMljDGU5ELbKPzskP2bJxBNLd8_QE",
         "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "dermaswine-ai.firebaseapp.com",

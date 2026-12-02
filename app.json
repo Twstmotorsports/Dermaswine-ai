@@ -11,6 +11,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.dermaswine.ai",
       "buildNumber": "1",
+      "deploymentTarget": "15.1",
       "infoPlist": {
         "NSCameraUsageDescription": "DermaSwine AI uses the camera to automatically capture swine skin frames for disease screening.",
         "NSPhotoLibraryUsageDescription": "DermaSwine AI accesses photos to analyze swine skin images.",
@@ -21,7 +22,9 @@
       "package": "com.dermaswine.ai",
       "versionCode": 1,
       "permissions": [
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES"
       ],
       "adaptiveIcon": {
         "backgroundColor": "#DCFCE7",
@@ -40,7 +43,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F8FAF7",
+          "backgroundColor": "#F8F4EE",
           "image": "./assets/splash-icon.png",
           "imageWidth": 240
         }
@@ -59,12 +62,24 @@
           "cameraPermission": "Allow DermaSwine AI to use the camera to capture swine skin images.",
           "microphonePermission": false
         }
-      ]
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 24,
+            "buildArchs": ["armeabi-v7a", "arm64-v8a", "x86", "x86_64"],
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ],
+      "./plugins/withLegacyDeviceCompat.js"
     ],
     "extra": {
       "router": {
         "asyncRoutes": {
-          "web": true
+          "web": false
         }
       },
       "eas": {

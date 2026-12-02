@@ -1,48 +1,74 @@
 import React, { useMemo, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Image,
-  TouchableOpacity,
-  ScrollView,
+  Pressable,
+  Share,
+  Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import {
+  Accordion,
+  AppText,
+  Button,
+  Card,
+  ConditionThumb,
+  ConfidenceMeter,
+  EmptyState,
+  ScreenContainer,
+  ScreenHeader,
+  SectionHeader,
+  StatusChip,
+} from '../../components/ui';
 import { getRecommendations } from '../../services/YOLOService';
-import { colors, radius, shadow, severityColor } from '../../theme';
+import { useScreeningImageUri } from '../../services/screeningImages';
+import { useAppTheme } from '../../services/themeMode';
+import {
+  radius,
+  severityColor,
+  severityLabel,
+} from '../../theme';
+import { showNotice } from '../../utils/dialog';
 
 const SECTIONS = [
-  { key: 'summary', title: 'Overview', icon: 'document-text-outline' },
-  { key: 'treatment', title: 'Treatment', icon: 'medkit-outline' },
-  { key: 'management', title: 'Management', icon: 'construct-outline' },
-  { key: 'biosecurity', title: 'Biosecurity', icon: 'shield-checkmark-outline' },
+  { key: 'summary', title: 'Overview', icon: 'document-text-outline', defaultOpen: true },
+  { key: 'treatment', title: 'Treatment', icon: 'medkit-outline', defaultOpen: true },
+  { key: 'management', title: 'Management', icon: 'construct-outline', defaultOpen: false },
+  { key: 'biosecurity', title: 'Biosecurity', icon: 'shield-checkmark-outline', defaultOpen: false },
 ];
-
-const severityLabel = (severity) => {
-  switch (severity) {
-    case 'none':
-      return 'Healthy reference';
-    case 'high':
-      return 'High concern';
-    case 'medium':
-      return 'Moderate concern';
-    default:
-      return 'Reference';
-  }
-};
 
 export default function Results() {
   const router = useRouter();
+  const { colors, isDark } = useAppTheme();
   const {
     imageUri,
     annotatedImageUrl,
     disease,
     confidence,
     alternatives,
+    farmName,
+    pigId,
+    screeningId,
+    notes,
+    box,
   } = useLocalSearchParams();
+
   const [annotatedImageFailed, setAnnotatedImageFailed] = useState(false);
+  const [failedOriginal, setFailedOriginal] = useState('');
+  const [imageMode, setImageMode] = useState('annotated');
+  const resolvedOriginal = useScreeningImageUri(imageUri ? String(imageUri) : '');
+
+  const parsedBox = useMemo(() => {
+    if (!box) return null;
+    try {
+      const val = JSON.parse(String(box));
+      return Array.isArray(val) && val.length === 4 ? val : null;
+    } catch {
+      return null;
+    }
+  }, [box]);
 
   const parsedAlternatives = useMemo(() => {
     if (!alternatives) return [];
@@ -62,457 +88,467 @@ export default function Results() {
     }
   };
 
-  const goBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      goHome();
-    }
+  const screenAnother = () => {
+    router.replace('/detect');
   };
 
   if (!disease) {
     return (
-      <SafeAreaView style={styles.center} edges={['top', 'bottom']}>
-        <View style={styles.emptyIcon}>
-          <Ionicons name="scan-outline" size={30} color={colors.primary} />
-        </View>
-        <Text style={styles.centerTitle}>No detection data</Text>
-        <Text style={styles.centerText}>
-          Run a new screening from the Detection tab or open a saved scan from
-          the Home screen.
-        </Text>
-        <TouchableOpacity style={styles.primary} onPress={goHome}>
-          <Text style={styles.primaryText}>Back to Home</Text>
-        </TouchableOpacity>
-      </SafeAreaView>
+      <ScreenContainer
+        scroll={false}
+        header={<ScreenHeader title="Screening Result" />}
+        contentStyle={styles.emptyWrap}
+      >
+        <EmptyState
+          icon="scan-outline"
+          title="No screening data"
+          description="Start a new screening from the Scan button or open a saved record from History."
+          actionLabel="New Screening"
+          onAction={screenAnother}
+        />
+      </ScreenContainer>
     );
   }
 
   const info = getRecommendations(String(disease));
-  const confidenceValue = Math.min(
-    1,
-    Math.max(0, Number(confidence) || 0)
-  );
-  const confidencePercent = Math.round(confidenceValue * 100);
+  const confidenceValue = Math.min(1, Math.max(0, Number(confidence) || 0));
   const accent = severityColor(info.severity);
+
+  const rawOriginal = resolvedOriginal === failedOriginal ? '' : resolvedOriginal;
+  const rawAnnotated =
+    annotatedImageUrl && !annotatedImageFailed ? String(annotatedImageUrl) : '';
+
   const displayImageUri =
-    annotatedImageUrl && !annotatedImageFailed
-      ? String(annotatedImageUrl)
-      : imageUri
-        ? String(imageUri)
-        : '';
+    imageMode === 'original' && rawOriginal
+      ? rawOriginal
+      : rawAnnotated || rawOriginal;
+
+  const canToggleImage = Boolean(
+    (rawAnnotated && rawOriginal && rawAnnotated !== rawOriginal) ||
+      (displayImageUri && parsedBox)
+  );
+
+  const contextItems = [
+    farmName ? { icon: 'business-outline', label: String(farmName) } : null,
+    pigId ? { icon: 'paw-outline', label: `Pig ${String(pigId)}` } : null,
+    screeningId ? { icon: 'barcode-outline', label: String(screeningId) } : null,
+  ].filter(Boolean);
+
+  const copyReport = async () => {
+    const pct = Math.round(confidenceValue * 100);
+    const report = [
+      'DermaSwine AI Screening Report',
+      [
+        screeningId ? String(screeningId) : '',
+        farmName ? String(farmName) : '',
+        pigId ? `Pig ${String(pigId)}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      `${info.title} (${pct}% preliminary confidence)`,
+      notes ? `Field notes: ${String(notes)}` : '',
+      `Treatment: ${info.treatment}`,
+      `Management: ${info.management}`,
+      `Biosecurity: ${info.biosecurity}`,
+      'Preliminary screening aid only. Confirm with a licensed veterinarian.',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    if (
+      Platform.OS === 'web' &&
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard?.writeText
+    ) {
+      try {
+        await navigator.clipboard.writeText(report);
+        showNotice('Report copied', 'Screening summary copied to clipboard.');
+        return;
+      } catch {
+        // Fallback below.
+      }
+    }
+
+    try {
+      await Share.share({
+        message: report,
+        title: 'DermaSwine AI Screening Report',
+      });
+    } catch {
+      showNotice('Share unavailable', 'Could not share or copy the report.');
+    }
+  };
+
+  const warningBorder = isDark ? '#543D16' : '#F6E0A6';
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
+    <ScreenContainer header={<ScreenHeader title="Screening Result" />}>
+      {/* Image Stage */}
+      <View
+        style={[
+          styles.imageStage,
+          {
+            backgroundColor: colors.surfaceSubtle,
+            borderColor: colors.border,
+          },
+        ]}
       >
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.back}
-            onPress={goBack}
-            hitSlop={8}
-          >
-            <Ionicons name="chevron-back" size={20} color={colors.primary} />
-            <Text style={styles.backText}>Back</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Screening Result</Text>
-          <View style={styles.backSpacer} />
-        </View>
-
-        {}
-        <View style={styles.imageCard}>
-          {displayImageUri ? (
-            <Image
-              source={{ uri: displayImageUri }}
-              style={styles.image}
-              onError={() => {
-                if (annotatedImageUrl) setAnnotatedImageFailed(true);
-              }}
-            />
-          ) : (
-            <View style={[styles.image, styles.imageEmpty]}>
-              <Ionicons name="image-outline" size={26} color={colors.textSoft} />
-              <Text style={styles.imageEmptyText}>Image unavailable</Text>
-            </View>
-          )}
-          <View style={styles.imageOverlay}>
-            <View style={[styles.overlayBadge, { backgroundColor: accent }]}>
-              <Text style={styles.overlayBadgeText}>
-                {severityLabel(info.severity)}
-              </Text>
-            </View>
+        {displayImageUri ? (
+          <Image
+            source={{ uri: displayImageUri }}
+            style={styles.image}
+            resizeMode="cover"
+            onError={() => {
+              if (rawAnnotated && displayImageUri === rawAnnotated) {
+                setAnnotatedImageFailed(true);
+              } else {
+                setFailedOriginal(displayImageUri);
+              }
+            }}
+          />
+        ) : (
+          <View style={[styles.image, styles.imageEmpty]}>
+            <ConditionThumb diseaseKey={String(disease)} size={88} radius={26} />
+            <AppText variant="caption" color={colors.textMuted}>
+              Visual pattern reference
+            </AppText>
           </View>
-        </View>
+        )}
 
-        <View style={styles.resultCard}>
-          <Text style={styles.resultEyebrow}>TOP PREDICTION</Text>
-          <Text style={styles.resultTitle}>{info.title}</Text>
-          <Text style={styles.resultSubtitle}>{info.shortName}</Text>
+        {Boolean(displayImageUri && parsedBox && imageMode === 'annotated') && (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.bbox,
+              {
+                borderColor: accent,
+                left: `${Math.max(0, Math.min(92, parsedBox[0] * 100))}%`,
+                top: `${Math.max(0, Math.min(90, parsedBox[1] * 100))}%`,
+                width: `${Math.max(8, Math.min(100, parsedBox[2] * 100))}%`,
+                height: `${Math.max(8, Math.min(100, parsedBox[3] * 100))}%`,
+              },
+            ]}
+          />
+        )}
 
-          <View style={styles.confidenceRow}>
-            <Text style={styles.confidenceLabel}>Model confidence</Text>
-            <Text style={styles.confidenceValue}>{confidencePercent}%</Text>
-          </View>
-          <View style={styles.barTrack}>
-            <View
+        {canToggleImage && (
+          <View style={styles.toggleWrap}>
+            <Pressable
               style={[
-                styles.barFill,
-                { width: `${confidencePercent}%`, backgroundColor: accent },
+                styles.toggleBtn,
+                imageMode === 'annotated' && { backgroundColor: colors.white },
               ]}
+              onPress={() => setImageMode('annotated')}
+            >
+              <AppText
+                variant="label"
+                color={imageMode === 'annotated' ? colors.hero : colors.white}
+                style={styles.toggleText}
+              >
+                Annotated
+              </AppText>
+            </Pressable>
+            <Pressable
+              style={[
+                styles.toggleBtn,
+                imageMode === 'original' && { backgroundColor: colors.white },
+              ]}
+              onPress={() => setImageMode('original')}
+            >
+              <AppText
+                variant="label"
+                color={imageMode === 'original' ? colors.hero : colors.white}
+                style={styles.toggleText}
+              >
+                Original
+              </AppText>
+            </Pressable>
+          </View>
+        )}
+      </View>
+
+      {/* Clinical Assessment Card */}
+      <Card style={styles.assessmentCard} padding={18}>
+        <View style={styles.assessmentTop}>
+          <View style={styles.chipRow}>
+            <StatusChip
+              label={severityLabel(info.severity)}
+              severity={info.severity}
             />
+            {String(screeningId || '').startsWith('DEMO-') ? (
+              <StatusChip label="Demo" tone="warning" icon="flask-outline" />
+            ) : null}
           </View>
         </View>
 
-        {/* Alternative possibilities */}
-        {parsedAlternatives.length > 0 && (
-          <View style={styles.altCard}>
-            <View style={styles.altHeader}>
-              <Ionicons name="git-compare-outline" size={16} color={colors.primary} />
-              <Text style={styles.altTitle}>Alternative possibilities</Text>
-            </View>
-            <Text style={styles.altSubtitle}>
-              Lower-ranked classes from the same analysis. Use these to judge how
-              certain the model is.
-            </Text>
+        <AppText variant="pageTitle" style={styles.conditionTitle}>
+          {info.title}
+        </AppText>
+        {info.shortName && info.shortName !== info.title ? (
+          <AppText variant="caption" color={colors.accent} style={styles.shortName}>
+            {info.shortName}
+          </AppText>
+        ) : null}
 
+        {contextItems.length > 0 && (
+          <View style={styles.contextStrip}>
+            {contextItems.map((item) => (
+              <View
+                key={item.label}
+                style={[
+                  styles.contextChip,
+                  {
+                    backgroundColor: colors.lightAlt,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <Ionicons name={item.icon} size={13} color={colors.primary} />
+                <AppText
+                  variant="caption"
+                  color={colors.primary}
+                  numberOfLines={1}
+                  style={styles.contextText}
+                >
+                  {item.label}
+                </AppText>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {notes ? (
+          <AppText variant="caption" color={colors.textMuted} style={styles.notesText}>
+            {String(notes)}
+          </AppText>
+        ) : null}
+
+        <ConfidenceMeter
+          label="Model confidence (preliminary)"
+          value={confidenceValue}
+          color={accent}
+          style={styles.meter}
+        />
+
+        {parsedAlternatives.length > 0 && (
+          <View style={[styles.altBlock, { borderTopColor: colors.border }]}>
+            <AppText variant="label" color={colors.textMuted} style={styles.altHeading}>
+              Alternative possibilities
+            </AppText>
             {parsedAlternatives.map((alt) => {
               const altInfo = getRecommendations(alt.label);
-              const altPercent = Math.round(
-                Math.min(1, Math.max(0, Number(alt.confidence) || 0)) * 100
-              );
               return (
-                <View key={alt.label} style={styles.altRow}>
-                  <View style={styles.altRowTop}>
-                    <Text style={styles.altName}>{altInfo.title}</Text>
-                    <Text style={styles.altPercent}>{altPercent}%</Text>
-                  </View>
-                  <View style={styles.altBarTrack}>
-                    <View
-                      style={[styles.altBarFill, { width: `${altPercent}%` }]}
-                    />
-                  </View>
-                </View>
+                <ConfidenceMeter
+                  key={alt.label}
+                  label={altInfo.title}
+                  value={alt.confidence}
+                  color={colors.accent}
+                  compact
+                  style={styles.altMeter}
+                />
               );
             })}
           </View>
         )}
+      </Card>
 
-        {/* Recommendations */}
-        <Text style={styles.sectionEyebrow}>RECOMMENDATIONS</Text>
-        {SECTIONS.map((section) => (
-          <View key={section.key} style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Ionicons name={section.icon} size={17} color={colors.accent} />
-              <Text style={styles.sectionTitle}>{section.title}</Text>
-            </View>
-            <Text style={styles.sectionBody}>{info[section.key]}</Text>
-          </View>
-        ))}
-
-        <View style={styles.disclaimer}>
-          <Ionicons name="alert-circle-outline" size={16} color={colors.warning} />
-          <Text style={styles.disclaimerText}>
-            DermaSwine AI provides AI-assisted screening only. Confirm findings
-            with a licensed veterinarian before applying any treatment.
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          style={styles.primary}
-          onPress={goBack}
-          activeOpacity={0.85}
+      {confidenceValue < 0.5 && (
+        <View
+          style={[
+            styles.disclaimer,
+            { backgroundColor: colors.warningBg, borderColor: warningBorder },
+          ]}
         >
-          <Ionicons name="scan-outline" size={17} color={colors.white} />
-          <Text style={styles.primaryText}>Screen Another</Text>
-        </TouchableOpacity>
+          <Ionicons
+            name="alert-circle-outline"
+            size={18}
+            color={colors.warning}
+            style={styles.disclaimerIcon}
+          />
+          <AppText variant="caption" color={colors.warningText} style={styles.flex1}>
+            Low confidence. Retake a sharper, closer photo in good light and consult a veterinarian.
+          </AppText>
+        </View>
+      )}
 
-        <TouchableOpacity style={styles.secondary} onPress={goHome} activeOpacity={0.85}>
-          <Text style={styles.secondaryText}>Back to Home</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </SafeAreaView>
+      {/* Prominent Veterinary Disclaimer before Treatment Guidance */}
+      <View
+        style={[
+          styles.disclaimer,
+          { backgroundColor: colors.warningBg, borderColor: warningBorder },
+        ]}
+      >
+        <Ionicons
+          name="alert-circle-outline"
+          size={18}
+          color={colors.warning}
+          style={styles.disclaimerIcon}
+        />
+        <AppText variant="caption" color={colors.warningText} style={styles.flex1}>
+          DermaSwine AI provides AI-assisted screening only. Model confidence is
+          not a diagnosis — confirm findings with a licensed veterinarian before
+          applying any treatment.
+        </AppText>
+      </View>
+
+      {/* Expandable Recommendations */}
+      <SectionHeader title="Guidance & Next Steps" style={styles.sectionHeader} />
+
+      <View style={styles.accordionList}>
+        {SECTIONS.map((section) => (
+          <Accordion
+            key={section.key}
+            title={section.title}
+            icon={section.icon}
+            defaultOpen={section.defaultOpen}
+          >
+            <AppText variant="body" color={colors.textSecondary}>
+              {info[section.key]}
+            </AppText>
+          </Accordion>
+        ))}
+      </View>
+
+      {/* Primary Actions */}
+      <View style={styles.actions}>
+        <Button
+          label="Screen Another"
+          icon="scan-outline"
+          onPress={screenAnother}
+        />
+        <Button
+          label="Share / Copy Report"
+          icon="share-outline"
+          variant="secondary"
+          onPress={copyReport}
+        />
+        <Button
+          label="Back to Home"
+          variant="outline"
+          onPress={goHome}
+        />
+      </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
+  flex1: { flex: 1 },
+  emptyWrap: {
     flex: 1,
-    backgroundColor: colors.background,
+    justifyContent: 'center',
   },
-  content: {
-    paddingHorizontal: 18,
-    paddingTop: 8,
-    paddingBottom: 30,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  back: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 6,
-    paddingRight: 10,
-    width: 70,
-  },
-  backText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  backSpacer: {
-    width: 70,
-  },
-  headerTitle: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: colors.text,
-  },
-  imageCard: {
-    borderRadius: radius.lg,
+  imageStage: {
+    borderRadius: radius.xl,
     overflow: 'hidden',
-    backgroundColor: colors.light,
-    ...shadow.card,
+    borderWidth: 1,
   },
   image: {
     width: '100%',
-    height: 230,
-    backgroundColor: colors.light,
+    height: 256,
   },
   imageEmpty: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
   },
-  imageEmptyText: {
-    fontSize: 11.5,
-    color: colors.textSoft,
-  },
-  imageOverlay: {
+  bbox: {
     position: 'absolute',
-    left: 12,
-    bottom: 12,
+    borderWidth: 2.5,
+    borderRadius: 10,
   },
-  overlayBadge: {
+  toggleWrap: {
+    position: 'absolute',
+    right: 12,
+    bottom: 12,
+    flexDirection: 'row',
+    backgroundColor: 'rgba(42, 27, 18, 0.82)',
     borderRadius: radius.pill,
+    padding: 3,
+  },
+  toggleBtn: {
     paddingHorizontal: 11,
     paddingVertical: 5,
+    borderRadius: radius.pill,
   },
-  overlayBadgeText: {
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: '800',
-  },
-  resultCard: {
-    marginTop: 14,
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: 16,
-    ...shadow.card,
-  },
-  resultEyebrow: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 1.1,
-    color: colors.textSoft,
-  },
-  resultTitle: {
-    marginTop: 5,
-    fontSize: 21,
-    fontWeight: '900',
-    color: colors.text,
-  },
-  resultSubtitle: {
-    marginTop: 2,
+  toggleText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: colors.accent,
   },
-  confidenceRow: {
+  assessmentCard: {
     marginTop: 14,
+  },
+  assessmentTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
-  confidenceLabel: {
-    fontSize: 11.5,
-    color: colors.textMuted,
-  },
-  confidenceValue: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: colors.primary,
-  },
-  barTrack: {
-    marginTop: 7,
-    height: 9,
-    borderRadius: 5,
-    backgroundColor: colors.light,
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: '100%',
-    borderRadius: 5,
-  },
-  altCard: {
-    marginTop: 12,
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: 15,
-    ...shadow.card,
-  },
-  altHeader: {
+  chipRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 6,
   },
-  altTitle: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: colors.text,
-  },
-  altSubtitle: {
-    marginTop: 5,
-    fontSize: 10.5,
-    lineHeight: 15,
-    color: colors.textMuted,
-  },
-  altRow: {
-    marginTop: 12,
-  },
-  altRowTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  altName: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  altPercent: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: colors.textSoft,
-  },
-  altBarTrack: {
-    marginTop: 5,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.lightAlt,
-    overflow: 'hidden',
-  },
-  altBarFill: {
-    height: '100%',
-    borderRadius: 3,
-    backgroundColor: colors.accent,
-    opacity: 0.55,
-  },
-  sectionEyebrow: {
-    marginTop: 22,
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 1.1,
-    color: colors.accent,
-  },
-  section: {
+  conditionTitle: {
     marginTop: 10,
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: 15,
-    ...shadow.card,
   },
-  sectionHeader: {
+  shortName: {
+    marginTop: 2,
+  },
+  contextStrip: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 12,
+  },
+  contextChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 5,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderWidth: 1,
   },
-  sectionTitle: {
-    fontSize: 12.5,
-    fontWeight: '900',
-    color: colors.text,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+  contextText: {
+    maxWidth: 150,
   },
-  sectionBody: {
-    marginTop: 7,
-    fontSize: 12.5,
-    lineHeight: 19,
-    color: colors.textMuted,
+  notesText: {
+    marginTop: 10,
+  },
+  meter: {
+    marginTop: 16,
+  },
+  altBlock: {
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: 1,
+  },
+  altHeading: {
+    marginBottom: 4,
+  },
+  altMeter: {
+    marginTop: 10,
   },
   disclaimer: {
     marginTop: 14,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 8,
-    backgroundColor: '#FFF8E6',
+    gap: 9,
     borderRadius: radius.md,
-    padding: 12,
+    borderWidth: 1,
+    padding: 13,
   },
-  disclaimerText: {
-    flex: 1,
-    fontSize: 10.5,
-    lineHeight: 16,
-    color: '#8A5A00',
+  disclaimerIcon: {
+    marginTop: 1,
   },
-  primary: {
-    marginTop: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    backgroundColor: colors.accent,
-    borderRadius: radius.md,
-    paddingVertical: 14,
+  sectionHeader: {
+    marginTop: 22,
   },
-  primaryText: {
-    color: colors.white,
-    fontSize: 14,
-    fontWeight: '800',
+  accordionList: {
+    gap: 10,
   },
-  secondary: {
-    marginTop: 9,
-    borderRadius: radius.md,
-    paddingVertical: 13,
-    alignItems: 'center',
-    backgroundColor: colors.light,
-  },
-  secondaryText: {
-    color: colors.primary,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.background,
-    padding: 28,
-  },
-  emptyIcon: {
-    width: 62,
-    height: 62,
-    borderRadius: 20,
-    backgroundColor: colors.light,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centerTitle: {
-    marginTop: 14,
-    fontSize: 19,
-    fontWeight: '900',
-    color: colors.text,
-  },
-  centerText: {
-    marginTop: 8,
-    fontSize: 12.5,
-    color: colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 19,
-    maxWidth: 300,
+  actions: {
+    marginTop: 22,
+    gap: 10,
   },
 });

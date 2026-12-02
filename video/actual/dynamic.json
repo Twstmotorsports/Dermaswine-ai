@@ -1,0 +1,10 @@
+[
+  {"duration":4,"screen":"Home","title":["Meet","DermaSwine AI."],"voice":"Meet DermaSwine AI.","dark":true,"side":"right","clips":[[0,0,1.5,1],[11,6.6,9.8,3]]},
+  {"duration":8,"screen":"Farm and pig registration","title":["Your farm.","Every pig."],"voice":"Add your farm and register a pig. Keep every screening connected to the right animal.","dark":false,"side":"left","clips":[[2,0,5.6,3.5],[2,5.6,11.8,4.5]]},
+  {"duration":9,"screen":"Consent and upload","title":["Choose.","Upload.","Screen."],"voice":"Choose the pig, give consent, and upload a skin photo. Here, we're using sample screening records.","dark":true,"side":"right","label":"SAMPLE SCREENING RECORDS","clips":[[3,1.65,4.8,3],[4,0,4.9,3.5],[4,11.2,14.85,2.5]]},
+  {"duration":9,"screen":"Sample results and guidance","title":["More than","a label."],"voice":"See the leading class, confidence, and alternatives. Scroll for guidance to discuss with your veterinarian.","dark":false,"side":"left","label":"SAMPLE SCREENING RECORDS","clips":[[5,1.8,6.3,3],[5,8.7,12.4,3],[6,13.8,16.98,3]]},
+  {"duration":8,"screen":"History","title":["History.","One tap away."],"voice":"Reopen a saved result in History. The date, pig, and screening details stay together.","dark":true,"side":"right","label":"SAMPLE SCREENING RECORDS","clips":[[8,3.7,8.8,4],[8,13.7,18.8,4]]},
+  {"duration":7,"screen":"Analytics","title":["See the","bigger picture."],"voice":"See saved screenings at a glance, from totals to trends.","dark":false,"side":"left","label":"SAMPLE SCREENING RECORDS","clips":[[9,3.8,7.9,3.5],[9,14.5,18.3,3.5]]},
+  {"duration":7,"screen":"Camera controls","title":["Camera.","On demand."],"voice":"Try the camera controls. This demo uses a prerecorded reference feed.","dark":true,"side":"right","label":"PRERECORDED REFERENCE FEED","clips":[[10,1.6,4.8,2.5],[10,5.2,10.0,4.5]]},
+  {"duration":7,"screen":"Closing","title":["Screen.","Understand.","Track."],"voice":"DermaSwine AI. Confirm findings with your veterinarian.","dark":false,"side":"right","label":"Confirm findings with a veterinarian.","clips":[[11,0.3,4.1,3.5],[11,6.4,9.95,3.5]]}
+]
