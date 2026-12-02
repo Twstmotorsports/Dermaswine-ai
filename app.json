@@ -68,9 +68,16 @@
         {
           "android": {
             "minSdkVersion": 24,
-            "buildArchs": ["armeabi-v7a", "arm64-v8a", "x86", "x86_64"],
+            "buildArchs": [
+              "armeabi-v7a",
+              "arm64-v8a"
+            ],
             "enableMinifyInReleaseBuilds": true,
-            "enableShrinkResourcesInReleaseBuilds": true
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "enableBundleCompression": true,
+            "useLegacyPackaging": true,
+            "gifEnabled": false,
+            "webpAnimated": false
           }
         }
       ],
@@ -83,15 +90,15 @@
         }
       },
       "eas": {
-        "projectId": "7fd5acec-467c-4dd3-ab6a-b6034b86654d"
+        "projectId": "15b20f79-7fdc-4986-a8e3-a8085f2d05fa"
       }
     },
-    "owner": "nocturnediesel",
+    "owner": "katto",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/7fd5acec-467c-4dd3-ab6a-b6034b86654d"
+      "url": "https://u.expo.dev/15b20f79-7fdc-4986-a8e3-a8085f2d05fa"
     }
   }
 }

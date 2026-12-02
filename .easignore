@@ -1,0 +1,29 @@
+# Dependencies & build outputs
+node_modules/
+.expo/
+dist/
+dist-android/
+web-build/
+android/
+ios/
+
+# Non-mobile / reference / backend / media artifacts
+*.apk
+*.aab
+*.ipa
+*.pt
+*.onnx
+*.docx
+*.html
+*.ipynb
+*.mp4
+*.mov
+*.zip
+PROTOTYPE SCREENSHOTS/
+video/
+qa/
+backend/
+app.py
+test_space.py
+requirements.txt
+packages.txt
