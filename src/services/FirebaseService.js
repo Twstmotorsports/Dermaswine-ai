@@ -498,6 +498,7 @@ export const addDetection = async (input = {}) => {
 
   try {
     const record = { ...value, imageUri: '' };
+    if (input.screeningDocId) record.screeningDocId = input.screeningDocId;
     if (record.imageUrl === '' && input.imageUri && isImageStorageEnabled) {
       const uploaded = await uploadImage(input.imageUri, `detections/${currentUid()}`);
       if (uploaded.success) {
@@ -1303,6 +1304,7 @@ export const saveScreeningRecord = async (input = {}) => {
       diseaseName: value.diseaseTitle || value.predictedDisease,
       alternatives: value.alternatives,
       recommendation: value.recommendation,
+      screeningDocId: screeningResult.local ? '' : screeningResult.id,
     });
   } catch {
     // non-fatal
@@ -1330,6 +1332,28 @@ export const saveScreeningRecord = async (input = {}) => {
   return screeningResult;
 };
 
+const LEGACY_DETECTION_PREFIX = 'legacy-detection:';
+
+const screeningHistoryQueries = (uid) => ({
+  screenings: query(collection(db, 'screenings'), where('ownerId', '==', uid)),
+  detections: query(collection(db, 'detections'), where('userId', '==', uid)),
+});
+
+const mergeScreeningHistory = (screenings, detections) => {
+  // Linked detections are compatibility copies of modern screenings.
+  const legacy = detections.filter((item) => !item.screeningDocId).map((item) => ({
+    ...item,
+    id: `${LEGACY_DETECTION_PREFIX}${item.id}`,
+    predictedDisease: item.label,
+    diseaseTitle: item.diseaseName || item.label,
+    screeningDate: item.screeningDate || item.createdAt,
+    uploadedImageUrl: item.uploadedImageUrl || item.imageUrl,
+  }));
+  return [...screenings, ...legacy].sort(
+    (a, b) => toMillis(b.screeningDate || b.createdAt) - toMillis(a.screeningDate || a.createdAt)
+  );
+};
+
 export const getScreenings = async ({ farmId, pigDocId } = {}) => {
   if (!canUseCloud()) {
     let screenings = await readLocalStore(LOCAL_SCREENINGS_PREFIX);
@@ -1338,8 +1362,15 @@ export const getScreenings = async ({ farmId, pigDocId } = {}) => {
     return ok({ screenings, local: true });
   }
   try {
-    const snapshot = await getDocs(query(collection(db, 'screenings'), where('ownerId', '==', currentUid())));
-    let screenings = mapSnapshotDocs(snapshot);
+    const queries = screeningHistoryQueries(currentUid());
+    const [screeningSnapshot, detectionSnapshot] = await Promise.all([
+      getDocs(queries.screenings),
+      farmId || pigDocId ? null : getDocs(queries.detections),
+    ]);
+    let screenings = mergeScreeningHistory(
+      mapSnapshotDocs(screeningSnapshot),
+      detectionSnapshot ? mapDetectionSnapshot(detectionSnapshot) : []
+    );
     if (farmId) screenings = screenings.filter((s) => s.farmId === farmId);
     if (pigDocId) screenings = screenings.filter((s) => s.pigDocId === pigDocId);
     return ok({ screenings });
@@ -1349,12 +1380,47 @@ export const getScreenings = async ({ farmId, pigDocId } = {}) => {
   }
 };
 
-export const subscribeToScreenings = (callback, { farmId, pigDocId } = {}) => {
+export const subscribeToScreenings = (callback, { farmId, pigDocId, onError } = {}) => {
   const safe = typeof callback === 'function' ? callback : () => {};
   const filter = (items) => items.filter((s) => (!farmId || s.farmId === farmId) && (!pigDocId || s.pigDocId === pigDocId));
   if (!canUseCloud()) return subscribeToLocalStore(LOCAL_SCREENINGS_PREFIX, (items) => safe(filter(items)));
-  const q = query(collection(db, 'screenings'), where('ownerId', '==', currentUid()));
-  return onSnapshot(q, (snap) => safe(filter(mapSnapshotDocs(snap))), (err) => { console.error(err); safe([]); });
+  const uid = currentUid();
+  const queries = screeningHistoryQueries(uid);
+  const includeDetections = !farmId && !pigDocId;
+  let screenings = [];
+  let detections = [];
+  let screeningsReady = false;
+  let detectionsReady = !includeDetections;
+  const emit = () => {
+    if (screeningsReady && detectionsReady && currentUid() === uid) {
+      safe(filter(mergeScreeningHistory(screenings, detections)));
+    }
+  };
+  const handleError = (error) => {
+    console.error('Error loading cloud screening history:', error);
+    if (currentUid() === uid) onError?.(error);
+    emit();
+  };
+  const stopScreenings = onSnapshot(queries.screenings, (snapshot) => {
+    screenings = mapSnapshotDocs(snapshot);
+    screeningsReady = true;
+    emit();
+  }, (error) => {
+    screeningsReady = true;
+    handleError(error);
+  });
+  const stopDetections = includeDetections ? onSnapshot(queries.detections, (snapshot) => {
+    detections = mapDetectionSnapshot(snapshot);
+    detectionsReady = true;
+    emit();
+  }, (error) => {
+    detectionsReady = true;
+    handleError(error);
+  }) : null;
+  return () => {
+    stopScreenings();
+    stopDetections?.();
+  };
 };
 
 export const deleteScreening = async (id) => {
@@ -1368,7 +1434,10 @@ export const deleteScreening = async (id) => {
     return ok({ id, local: true });
   }
   try {
-    await deleteDoc(doc(db, 'screenings', id));
+    const record = id.startsWith(LEGACY_DETECTION_PREFIX)
+      ? detectionDocRef(id.slice(LEGACY_DETECTION_PREFIX.length))
+      : doc(db, 'screenings', id);
+    await deleteDoc(record);
     return ok({ id });
   } catch (error) {
     console.error('Error deleting screening:', error);

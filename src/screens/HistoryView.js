@@ -93,6 +93,7 @@ export default function History({ embedded = false } = {}) {
   const [demo, setDemo] = useState(isDemoMode());
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [cloudLoadFailed, setCloudLoadFailed] = useState(false);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [detailItem, setDetailItem] = useState(null);
@@ -104,6 +105,7 @@ export default function History({ embedded = false } = {}) {
 
     if (demo) {
       unsubscribeScreenings = subscribeToDemoScreenings((nextItems) => {
+        setCloudLoadFailed(false);
         setItems(nextItems || []);
         setLoading(false);
       });
@@ -114,11 +116,14 @@ export default function History({ embedded = false } = {}) {
       setUser(nextUser);
       unsubscribeScreenings();
 
+      setItems([]);
+      setDetailItem(null);
+      setCloudLoadFailed(false);
       setLoading(true);
       unsubscribeScreenings = subscribeToScreenings((nextItems) => {
         setItems(nextItems || []);
         setLoading(false);
-      });
+      }, { onError: () => setCloudLoadFailed(true) });
     });
 
     return () => {
@@ -216,6 +221,14 @@ export default function History({ embedded = false } = {}) {
         </Card>
       )}
 
+      {cloudLoadFailed && (
+        <Card variant="tinted" padding={12} style={styles.localNotice}>
+          <AppText variant="caption" color={colors.textMuted}>
+            Some cloud scans could not be loaded. Check your connection and reopen the app to retry.
+          </AppText>
+        </Card>
+      )}
+
       {items.length > 0 && (
         <>
           {/* Compact Summary Strip */}
@@ -290,7 +303,7 @@ export default function History({ embedded = false } = {}) {
             Loading screenings…
           </AppText>
         </View>
-      ) : items.length === 0 ? (
+      ) : items.length === 0 && cloudLoadFailed ? null : items.length === 0 ? (
         <EmptyState
           icon="time-outline"
           title="No saved screenings yet"
