@@ -108,7 +108,6 @@ export default function Auth() {
       showWelcomeModal({
         name: displayName || 'there',
         onTour: () => startTour(),
-        onScreen: () => router.navigate('/detect'),
       });
     }, 240);
   };

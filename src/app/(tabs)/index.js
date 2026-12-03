@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Image,
   View,
   StyleSheet,
   ScrollView,
@@ -35,6 +36,7 @@ import {
   deleteDemoScreening,
 } from '../../services/demoMode';
 import { confirmAction } from '../../utils/dialog';
+import { DISEASE_REFERENCE_PHOTOS } from '../../data/diseaseReferencePhotos';
 
 const REF_META = {
   healthy: { hint: 'Smooth even skin', badge: 'Healthy' },
@@ -146,7 +148,7 @@ export default function Home() {
               <View style={[styles.quickIcon, { backgroundColor: colors.light }]}>
                 <Ionicons name="paw-outline" size={19} color={colors.accent} />
               </View>
-              <AppText variant="cardTitle" style={styles.flex1} numberOfLines={1}>
+              <AppText variant="cardTitle" style={styles.quickLabel}>
                 Farms & Pigs
               </AppText>
             </Pressable>
@@ -161,7 +163,7 @@ export default function Home() {
               <View style={[styles.quickIcon, { backgroundColor: colors.light }]}>
                 <Ionicons name="bar-chart-outline" size={19} color={colors.accent} />
               </View>
-              <AppText variant="cardTitle" style={styles.flex1} numberOfLines={1}>
+              <AppText variant="cardTitle" style={styles.quickLabel}>
                 Analytics
               </AppText>
             </Pressable>
@@ -278,10 +280,10 @@ export default function Home() {
                   onPress={() => router.push(`/disease/${condition.id}`)}
                 >
                   <View style={styles.refTop}>
-                    <ConditionThumb
-                      diseaseKey={condition.id}
-                      size={38}
-                      radius={12}
+                    <Image
+                      source={DISEASE_REFERENCE_PHOTOS[condition.id].image}
+                      style={styles.refPhoto}
+                      resizeMode="cover"
                     />
                     <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
                   </View>
@@ -381,17 +383,18 @@ const styles = StyleSheet.create({
   },
   quickGrid: {
     flexDirection: 'row',
-    alignItems: 'center',
   },
   quickBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     paddingVertical: 8,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
   },
+  quickLabel: { flex: 1, minWidth: 0 },
   quickDivider: {
+    alignSelf: 'center',
     width: 1,
     height: 28,
     marginHorizontal: 4,
@@ -443,6 +446,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 6,
+  },
+  refPhoto: {
+    flex: 1,
+    height: 82,
+    borderRadius: 12,
   },
   refStatus: {
     flexDirection: 'row',

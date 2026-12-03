@@ -1,12 +1,11 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Image, View, StyleSheet } from 'react-native';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
   AppText,
   Button,
   Card,
-  ConditionThumb,
   ScreenContainer,
   ScreenHeader,
   StatusChip,
@@ -14,6 +13,7 @@ import {
 import { radius, severityLabel } from '../../theme';
 import { useAppTheme } from '../../services/themeMode';
 import { getRecommendations } from '../../services/YOLOService';
+import { DISEASE_REFERENCE_PHOTOS } from '../../data/diseaseReferencePhotos';
 
 const QUICK_FACTS = {
   healthy: {
@@ -56,6 +56,7 @@ export default function DiseaseDetail() {
   const { id } = useLocalSearchParams();
   const info = getRecommendations(String(id));
   const facts = QUICK_FACTS[info.id] || QUICK_FACTS.healthy;
+  const photo = DISEASE_REFERENCE_PHOTOS[info.id];
 
   const toneColors = (tone) => {
     if (tone === 'danger') return { bg: colors.dangerBg, fg: colors.danger };
@@ -66,22 +67,49 @@ export default function DiseaseDetail() {
 
   return (
     <ScreenContainer header={<ScreenHeader title={info.shortName || 'Condition'} />}>
-      {/* Visual Hero Card with Custom Skin Pattern SVG */}
       <Card padding={16} style={styles.heroCard}>
-        <View style={styles.heroRow}>
-          <ConditionThumb diseaseKey={info.id} size={68} radius={20} />
-          <View style={styles.heroText}>
-            <StatusChip label={severityLabel(info.severity)} severity={info.severity} />
-            <AppText variant="pageTitle" style={styles.title}>
-              {info.title}
+        <StatusChip label={severityLabel(info.severity)} severity={info.severity} />
+        <AppText variant="pageTitle" style={styles.title}>
+          {info.title}
+        </AppText>
+        {info.shortName && info.shortName !== info.title ? (
+          <AppText variant="caption" color={colors.accent} style={styles.subtitle}>
+            Also known as {info.shortName}
+          </AppText>
+        ) : null}
+
+        {photo && (
+          <View style={styles.photoBlock}>
+            <View style={styles.photoFrame}>
+              <Image
+                source={photo.image}
+                style={styles.referencePhoto}
+                resizeMode="contain"
+                accessible
+                accessibilityLabel={photo.caption}
+              />
+            </View>
+            <AppText variant="caption" color={colors.textSecondary}>
+              {photo.caption}
             </AppText>
-            {info.shortName && info.shortName !== info.title ? (
-              <AppText variant="caption" color={colors.accent} style={styles.subtitle}>
-                Also known as {info.shortName}
-              </AppText>
-            ) : null}
+            <View style={styles.credits}>
+              <Link href={photo.source} asChild>
+                <AppText variant="caption" color={colors.accent} style={styles.creditLink}>
+                  {photo.credit}
+                </AppText>
+              </Link>
+              {photo.licenseUrl ? (
+                <Link href={photo.licenseUrl} asChild>
+                  <AppText variant="caption" color={colors.accent} style={styles.creditLink}>
+                    {photo.license}
+                  </AppText>
+                </Link>
+              ) : (
+                <AppText variant="caption" color={colors.textMuted}>{photo.license}</AppText>
+              )}
+            </View>
           </View>
-        </View>
+        )}
 
         {/* Quick At-a-Glance Strip */}
         <View style={styles.factsGrid}>
@@ -176,8 +204,17 @@ export default function DiseaseDetail() {
 const createStyles = (colors) => StyleSheet.create({
   flex1: { flex: 1 },
   heroCard: { marginTop: 2 },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  heroText: { flex: 1 },
+  photoBlock: { marginTop: 14, gap: 6 },
+  photoFrame: {
+    width: '100%',
+    aspectRatio: 4 / 3,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceSubtle,
+    overflow: 'hidden',
+  },
+  referencePhoto: { position: 'absolute', width: '100%', height: '100%' },
+  credits: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  creditLink: { textDecorationLine: 'underline' },
   title: { marginTop: 6, fontSize: 22, lineHeight: 27 },
   subtitle: { marginTop: 2 },
   factsGrid: {

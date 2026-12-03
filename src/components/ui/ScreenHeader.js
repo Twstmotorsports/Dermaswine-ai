@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     minHeight: 56,
   },
   sideSlot: {
-    width: 64,
+    minWidth: 78,
     justifyContent: 'center',
   },
   rightSlot: {

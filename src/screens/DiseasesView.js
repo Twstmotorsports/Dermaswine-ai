@@ -1,12 +1,11 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { Image, View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
   AppText,
   Button,
   Card,
-  ConditionThumb,
   ScreenContainer,
   ScreenHeader,
   StatusChip,
@@ -17,6 +16,7 @@ import {
 } from '../theme';
 import { useAppTheme } from '../services/themeMode';
 import { FEATURED_CONDITIONS } from '../services/YOLOService';
+import { DISEASE_REFERENCE_PHOTOS } from '../data/diseaseReferencePhotos';
 
 const VISUAL_HINTS = {
   healthy: {
@@ -58,10 +58,10 @@ export default function Diseases({ embedded = false } = {}) {
               onPress={() => router.push(`/disease/${condition.id}`)}
             >
               <View style={styles.cardTop}>
-                <ConditionThumb
-                  diseaseKey={condition.id}
-                  size={52}
-                  radius={16}
+                <Image
+                  source={DISEASE_REFERENCE_PHOTOS[condition.id].image}
+                  style={styles.photo}
+                  resizeMode="cover"
                 />
                 <View style={styles.titleWrap}>
                   <AppText variant="cardTitle">{condition.title}</AppText>
@@ -124,6 +124,7 @@ const createStyles = (colors) => StyleSheet.create({
   flex1: { flex: 1 },
   list: { gap: 12 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  photo: { width: 68, height: 60, borderRadius: 12, backgroundColor: colors.surfaceSubtle },
   titleWrap: { flex: 1 },
   chip: { marginTop: 5 },
   blurb: { marginTop: 10, lineHeight: 18 },

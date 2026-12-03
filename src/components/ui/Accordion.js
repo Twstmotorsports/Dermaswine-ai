@@ -11,6 +11,7 @@ export default function Accordion({
   defaultOpen = false,
   children,
   style,
+  compact = false,
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const { colors } = useAppTheme();
@@ -29,6 +30,7 @@ export default function Accordion({
         accessibilityState={{ expanded: open }}
         style={({ pressed }) => [
           styles.header,
+          compact && styles.compactHeader,
           pressed && { backgroundColor: colors.surfaceSubtle },
         ]}
       >
@@ -72,6 +74,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     flex: 1,
+  },
+  compactHeader: {
+    minHeight: 44,
+    paddingVertical: 6,
   },
   iconWrap: {
     width: 32,

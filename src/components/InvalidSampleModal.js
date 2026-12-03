@@ -23,16 +23,13 @@ const CHECKLIST = [
 export default function InvalidSampleModal({
   visible,
   imageUri = '',
-  title = 'Not a Valid Pig Sample',
-  reason = 'No recognizable swine skin was detected in this image. No screening grade was assigned or saved.',
-  confidence = 0,
+  reason = 'The AI could not confidently identify a skin condition in this photo.',
   onTryAnother,
   onOpenCamera,
   onClose,
 }) {
   const { colors, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
-  const hasConfidence = Number.isFinite(confidence) && confidence > 0;
 
   return (
     <Modal
@@ -54,7 +51,7 @@ export default function InvalidSampleModal({
               <View style={styles.badge}>
                 <Ionicons name="ban-outline" size={14} color={colors.danger} />
                 <AppText variant="caption" color={colors.danger} style={styles.badgeText}>
-                  Not Graded · Invalid Sample
+                  Screening incomplete
                 </AppText>
               </View>
               <Pressable
@@ -70,23 +67,12 @@ export default function InvalidSampleModal({
             {imageUri ? (
               <View style={styles.previewWrap}>
                 <Image source={{ uri: imageUri }} style={styles.previewImg} resizeMode="cover" />
-                <View style={styles.previewScrim} />
-                <View style={styles.previewBadge}>
-                  <Ionicons name="alert-circle" size={18} color="#FFFFFF" />
-                  <AppText variant="label" color="#FFFFFF" style={styles.previewBadgeText}>
-                    No pig skin verified
-                  </AppText>
-                </View>
               </View>
             ) : (
               <View style={styles.iconCircle}>
                 <Ionicons name="alert-circle-outline" size={34} color={colors.danger} />
               </View>
             )}
-
-            <AppText variant="h2" color={colors.text} style={styles.title}>
-              {title}
-            </AppText>
 
             <AppText variant="body" color={colors.textSecondary} style={styles.reason}>
               {reason}
@@ -95,15 +81,13 @@ export default function InvalidSampleModal({
             <View style={styles.noGradeBanner}>
               <Ionicons name="shield-checkmark-outline" size={16} color={colors.warning} />
               <AppText variant="caption" color={colors.warningText} style={styles.noGradeText}>
-                {hasConfidence
-                  ? `Confidence (${Math.round(confidence * 100)}%) was below the swine verification gate — nothing was graded or saved to History.`
-                  : 'Screening blocked — no disease grade was generated or saved to your History.'}
+                This screening was not saved to History.
               </AppText>
             </View>
 
             <View style={styles.checklistBox}>
               <AppText variant="label" color={colors.text} style={styles.checklistHeading}>
-                How to take a valid pig sample
+                Tips for your next photo
               </AppText>
               {CHECKLIST.map((item) => (
                 <View key={item.icon} style={styles.checkRow}>
@@ -120,22 +104,20 @@ export default function InvalidSampleModal({
             <View style={styles.actions}>
               {onTryAnother ? (
                 <Button
-                  title="Choose Another Photo"
+                  label="Choose Another Photo"
                   icon="images-outline"
                   onPress={onTryAnother}
-                  fullWidth
                 />
               ) : null}
               {onOpenCamera ? (
                 <Button
-                  title="Scan Pig with Camera"
+                  label="Scan with Camera"
                   variant="secondary"
                   icon="camera-outline"
                   onPress={onOpenCamera}
-                  fullWidth
                 />
               ) : null}
-              <Button title="Dismiss" variant="ghost" onPress={onClose} fullWidth />
+              <Button label="Dismiss" variant="ghost" onPress={onClose} />
             </View>
           </ScrollView>
         </View>
@@ -209,22 +191,6 @@ const createStyles = (colors, isDark) =>
       width: '100%',
       height: '100%',
     },
-    previewScrim: {
-      ...StyleSheet.absoluteFillObject,
-      backgroundColor: 'rgba(18, 12, 9, 0.48)',
-    },
-    previewBadge: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      backgroundColor: colors.danger,
-      paddingHorizontal: 12,
-      paddingVertical: 7,
-      borderRadius: radius.pill,
-    },
-    previewBadgeText: {
-      fontWeight: '700',
-    },
     iconCircle: {
       width: 64,
       height: 64,
@@ -234,9 +200,6 @@ const createStyles = (colors, isDark) =>
       justifyContent: 'center',
       alignSelf: 'center',
       marginTop: spacing.xs,
-    },
-    title: {
-      textAlign: 'left',
     },
     reason: {
       lineHeight: 21,

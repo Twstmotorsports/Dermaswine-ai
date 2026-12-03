@@ -209,31 +209,25 @@ export default function AppDialogHost() {
                     ))}
                   </View>
 
-                  <Button
-                    label="Tour me around"
-                    icon="compass-outline"
-                    onPress={() => {
-                      const cb = dialog.onTour;
-                      setDialog(null);
-                      setTimeout(() => cb?.(), 180);
-                    }}
-                    style={styles.fullBtn}
-                  />
-                  <Button
-                    label="Start Screening"
-                    variant="secondary"
-                    onPress={() => {
-                      const cb = dialog.onScreen;
-                      setDialog(null);
-                      setTimeout(() => cb?.(), 120);
-                    }}
-                    style={styles.fullBtnSm}
-                  />
-                  <Pressable onPress={close} hitSlop={8} style={styles.laterBtn}>
-                    <AppText variant="label" color={colors.textMuted}>
-                      Maybe later
-                    </AppText>
-                  </Pressable>
+                  <View style={styles.btnRow}>
+                    <Button
+                      label="Tour me around"
+                      size="md"
+                      onPress={() => {
+                        const cb = dialog.onTour;
+                        setDialog(null);
+                        setTimeout(() => cb?.(), 180);
+                      }}
+                      style={[styles.welcomeAction, styles.welcomeTourAction]}
+                    />
+                    <Button
+                      label="Maybe later"
+                      variant="secondary"
+                      size="md"
+                      onPress={close}
+                      style={styles.welcomeAction}
+                    />
+                  </View>
                 </>
               ) : (
                 <>
@@ -373,9 +367,13 @@ const styles = StyleSheet.create({
     width: '100%',
     marginTop: 16,
   },
-  fullBtnSm: {
-    width: '100%',
-    marginTop: 8,
+  welcomeAction: {
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 6,
+  },
+  welcomeTourAction: {
+    flex: 1.2,
   },
   welcomeArt: {
     width: 104,
@@ -418,11 +416,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: radius.pill,
-  },
-  laterBtn: {
-    marginTop: 10,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
   },
   toast: {
     position: 'absolute',

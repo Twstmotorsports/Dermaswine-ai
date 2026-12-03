@@ -55,7 +55,7 @@ const CAPTURE_QUALITY = 0.4;
 const friendlyScanError = (message) => {
   const text = String(message || '');
   if (/could not confidently|no class reached|no detections?|could not identify/i.test(text)) {
-    return 'Not a pig or valid sample — point camera clearly at swine skin (not graded).';
+    return 'The AI could not confidently identify a skin condition. Try a clear close-up of the affected area.';
   }
   if (/timed out|network|failed to fetch|connection/i.test(text)) {
     return 'The AI service is slow or offline. Auto-scan will retry.';
@@ -367,6 +367,7 @@ export default function CameraScreen() {
         farmName: linkedFarmName,
         pigId: linkedPigId,
         screeningId: saved?.screeningId || '',
+        savePending: saved ? '0' : '1',
       },
     });
   };

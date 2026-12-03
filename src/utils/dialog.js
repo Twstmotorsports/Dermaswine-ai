@@ -102,13 +102,12 @@ export const confirmAction = ({
 /**
  * Welcome modal shown after signing in or entering guest mode, matching the HTML prototype.
  */
-export const showWelcomeModal = ({ name = 'there', onTour, onScreen } = {}) => {
+export const showWelcomeModal = ({ name = 'there', onTour } = {}) => {
   if (dialogListener) {
     dialogListener({
       kind: 'welcome',
       name,
       onTour,
-      onScreen,
     });
   }
 };

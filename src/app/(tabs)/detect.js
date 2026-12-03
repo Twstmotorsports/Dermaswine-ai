@@ -5,6 +5,7 @@ import {
   ScrollView,
   Pressable,
   Image,
+  Platform,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -48,7 +49,6 @@ import { showNotice } from '../../utils/dialog';
 import { SAMPLE_PHOTOS } from '../../data/samplePhotos';
 import InvalidSampleModal from '../../components/InvalidSampleModal';
 import {
-  buildNoDetectionRejection,
   isNoSwineDetectionError,
   validateDetectionResult,
   validateImageInput,
@@ -73,6 +73,106 @@ const COMPACT_CONSENT_POINTS = [
 
 const pickRandomSample = () =>
   SAMPLE_PHOTOS[Math.floor(Math.random() * SAMPLE_PHOTOS.length)];
+
+function UploadPhotoSvg({ primary, accent, surface }) {
+  if (Platform.OS === 'web') {
+    return (
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+        <rect
+          x="7"
+          y="12"
+          width="26"
+          height="22"
+          rx="5"
+          stroke={accent}
+          strokeWidth="2.2"
+          strokeOpacity="0.45"
+          transform="rotate(-7 7 12)"
+        />
+        <rect
+          x="11"
+          y="13"
+          width="28"
+          height="24"
+          rx="5.5"
+          fill={surface}
+          stroke={primary}
+          strokeWidth="2.4"
+        />
+        <path
+          d="M12.5 32.5L20.5 24.5L26 29.5L31 25L37.5 31.5"
+          stroke={primary}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="20" cy="20" r="2.4" fill={accent} />
+        <circle cx="37" cy="13" r="7.5" fill={primary} />
+        <path
+          d="M37 16.2V9.8M37 9.8L34.2 12.6M37 9.8L39.8 12.6"
+          stroke="#FFFFFF"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name="image-outline" size={34} color={primary} />
+      <View
+        style={{
+          position: 'absolute',
+          top: 2,
+          right: 2,
+          width: 17,
+          height: 17,
+          borderRadius: 9,
+          backgroundColor: accent,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: 1.5,
+          borderColor: surface,
+        }}
+      >
+        <Ionicons name="arrow-up" size={10} color="#FFFFFF" />
+      </View>
+    </View>
+  );
+}
+
+function LiveCameraSvg({ primary, accent, surface }) {
+  if (Platform.OS === 'web') {
+    return (
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+        <path
+          d="M7 13V9.5C7 8.1 8.1 7 9.5 7H13M35 7H38.5C39.9 7 41 8.1 41 9.5V13M41 35V38.5C41 39.9 39.9 41 38.5 41H35M13 41H9.5C8.1 41 7 39.9 7 38.5V35"
+          stroke={accent}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeOpacity="0.7"
+        />
+        <path
+          d="M12 19.5C12 17.6 13.6 16 15.5 16H18.2L19.9 13.4C20.4 12.7 21.1 12.3 22 12.3H26C26.9 12.3 27.6 12.7 28.1 13.4L29.8 16H32.5C34.4 16 36 17.6 36 19.5V31.5C36 33.4 34.4 35 32.5 35H15.5C13.6 35 12 33.4 12 31.5V19.5Z"
+          fill={primary}
+        />
+        <circle cx="24" cy="25.5" r="6" fill={surface} />
+        <circle cx="24" cy="25.5" r="3.4" fill={primary} />
+        <circle cx="25.4" cy="24.1" r="1.1" fill="#FFFFFF" />
+        <circle cx="31.5" cy="20" r="1.6" fill={accent} />
+      </svg>
+    );
+  }
+  return (
+    <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name="scan-outline" size={40} color={accent} style={{ opacity: 0.7 }} />
+      <View style={{ position: 'absolute', alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name="camera" size={22} color={primary} />
+      </View>
+    </View>
+  );
+}
 
 export default function Detect() {
   const router = useRouter();
@@ -189,9 +289,7 @@ export default function Detect() {
       if (!preCheck.valid) {
         setInvalidSample({
           imageUri: uri,
-          title: preCheck.title,
           reason: preCheck.reason,
-          confidence: 0,
         });
         return;
       }
@@ -206,9 +304,7 @@ export default function Detect() {
         if (!postCheck.valid) {
           setInvalidSample({
             imageUri: uri,
-            title: postCheck.title,
             reason: postCheck.reason,
-            confidence: postCheck.confidence || 0,
           });
           return;
         }
@@ -258,12 +354,9 @@ export default function Detect() {
       });
     } catch (error) {
       if (!demo && isNoSwineDetectionError(error)) {
-        const rejection = buildNoDetectionRejection(error);
         setInvalidSample({
           imageUri: uri,
-          title: rejection.title,
-          reason: rejection.reason,
-          confidence: 0,
+          reason: validateDetectionResult().reason,
         });
         return;
       }
@@ -341,7 +434,9 @@ export default function Detect() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
-        quality: 0.7,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
       });
       if (!result.canceled && result.assets?.length) {
         const asset = result.assets[0];
@@ -510,90 +605,6 @@ export default function Detect() {
           </Card>
         ) : null}
 
-        {/* Primary Screening Methods */}
-        <View style={styles.methodGrid}>
-          <Card
-            style={styles.methodCard}
-            padding={16}
-            onPress={busy ? undefined : openCamera}
-            accessibilityLabel="Open Live Camera"
-          >
-            <View style={[styles.methodIcon, styles.methodIconPrimary]}>
-              <Ionicons name="camera-outline" size={23} color={colors.white} />
-            </View>
-            <AppText variant="cardTitle" style={styles.methodTitle}>
-              Live Camera
-            </AppText>
-            <AppText variant="caption" color={colors.textMuted} style={styles.methodSub}>
-              Auto-scan every 3s
-            </AppText>
-          </Card>
-
-          <Card
-            style={styles.methodCard}
-            padding={16}
-            onPress={busy ? undefined : uploadPhoto}
-            accessibilityLabel="Upload Photo"
-          >
-            <View style={styles.methodIcon}>
-              <Ionicons name="images-outline" size={23} color={colors.primary} />
-            </View>
-            <AppText variant="cardTitle" style={styles.methodTitle}>
-              Upload Photo
-            </AppText>
-            <AppText variant="caption" color={colors.textMuted} style={styles.methodSub}>
-              From gallery
-            </AppText>
-          </Card>
-        </View>
-
-        {/* Try a sample photo (3rd capture method) */}
-        <Card style={styles.sampleCard} padding={14}>
-          <View style={styles.contextHeader}>
-            <AppText variant="cardTitle">Try a sample</AppText>
-            <AppText variant="caption" color={colors.textMuted}>
-              Tap to scan
-            </AppText>
-          </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.sampleRow}
-          >
-            {SAMPLE_PHOTOS.map((item) => (
-              <Pressable
-                key={item.id}
-                disabled={busy}
-                onPress={() => runSampleScan(item)}
-                style={({ pressed }) => [
-                  styles.sampleTile,
-                  { borderColor: colors.border },
-                  pressed && { opacity: 0.85, transform: [{ scale: 0.96 }] },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={`Try sample: ${item.label}`}
-              >
-                <Image
-                  source={{ uri: item.imageUri }}
-                  style={styles.sampleThumb}
-                  resizeMode="cover"
-                />
-              </Pressable>
-            ))}
-          </ScrollView>
-        </Card>
-
-        {demo && (
-          <Button
-            label="Run Sample Demo Scan"
-            icon="flask-outline"
-            variant="secondary"
-            onPress={() => runSampleScan()}
-            disabled={busy}
-            style={styles.demoScanBtn}
-          />
-        )}
-
         {/* Optional Farm & Pig Context */}
         <Card style={styles.contextCard} padding={16}>
           <View style={styles.contextHeader}>
@@ -701,10 +712,65 @@ export default function Detect() {
           )}
         </Card>
 
+        <View style={styles.notice}>
+          <Ionicons name="alert-circle-outline" size={14} color={colors.warning} />
+          <AppText variant="caption" color={colors.warningText} style={styles.noticeText}>
+            Preliminary screening only. Confirm with a licensed veterinarian.
+          </AppText>
+        </View>
+
+        {/* Try a sample photo (3rd capture method) */}
+        <Card style={styles.sampleCard} padding={14}>
+          <View style={styles.contextHeader}>
+            <AppText variant="cardTitle">Try a sample</AppText>
+            <AppText variant="caption" color={colors.textMuted}>
+              Tap to scan
+            </AppText>
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.sampleRow}
+          >
+            {SAMPLE_PHOTOS.map((item) => (
+              <Pressable
+                key={item.id}
+                disabled={busy}
+                onPress={() => runSampleScan(item)}
+                style={({ pressed }) => [
+                  styles.sampleTile,
+                  { borderColor: colors.border },
+                  pressed && { opacity: 0.85, transform: [{ scale: 0.96 }] },
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={`Try sample: ${item.label}`}
+              >
+                <Image
+                  source={{ uri: item.imageUri }}
+                  style={styles.sampleThumb}
+                  resizeMode="cover"
+                />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </Card>
+
+        {demo && (
+          <Button
+            label="Run Sample Demo Scan"
+            icon="flask-outline"
+            variant="secondary"
+            onPress={() => runSampleScan()}
+            disabled={busy}
+            style={styles.demoScanBtn}
+          />
+        )}
+
         {/* Optional Field Metadata (Age Group & Behavioral Signs) */}
         <Accordion
           title={fieldNotes ? 'Field Notes (Added)' : 'Field Notes (Optional)'}
           icon="clipboard-outline"
+          compact
           style={styles.fieldNotesCard}
         >
           <AppText variant="label" color={colors.textMuted}>
@@ -754,6 +820,52 @@ export default function Detect() {
           </View>
         </Accordion>
 
+        {/* Primary Screening Methods */}
+        <View style={styles.methodGrid}>
+          <Card
+            style={styles.methodCard}
+            padding={18}
+            onPress={busy ? undefined : uploadPhoto}
+            accessibilityLabel="Upload Photo"
+          >
+            <UploadPhotoSvg
+              primary={colors.primary}
+              accent={colors.accent}
+              surface={colors.surface}
+            />
+            <AppText variant="cardTitle" align="center" style={styles.methodTitle}>
+              Upload Photo
+            </AppText>
+          </Card>
+
+          <Card
+            style={[
+              styles.methodCard,
+              {
+                backgroundColor: colors.primary,
+                borderColor: colors.primary,
+              },
+            ]}
+            padding={18}
+            onPress={busy ? undefined : openCamera}
+            accessibilityLabel="Open Live Camera"
+          >
+            <LiveCameraSvg
+              primary={colors.white}
+              accent="#E8C7A8"
+              surface={colors.primary}
+            />
+            <AppText
+              variant="cardTitle"
+              color={colors.white}
+              align="center"
+              style={styles.methodTitle}
+            >
+              Live Camera
+            </AppText>
+          </Card>
+        </View>
+
         {!user && (
           <Card
             variant="tinted"
@@ -772,13 +884,6 @@ export default function Detect() {
             </View>
           </Card>
         )}
-
-        <View style={styles.notice}>
-          <Ionicons name="alert-circle-outline" size={17} color={colors.warning} />
-          <AppText variant="caption" color={colors.warningText} style={styles.flex1}>
-            Preliminary screening only. Confirm with a licensed veterinarian.
-          </AppText>
-        </View>
       </ScrollView>
 
       <LoadingOverlay
@@ -790,9 +895,7 @@ export default function Detect() {
       <InvalidSampleModal
         visible={Boolean(invalidSample)}
         imageUri={invalidSample?.imageUri || ''}
-        title={invalidSample?.title}
         reason={invalidSample?.reason}
-        confidence={invalidSample?.confidence || 0}
         onTryAnother={() => {
           setInvalidSample(null);
           uploadPhoto();
@@ -858,7 +961,7 @@ const createStyles = (colors) => StyleSheet.create({
     fontSize: 10.5,
   },
   fieldNotesCard: {
-    marginTop: 12,
+    marginTop: 4,
   },
   wrapChips: {
     flexDirection: 'row',
@@ -907,21 +1010,13 @@ const createStyles = (colors) => StyleSheet.create({
   },
   methodCard: {
     flex: 1,
-  },
-  methodIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: colors.light,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  methodIconPrimary: {
-    backgroundColor: colors.primary,
-  },
   methodTitle: {
-    marginTop: 14,
-    fontSize: 16,
+    marginTop: 10,
+    fontSize: 15.5,
+    textAlign: 'center',
   },
   demoScanBtn: {
     marginTop: 12,
@@ -943,9 +1038,6 @@ const createStyles = (colors) => StyleSheet.create({
   sampleThumb: {
     width: '100%',
     height: '100%',
-  },
-  methodSub: {
-    marginTop: 3,
   },
   contextCard: {
     marginTop: 16,
@@ -1005,11 +1097,17 @@ const createStyles = (colors) => StyleSheet.create({
   notice: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 6,
     backgroundColor: colors.warningBg,
     borderRadius: radius.md,
-    padding: 13,
-    gap: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    gap: 6,
+  },
+  noticeText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 16,
   },
   consentHeader: {
     alignItems: 'center',
