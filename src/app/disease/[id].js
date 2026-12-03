@@ -118,7 +118,7 @@ export default function DiseaseDetail() {
             <AppText variant="caption" color={colors.textMuted} style={styles.factLabel}>
               Cause
             </AppText>
-            <AppText variant="label" numberOfLines={1}>
+            <AppText variant="label">
               {facts.cause}
             </AppText>
           </View>
@@ -127,7 +127,7 @@ export default function DiseaseDetail() {
             <AppText variant="caption" color={colors.textMuted} style={styles.factLabel}>
               Check areas
             </AppText>
-            <AppText variant="label" numberOfLines={1}>
+            <AppText variant="label">
               {facts.areas}
             </AppText>
           </View>
@@ -136,7 +136,7 @@ export default function DiseaseDetail() {
             <AppText variant="caption" color={colors.textMuted} style={styles.factLabel}>
               Action
             </AppText>
-            <AppText variant="label" numberOfLines={1}>
+            <AppText variant="label">
               {facts.urgency}
             </AppText>
           </View>

@@ -587,6 +587,13 @@ export default function Detect() {
           </View>
         </View>
 
+        <View style={styles.notice}>
+          <Ionicons name="alert-circle-outline" size={14} color={colors.warning} />
+          <AppText variant="caption" color={colors.warningText} style={styles.noticeText}>
+            Preliminary screening only. Confirm with a licensed veterinarian.
+          </AppText>
+        </View>
+
         {selectedPig ? (
           <Card variant="tinted" padding={12} style={styles.linkedBanner}>
             <View style={styles.linkedRow}>
@@ -711,13 +718,6 @@ export default function Detect() {
             </>
           )}
         </Card>
-
-        <View style={styles.notice}>
-          <Ionicons name="alert-circle-outline" size={14} color={colors.warning} />
-          <AppText variant="caption" color={colors.warningText} style={styles.noticeText}>
-            Preliminary screening only. Confirm with a licensed veterinarian.
-          </AppText>
-        </View>
 
         {/* Try a sample photo (3rd capture method) */}
         <Card style={styles.sampleCard} padding={14}>
