@@ -18,7 +18,7 @@
         "EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID": "G-SYLXBWYP25",
         "EXPO_PUBLIC_HISTORY_BACKEND": "local",
         "EXPO_PUBLIC_ENABLE_IMAGE_STORAGE": "false",
-        "EXPO_PUBLIC_HF_SPACE_URL": "https://huggingface.co/spaces/johnnysins123/DdermaAI",
+        "EXPO_PUBLIC_HF_SPACE_URL": "https://johnnysins123-ddermaai.hf.space",
         "EXPO_PUBLIC_HF_THRESHOLD": "0.5"
       }
     },
@@ -39,7 +39,7 @@
         "EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID": "G-SYLXBWYP25",
         "EXPO_PUBLIC_HISTORY_BACKEND": "local",
         "EXPO_PUBLIC_ENABLE_IMAGE_STORAGE": "false",
-        "EXPO_PUBLIC_HF_SPACE_URL": "https://huggingface.co/spaces/johnnysins123/DdermaAI",
+        "EXPO_PUBLIC_HF_SPACE_URL": "https://johnnysins123-ddermaai.hf.space",
         "EXPO_PUBLIC_HF_THRESHOLD": "0.5"
       }
     },
@@ -56,7 +56,7 @@
         "EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID": "G-SYLXBWYP25",
         "EXPO_PUBLIC_HISTORY_BACKEND": "local",
         "EXPO_PUBLIC_ENABLE_IMAGE_STORAGE": "false",
-        "EXPO_PUBLIC_HF_SPACE_URL": "https://huggingface.co/spaces/johnnysins123/DdermaAI",
+        "EXPO_PUBLIC_HF_SPACE_URL": "https://johnnysins123-ddermaai.hf.space",
         "EXPO_PUBLIC_HF_THRESHOLD": "0.5"
       }
     }

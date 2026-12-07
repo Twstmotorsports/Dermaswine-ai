@@ -16,11 +16,13 @@ export const CLASS_NAMES = [
  * uncropped, uncompressed image and returns the backend's decision unchanged:
  * no client-side confidence thresholds, no label overrides, no second pass.
  *
- * EXPO_PUBLIC_INFERENCE_URL     -> FastAPI POST /predict URL (takes priority)
+ * EXPO_PUBLIC_INFERENCE_URL     -> FastAPI URL when EXPO_PUBLIC_INFERENCE_BACKEND=fastapi
  * EXPO_PUBLIC_HF_SPACE_URL      -> Hugging Face Space base URL (Gradio)
  */
 
-const INFERENCE_URL = (process.env.EXPO_PUBLIC_INFERENCE_URL || '').trim();
+const INFERENCE_URL = process.env.EXPO_PUBLIC_INFERENCE_BACKEND === 'fastapi'
+  ? (process.env.EXPO_PUBLIC_INFERENCE_URL || '').trim()
+  : '';
 
 const normalizeSpaceUrl = (value) => {
   const raw = String(value || '')
@@ -40,7 +42,7 @@ const FASTAPI_TIMEOUT_MS = 60000;
 const GRADIO_TIMEOUT_MS = 120000;
 
 export const isRemoteInferenceEnabled = Boolean(INFERENCE_URL || HF_SPACE_URL);
-export const isHuggingFaceInferenceEnabled = Boolean(HF_SPACE_URL);
+export const isHuggingFaceInferenceEnabled = Boolean(HF_SPACE_URL && !INFERENCE_URL);
 
 export const normalizeClassLabel = (value) => {
   const key = String(value || '')
