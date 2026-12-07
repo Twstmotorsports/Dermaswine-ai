@@ -1,0 +1,34 @@
+category,file,gt_class_id,v2_pred_id,v2_pred_name,v2_ee,v2_healthy,v2_mange,v2_pox,mahal,cosine,flag_m_p95,flag_m_p99,flag_c_p95,flag_c_p99,inf_ms,v1_exact_overlap,v1_near_overlap
+supported/exudative_epidermitis,EE01_classic.jpg,0,0,Exudative Epidermitis,0.6213,0.1042,0.0,0.004,76.5392,0.3982,True,True,True,False,66.86,False,False
+supported/exudative_epidermitis,EE02_sow.jpg,0,0,Exudative Epidermitis,0.3498,0.0093,0.1542,0.1292,46.7973,0.0992,False,False,False,False,49.34,False,False
+supported/exudative_epidermitis,EE03_recovering.jpg,0,0,Exudative Epidermitis,0.4451,0.0077,0.021,0.0017,64.8288,0.2785,True,False,False,False,48.08,False,False
+supported/exudative_epidermitis,EE04_chronic.jpg,0,0,Exudative Epidermitis,0.5941,0.0,0.0338,0.0206,50.2891,0.2129,False,False,False,False,59.57,False,False
+supported/exudative_epidermitis,EE05_abdomen.jpg,0,2,Sarcoptic Mange,0.0012,0.0,0.5193,0.0077,57.5062,0.1366,False,False,False,False,56.7,False,False
+supported/healthy,HE01.jpg,1,-1,Inconclusive,0.0053,0.7163,0.0,0.0,83.317,0.2946,True,True,False,False,69.46,False,False
+supported/healthy,HE02.jpg,1,1,Healthy,0.0,0.9035,0.0,0.0,66.9625,0.2798,True,False,False,False,82.95,False,False
+supported/healthy,HE03.jpg,1,1,Healthy,0.0037,0.9087,0.0,0.0043,55.3249,0.1887,False,False,False,False,69.01,False,False
+supported/healthy,HE04.jpg,1,-1,Inconclusive,0.0245,0.8426,0.0,0.0,47.0004,0.0873,False,False,False,False,76.21,False,False
+supported/healthy,HE05.jpg,1,-1,Inconclusive,0.0022,0.7106,0.0,0.0017,47.6726,0.1239,False,False,False,False,75.55,False,False
+supported/sarcoptic_mange,SM01.jpg,2,2,Sarcoptic Mange,0.0025,0.0016,0.8549,0.0035,76.9532,0.2859,True,True,False,False,94.13,False,False
+supported/sarcoptic_mange,SM02.jpg,2,0,Exudative Epidermitis,0.2955,0.3147,0.2416,0.0,43.5915,0.1261,False,False,False,False,71.91,False,False
+supported/sarcoptic_mange,SM05_ear.jpg,2,0,Exudative Epidermitis,0.5099,0.0109,0.1076,0.007,51.923,0.1155,False,False,False,False,76.72,False,False
+supported/swine_pox,SP01.jpg,3,3,Swine Pox,0.0036,0.2922,0.4111,0.598,61.134,0.1856,True,False,False,False,75.49,False,False
+supported/swine_pox,SP02.jpg,3,0,Exudative Epidermitis,0.5723,0.0,0.0,0.0054,51.9734,0.1654,False,False,False,False,87.92,False,False
+supported/swine_pox,SP03.jpg,3,0,Exudative Epidermitis,0.4143,0.0033,0.0115,0.1754,44.5835,0.1143,False,False,False,False,70.97,False,False
+supported/swine_pox,SP04_merck.jpg,3,-1,Inconclusive,0.2734,0.0,0.0,0.2298,49.1647,0.1176,False,False,False,False,86.96,False,False
+supported/swine_pox,SP05_archive.png,3,3,Swine Pox,0.0,0.0,0.3551,0.504,87.2216,0.3725,True,True,True,False,57.97,False,False
+valid_pig_closeups,CL02_ear.jpg,,-1,Inconclusive,0.0243,0.5465,0.0,0.0,81.679,0.2165,True,True,False,False,83.42,False,False
+valid_pig_closeups,CL03_portrait.jpg,,-1,Inconclusive,0.0717,0.5588,0.0239,0.0195,46.5935,0.0896,False,False,False,False,55.09,False,False
+valid_pig_closeups,CL04_portrait.jpg,,-1,Inconclusive,0.0153,0.787,0.0,0.0298,56.7824,0.1349,False,False,False,False,57.25,False,False
+valid_pig_closeups,CL05_lesion.jpg,,2,Sarcoptic Mange,0.0,0.0,0.516,0.2283,32.5998,0.0999,False,False,False,False,50.79,False,False
+non_pig,NP01_chelsea.png,,2,Sarcoptic Mange,0.3346,0.0034,0.3856,0.0554,37.3897,0.0679,False,False,False,False,56.25,False,False
+non_pig,NP02_astronaut.png,,-1,Inconclusive,0.002,0.513,0.0,0.0,51.1969,0.2379,False,False,False,False,61.93,False,False
+non_pig,NP03_coffee.png,,-1,Inconclusive,0.0,0.7722,0.0,0.0343,60.0402,0.1524,True,False,False,False,53.7,False,False
+non_pig,NP04_rocket.png,,-1,Inconclusive,0.0,0.0113,0.0179,0.0257,181.9305,0.7477,True,True,True,True,59.72,False,False
+non_pig,NP05_camera.png,,-1,Inconclusive,0.0,0.3659,0.0265,0.0129,39.1784,0.0944,False,False,False,False,53.18,False,False
+non_pig,NP06_dog.jpg,,-1,Inconclusive,0.0346,0.7466,0.0,0.0133,79.9128,0.2458,True,True,False,False,51.24,False,False
+non_pig,NP07_cattle.jpg,,-1,Inconclusive,0.0078,0.5534,0.0,0.0,100.5033,0.3195,True,True,True,False,56.62,False,False
+unsupported_diseases,UD01_erysipelas.jpg,,0,Exudative Epidermitis,0.6788,0.0019,0.0,0.0011,64.0147,0.2251,True,False,False,False,54.03,False,False
+unsupported_diseases,UD02_erysipelas_archive.png,,2,Sarcoptic Mange,0.0,0.0,0.5241,0.1968,36.7357,0.0834,False,False,False,False,61.3,False,False
+unsupported_diseases,UD03_parakeratosis.jpg,,-1,Inconclusive,0.0051,0.7682,0.0,0.0113,47.7138,0.1361,False,False,False,False,69.17,False,False
+unsupported_diseases,UD05_sunburn.jpg,,-1,Inconclusive,0.0012,0.7567,0.0028,0.0012,36.6808,0.0749,False,False,False,False,87.77,False,False

@@ -1,0 +1,58 @@
+{
+  "counts": {
+    "total": 33,
+    "valid_pigs": 22,
+    "non_pig": 7,
+    "unsupported_diseases": 4
+  },
+  "thresholds": {
+    "mahal_p95": 58.047,
+    "mahal_p99": 68.839,
+    "cos_p95": 0.3001,
+    "cos_p99": 0.4268
+  },
+  "ood_metrics_pct": {
+    "non_pig_detection_rate": {
+      "flag_m_p95": 57.14,
+      "flag_m_p99": 42.86,
+      "flag_c_p95": 28.57,
+      "flag_c_p99": 14.29
+    },
+    "unsupported_detection_rate": {
+      "flag_m_p95": 25.0,
+      "flag_m_p99": 0.0,
+      "flag_c_p95": 0.0,
+      "flag_c_p99": 0.0
+    },
+    "valid_pig_false_rejection_rate": {
+      "flag_m_p95": 36.36,
+      "flag_m_p99": 22.73,
+      "flag_c_p95": 9.09,
+      "flag_c_p99": 0.0
+    }
+  },
+  "latency_ms": {
+    "e1_mean": 66.28,
+    "ood_mean": 1.463
+  },
+  "v1_vs_v2_supported": {
+    "v1_policy2_counts": {
+      "Wrong Disease": 7,
+      "False Disease Alert": 1,
+      "Inconclusive": 5,
+      "Correct Healthy": 2,
+      "Correct Disease": 3
+    },
+    "v2_policy2_counts": {
+      "Correct Disease": 7,
+      "Wrong Disease": 5,
+      "Inconclusive": 4,
+      "Correct Healthy": 2
+    }
+  },
+  "v1_dataset_overlap": {
+    "checked": false,
+    "exact_sha256_matches": 0,
+    "near_dhash_matches": 0
+  }
+}

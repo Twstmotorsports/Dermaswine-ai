@@ -61,13 +61,6 @@ const fmtScore = (value) => {
   return Number.isFinite(num) ? num.toFixed(3) : '—';
 };
 
-const POLICY2_DEFAULTS = {
-  disease_threshold: 0.2,
-  healthy_threshold: 0.85,
-  disease_veto: 0.2,
-  ambiguity_margin: 0.05,
-};
-
 const UNCERTAINTY_TEXT = {
   ambiguous_between_diseases:
     'Two supported conditions scored too similarly for the model to tell them apart.',
@@ -531,7 +524,7 @@ export default function Results() {
           <View style={styles.guidanceBody}>
             {(() => {
               const scores = parseObject(classScoresParam) || {};
-              const thr = parseObject(thresholdsParam) || POLICY2_DEFAULTS;
+              const thr = parseObject(thresholdsParam) || {};
               const rawReasons = parseList(reasons);
               const decisionLabel = needsReview
                 ? 'Inconclusive'

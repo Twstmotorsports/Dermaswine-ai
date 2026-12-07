@@ -62,3 +62,11 @@ qa/v2_benchmark_tmp/
 
 .parity_tmp/
 DermaSwine_Reference_Parity.zip
+
+# External field evaluation images (never commit)
+external_eval_dataset/**/*.jpg
+external_eval_dataset/**/*.jpeg
+external_eval_dataset/**/*.png
+external_eval_dataset/**/*.webp
+
+.external_starter_tmp/

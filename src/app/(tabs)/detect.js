@@ -48,8 +48,6 @@ import {
 import { confirmAction, showNotice } from '../../utils/dialog';
 import { SAMPLE_PHOTOS } from '../../data/samplePhotos';
 import InvalidSampleModal from '../../components/InvalidSampleModal';
-import SubjectVerificationModal from '../../components/SubjectVerificationModal';
-import UnsupportedConditionModal from '../../components/UnsupportedConditionModal';
 import { validateImageInput } from '../../services/sampleValidator';
 import {
   OUTCOME,
@@ -195,8 +193,6 @@ export default function Detect() {
   const [ageGroup, setAgeGroup] = useState('');
   const [selectedSigns, setSelectedSigns] = useState([]);
   const [invalidSample, setInvalidSample] = useState(null);
-  const [subjectPrompt, setSubjectPrompt] = useState(null);
-  const [unsupportedPrompt, setUnsupportedPrompt] = useState(null);
   // One analysis at a time: guards against double taps / duplicate requests.
   const analyzingRef = useRef(false);
   const captureSessionRef = useRef(newCaptureSessionId());
@@ -378,14 +374,6 @@ export default function Detect() {
         },
       });
     } catch (error) {
-      if (error instanceof ScanError && error.kind === 'subject_uncertain') {
-        setSubjectPrompt({ imageUri: uri, meta, reason: error.message });
-        return;
-      }
-      if (error instanceof ScanError && error.kind === 'unsupported_condition') {
-        setUnsupportedPrompt({ imageUri: uri, reason: error.message });
-        return;
-      }
       if (error instanceof ScanError && error.kind === 'rejected') {
         // Technically unusable input: explained with retake guidance, not saved.
         setInvalidSample({
@@ -953,35 +941,6 @@ export default function Detect() {
           openCamera();
         }}
         onClose={() => setInvalidSample(null)}
-      />
-
-      <SubjectVerificationModal
-        visible={Boolean(subjectPrompt)}
-        imageUri={subjectPrompt?.imageUri || ''}
-        reason={subjectPrompt?.reason}
-        onConfirmPig={() => {
-          const pending = subjectPrompt;
-          setSubjectPrompt(null);
-          if (pending?.imageUri) {
-            void analyze(pending.imageUri, { ...(pending.meta || {}), subjectConfirmed: true });
-          }
-        }}
-        onTryAnother={() => {
-          setSubjectPrompt(null);
-          uploadPhoto();
-        }}
-        onClose={() => setSubjectPrompt(null)}
-      />
-
-      <UnsupportedConditionModal
-        visible={Boolean(unsupportedPrompt)}
-        imageUri={unsupportedPrompt?.imageUri || ''}
-        reason={unsupportedPrompt?.reason}
-        onTryAnother={() => {
-          setUnsupportedPrompt(null);
-          uploadPhoto();
-        }}
-        onClose={() => setUnsupportedPrompt(null)}
       />
     </View>
   );

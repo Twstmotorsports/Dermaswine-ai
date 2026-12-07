@@ -74,24 +74,6 @@ export const normalizePayload = (payload, httpStatus = 200) => {
     });
   }
 
-  if (payload.status === 'subject_uncertain') {
-    const info = payload.subject_check || {};
-    throw new ScanError(
-      'subject_uncertain',
-      info.message || 'Could not automatically confirm whether this close-up photo shows a pig.',
-      { code: 'SUBJECT_UNCERTAIN', httpStatus }
-    );
-  }
-
-  if (payload.status === 'unsupported_condition') {
-    const info = payload.ood_check || {};
-    throw new ScanError(
-      'unsupported_condition',
-      info.message || 'This photo may show an unsupported skin condition outside the four trained classes.',
-      { code: 'POSSIBLE_UNSUPPORTED_CONDITION', httpStatus }
-    );
-  }
-
   if (payload.status === 'rejected') {
     const error = payload.error || {};
     throw new ScanError('rejected', error.message || 'This image cannot be analyzed.', {
