@@ -1,74 +1,69 @@
 """
-DermaSwine AI inference service.
+DermaSwine AI inference API (FastAPI) - V2 E1, Policy 2 by default.
 
-Deploy this FastAPI app with a trained YOLOv8 model at MODEL_PATH
-(default: backend/models/best.pt). The model can be either a classification
-export (YOLOv8-cls) or a detection export (YOLOv8 detect); both are handled.
+Run from the repository root:
+    uvicorn backend.main:app --host 0.0.0.0 --port 8000
 
-Endpoint:
-    POST /predict   multipart field `file` -> ranked class probabilities
-    GET  /health    -> {"status": "ok", "model_loaded": true}
+Endpoints
+    GET  /health    loaded model/policy versions, integrity + config diagnostics
+    POST /predict   multipart `file` (+ optional image_id, pig_id,
+                    capture_session_id) -> Policy decision + per-class scores
 
-The response uses the app's class ids:
-    healthy, exudative_epidermitis, sarcoptic_mange, swine_pox
+The backend is authoritative for the final prediction; clients must not apply
+their own confidence thresholds. Technically invalid images return
+status="rejected" (HTTP 4xx) and are distinct from successful inference
+outcomes (possible_disease / no_visible_signs / inconclusive).
 """
 
-import io
+import asyncio
+import logging
 import os
-import re
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
-from PIL import Image
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-MODEL_PATH = os.getenv(
-    "MODEL_PATH",
-    str(Path(__file__).parent / "models" / "best.pt"),
+from fastapi import FastAPI, File, Form, Request, UploadFile  # noqa: E402
+from fastapi.exceptions import RequestValidationError  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.responses import JSONResponse  # noqa: E402
+from starlette.concurrency import run_in_threadpool  # noqa: E402
+
+from dermaswine_core.engine import (  # noqa: E402
+    InferenceService,
+    ModelUnavailable,
+    rejection_payload,
 )
+from dermaswine_core.quality import DEFAULT_QUALITY, ImageRejected  # noqa: E402
+
+log = logging.getLogger("dermaswine.api")
+
 ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv("ALLOWED_ORIGINS", "*").split(",")
     if origin.strip()
 ]
-MAX_IMAGE_BYTES = 10 * 1024 * 1024
+REQUEST_TIMEOUT_S = float(os.getenv("DERMASWINE_REQUEST_TIMEOUT_S", "60"))
 
-CLASS_IDS = {
-    "healthy": "healthy",
-    "healthy_skin": "healthy",
-    "exudative_epidermitis": "exudative_epidermitis",
-    "greasy_pig_disease": "exudative_epidermitis",
-    "sarcoptic_mange": "sarcoptic_mange",
-    "scabies": "sarcoptic_mange",
-    "swine_pox": "swine_pox",
-}
-
-model = None
-model_error = None
+service = InferenceService()
 
 
-def load_model():
-    global model, model_error
-    try:
-        from ultralytics import YOLO
-
-        if not os.path.isfile(MODEL_PATH):
-            model_error = f"No model file found at {MODEL_PATH}."
-            return
-        model = YOLO(MODEL_PATH)
-    except Exception as exc:
-        model_error = str(exc)
-        model = None
+def _error(status_code: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse(
+        status_code=status_code,
+        content={"status": "error", "prediction_id": None, "error": {"code": code, "message": message}},
+    )
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    load_model()
+    # Model is loaded once per worker; blocking work stays off the event loop.
+    await run_in_threadpool(service.load)
     yield
 
 
-app = FastAPI(title="DermaSwine AI Inference API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="DermaSwine AI Inference API", version="2.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -79,132 +74,49 @@ app.add_middleware(
 )
 
 
-def normalize_label(raw_label: str):
-    key = re.sub(r"[\s-]+", "_", str(raw_label or "").strip().lower())
-    if key in CLASS_IDS:
-        return CLASS_IDS[key]
-    if "healthy" in key:
-        return "healthy"
-    if "exudative" in key or "greasy" in key:
-        return "exudative_epidermitis"
-    if "mange" in key or "scabies" in key:
-        return "sarcoptic_mange"
-    if "pox" in key:
-        return "swine_pox"
-    return None
-
-
-def class_name(names, index: int) -> str:
-    if isinstance(names, dict):
-        return str(names.get(index, index))
-    try:
-        return str(names[index])
-    except (IndexError, TypeError):
-        return str(index)
-
-
-def rank_from_probs(result):
-    """YOLOv8 classification output."""
-    probs = result.probs
-    if probs is None:
-        return []
-    data = probs.data.tolist()
-    ranked = sorted(enumerate(data), key=lambda item: item[1], reverse=True)
-    output = []
-    for index, score in ranked[:4]:
-        label = normalize_label(class_name(result.names, index))
-        if label:
-            output.append({"label": label, "confidence": round(float(score), 4)})
-
-    deduped = {}
-    for item in output:
-        deduped.setdefault(item["label"], item)
-    return list(deduped.values())
-
-
-def rank_from_boxes(result, width, height):
-    """YOLOv8 detection output."""
-    boxes = result.boxes
-    if boxes is None or len(boxes) == 0:
-        return []
-    best = {}
-    for box in boxes:
-        label = normalize_label(class_name(result.names, int(box.cls[0])))
-        if not label:
-            continue
-        confidence = float(box.conf[0])
-        x1, y1, x2, y2 = [float(value) for value in box.xyxy[0].tolist()]
-        entry = {
-            "label": label,
-            "confidence": round(confidence, 4),
-            "box": {
-                "x1": round(x1 / width, 4),
-                "y1": round(y1 / height, 4),
-                "x2": round(x2 / width, 4),
-                "y2": round(y2 / height, 4),
-            },
-        }
-        if label not in best or confidence > best[label]["confidence"]:
-            best[label] = entry
-    return sorted(best.values(), key=lambda item: item["confidence"], reverse=True)
+@app.exception_handler(RequestValidationError)
+async def _validation_handler(_request: Request, _exc: RequestValidationError):
+    return _error(400, "INVALID_REQUEST", "Send the photo as multipart form field 'file'.")
 
 
 @app.get("/health")
 async def health():
-    return {
-        "status": "ok" if model is not None else "degraded",
-        "model_loaded": model is not None,
-        "model_path": MODEL_PATH,
-        "detail": model_error,
-    }
+    return service.health()
 
 
 @app.post("/predict")
-async def predict(file: UploadFile = File(...)):
-    if model is None:
-        raise HTTPException(
-            status_code=503,
-            detail=model_error or "The model is not loaded on this server.",
-        )
+async def predict(
+    file: UploadFile = File(...),
+    image_id: str = Form(""),
+    pig_id: str = Form(""),
+    capture_session_id: str = Form(""),
+):
+    if not service.ready:
+        return _error(503, "MODEL_UNAVAILABLE", "The AI model is not available on this server.")
 
-    if not file.content_type or not file.content_type.startswith("image/"):
-        raise HTTPException(status_code=400, detail="Invalid file type.")
-
-    image_data = await file.read()
-    if not image_data:
-        raise HTTPException(status_code=400, detail="Empty image.")
-    if len(image_data) > MAX_IMAGE_BYTES:
-        raise HTTPException(status_code=400, detail="Image is larger than 10 MB.")
-
-    try:
-        image = Image.open(io.BytesIO(image_data)).convert("RGB")
-    except Exception:
-        raise HTTPException(status_code=400, detail="Could not read the image file.")
-
-    try:
-        results = model(image, verbose=False)
-        result = results[0]
-        ranked = rank_from_probs(result)
-        if not ranked:
-            ranked = rank_from_boxes(result, image.width, image.height)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Inference error: {exc}")
-
-    if not ranked:
-        raise HTTPException(
-            status_code=422,
-            detail="No skin condition could be identified. Fill the frame and retake the photo.",
-        )
-
-    top = ranked[0]
-    return {
-        "status": "ok",
-        "image_width": image.width,
-        "image_height": image.height,
-        "top_label": top["label"],
-        "top_confidence": top["confidence"],
-        "detections": ranked,
+    limit = int(DEFAULT_QUALITY["max_upload_bytes"])
+    data = await file.read(limit + 1)
+    meta = {
+        "image_id": image_id.strip()[:120],
+        "pig_id": pig_id.strip()[:120],
+        "capture_session_id": capture_session_id.strip()[:120],
     }
+
+    try:
+        result = await asyncio.wait_for(
+            run_in_threadpool(service.predict_bytes, data, meta), timeout=REQUEST_TIMEOUT_S
+        )
+    except ImageRejected as exc:
+        return JSONResponse(status_code=exc.status_code, content=rejection_payload(exc))
+    except ModelUnavailable:
+        return _error(503, "MODEL_UNAVAILABLE", "The AI model is not available on this server.")
+    except asyncio.TimeoutError:
+        return _error(504, "INFERENCE_TIMEOUT", "The analysis took too long. Please try again.")
+    except Exception:  # noqa: BLE001
+        log.exception("Inference failed")
+        return _error(500, "INFERENCE_ERROR", "The analysis failed on the server. Please try again.")
+
+    return result
 
 
 if __name__ == "__main__":

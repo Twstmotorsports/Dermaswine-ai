@@ -1,219 +1,116 @@
-import os
-import sys
+"""
+DermaSwine AI - Hugging Face Space (Gradio) entry point. V2 E1, Policy 2 by default.
+
+The mobile app calls the JSON endpoint `predict_v2`
+(POST /gradio_api/call/predict_v2). All decision logic lives in the shared
+`dermaswine_core` package; this file only adapts it to Gradio.
+
+Pre-V2 rollback: see legacy/app_pre_v2.py and ROLLBACK in backend/README.md.
+"""
+
 import time
 
-import numpy as np
+import cv2
 import gradio as gr
-from ultralytics import YOLO
+import numpy as np
 
-MODEL_PATH = "best.pt"
+from dermaswine_core.engine import InferenceService, ModelUnavailable, rejection_payload
+from dermaswine_core.quality import ImageRejected
 
-
-EXPECTED_CLASSES = ["Exudative Epidermitis", "Healthy", "Sarcoptic Mange", "Swine Pox"]
-
-DEFAULT_THRESHOLD = 0.50
-LOW_CONF = 0.10
-UNSPECIFIED = "Unspecified"
-
-model = None
-load_error = None
+service = InferenceService()
+service.load()  # once per worker; never raises
 
 
-def _norm(text):
-    return "".join(ch for ch in str(text).lower() if ch.isalnum())
+def _read(path):
+    with open(path, "rb") as handle:
+        return handle.read()
 
 
-def _pretty(name):
-    return str(name).replace("_", " ").strip()
-
-
-def load_model():
-    """Load the model once. Never raises, so the app can always start."""
-    global model, load_error
-    if not os.path.exists(MODEL_PATH):
-        load_error = f"{MODEL_PATH} not found. Upload it to the Files tab of this Space."
-        return
+def predict_v2(image_path, image_id="", pig_id="", capture_session_id=""):
+    """JSON API used by the mobile app. Returns a result, rejection or error object."""
+    if not image_path:
+        return {"status": "error", "error": {"code": "INVALID_REQUEST", "message": "No image received."}}
+    started = time.perf_counter()
     try:
-        model = YOLO(MODEL_PATH)
-        load_error = None
-    except Exception as e:
-        model = None
-        load_error = f"Could not load {MODEL_PATH}: {e}"
+        meta = {"image_id": image_id, "pig_id": pig_id, "capture_session_id": capture_session_id}
+        return service.predict_bytes(_read(image_path), meta)
+    except ImageRejected as exc:
+        return rejection_payload(exc)
+    except ModelUnavailable:
+        return {"status": "error", "error": {"code": "MODEL_UNAVAILABLE", "message": "The AI model is not available."}}
+    except Exception:  # noqa: BLE001
+        return {
+            "status": "error",
+            "error": {"code": "INFERENCE_ERROR", "message": "The analysis failed on the server. Please try again."},
+            "processing_time_ms": round((time.perf_counter() - started) * 1000, 1),
+        }
 
 
-def _extract(result):
-    """Return [(class_name, confidence), ...] sorted by confidence (works for box and OBB models)."""
-    boxes = result.obb if getattr(result, "obb", None) is not None else result.boxes
-    items = []
-    if boxes is not None and len(boxes) > 0:
-        for cls_id, score in zip(boxes.cls.tolist(), boxes.conf.tolist()):
-            items.append((_pretty(model.names[int(cls_id)]), float(score)))
-    items.sort(key=lambda x: x[1], reverse=True)
-    return items
-
-
-def run_inference(rgb_image, threshold):
-    """Run the model on an RGB numpy image.
-    Returns (annotated_rgb, accepted_detections, closest_low_confidence_guess)."""
-
-    bgr = np.ascontiguousarray(rgb_image[:, :, ::-1])
-    result = model(bgr, conf=float(threshold), verbose=False)[0]
-    annotated_rgb = np.ascontiguousarray(result.plot()[:, :, ::-1])
-    accepted = _extract(result)
-
-    closest = None
-    if not accepted:
-        low = model(bgr, conf=LOW_CONF, verbose=False)[0]
-        candidates = _extract(low)
-        closest = candidates[0] if candidates else None
-    return annotated_rgb, accepted, closest
-
-
-def build_verdict(accepted, closest, threshold):
-    class_list = ", ".join(_pretty(n) for n in model.names.values())
-    if accepted:
-        top_name, top_conf = accepted[0]
-        verdict = f"## Result: {top_name} ({top_conf:.0%})"
-        others = sorted({n for n, _ in accepted if n != top_name})
-        if others:
-            verdict += f"\n\nAlso detected: {', '.join(others)}"
-        return verdict
-
-    verdict = (
-        f"## Result: {UNSPECIFIED}\n\n"
-        f"No class reached {threshold:.0%} confidence, so this image is not matched to: {class_list}."
+def _verdict_markdown(result):
+    status = result.get("status")
+    if status in ("rejected", "error"):
+        err = result.get("error", {})
+        return f"## {status.title()}\n\n{err.get('message', '')}\n\n{err.get('retake_instructions', '')}"
+    scores = result["class_scores"]
+    lines = "\n".join(f"- {k.replace('_', ' ').title()}: {v:.3f}" for k, v in scores.items())
+    if status == "possible_disease":
+        head = f"## Possible condition: {result['predicted_class_name']}"
+    elif status == "no_visible_signs":
+        head = "## No visible signs of supported diseases detected"
+    else:
+        head = "## Inconclusive"
+    return (
+        f"{head}\n\nModel {result['model_version']} / {result['policy_version']}\n\n"
+        f"Raw model scores (not calibrated probabilities):\n{lines}\n\n"
+        "Screening aid only - confirm with a licensed veterinarian."
     )
-    if closest:
-        verdict += f"\n\nClosest guess (low confidence, not reliable): {closest[0]} ({closest[1]:.0%})"
-    return verdict
 
 
-def detect(image, threshold):
-    """Returns (annotated_image, verdict_markdown, details_text)."""
-    if model is None:
-        return None, f"## Error\n\n{load_error}", ""
-    if image is None:
-        return None, "Please upload an image or take a photo.", ""
-    try:
-        if image.ndim == 2:
-            image = np.stack([image] * 3, axis=-1)
-        image = image[:, :, :3]
-
-        annotated, accepted, closest = run_inference(image, threshold)
-        verdict = build_verdict(accepted, closest, float(threshold))
-        if accepted:
-            details = "\n".join(f"{name}: {score:.2f}" for name, score in accepted)
-        else:
-            details = "No detections above the minimum confidence."
-        return annotated, verdict, details
-    except Exception as e:
-        return None, f"## Error\n\n{e}", ""
+def _annotate(image_path, result):
+    img = cv2.imread(image_path)
+    if img is None or "detections" not in result:
+        return None
+    h, w = img.shape[:2]
+    for det in result["detections"][:5]:
+        b = det["box"]
+        p1, p2 = (int(b["x1"] * w), int(b["y1"] * h)), (int(b["x2"] * w), int(b["y2"] * h))
+        cv2.rectangle(img, p1, p2, (0, 160, 0), 2)
+        cv2.putText(img, f"{det['class_name']} {det['confidence']:.2f}", (p1[0], max(12, p1[1] - 4)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 160, 0), 1)
+    return np.ascontiguousarray(img[:, :, ::-1])
 
 
-def run_self_test():
-    """Checks everything the app needs. Never raises; returns a text report."""
-    lines = []
-    ok = True
-
-    def step(name, passed, detail="", critical=True):
-        nonlocal ok
-        if not passed and critical:
-            ok = False
-        tag = "PASS" if passed else ("FAIL" if critical else "WARN")
-        lines.append(f"[{tag}] {name}" + (f" - {detail}" if detail else ""))
-
-    try:
-
-        try:
-            import torch
-            import ultralytics
-            step("Libraries", True,
-                 f"python {sys.version.split()[0]}, gradio {gr.__version__}, "
-                 f"ultralytics {ultralytics.__version__}, torch {torch.__version__}")
-        except Exception as e:
-            step("Libraries", False, str(e))
+def ui_detect(image_path):
+    if not image_path:
+        return None, "Please upload an image.", {}
+    result = predict_v2(image_path)
+    return _annotate(image_path, result), _verdict_markdown(result), result
 
 
-        if os.path.exists(MODEL_PATH):
-            mb = os.path.getsize(MODEL_PATH) / (1024 * 1024)
-            step("best.pt found", True, f"{mb:.1f} MB")
-        else:
-            step("best.pt found", False, "upload best.pt to the Files tab")
-
-
-        if model is not None:
-            names = [_pretty(n) for n in model.names.values()]
-            trained_size = getattr(model, "overrides", {}).get("imgsz", "?")
-            step("Model loaded", True,
-                 f"task={getattr(model, 'task', '?')}, trained image size={trained_size}, "
-                 f"{len(names)} classes: {', '.join(names)}")
-
-
-            missing = sorted(set(map(_norm, EXPECTED_CLASSES)) - set(map(_norm, names)))
-            if missing:
-                step("Class names match the expected 4 classes", False,
-                     "model classes differ from EXPECTED_CLASSES at the top of app.py", critical=False)
-            else:
-                step("Class names match the expected 4 classes", True)
-        else:
-            step("Model loaded", False, load_error or "unknown error")
-
-
-        if model is not None:
-            dummy = np.full((640, 640, 3), 127, dtype=np.uint8)
-            t0 = time.time()
-            annotated, accepted, closest = run_inference(dummy, DEFAULT_THRESHOLD)
-            dt = time.time() - t0
-            step("Inference on a test image", annotated is not None and annotated.shape[2] == 3,
-                 f"{dt:.2f}s, output {annotated.shape}")
-
-            out = detect(dummy, DEFAULT_THRESHOLD)
-            step("Detect function end-to-end",
-                 len(out) == 3 and isinstance(out[1], str) and "Result" in out[1],
-                 out[1].splitlines()[0] if isinstance(out[1], str) else "")
-        else:
-            step("Inference on a test image", False, "skipped, model not loaded")
-    except Exception as e:
-        step("Self-test crashed", False, str(e))
-
-    lines.append("")
-    lines.append("ALL TESTS PASSED" if ok else "SOME TESTS FAILED - read the FAIL lines above")
-    return "\n".join(lines)
-
-
-
-load_model()
-STARTUP_REPORT = run_self_test()
-print("=== SELF-TEST AT STARTUP ===\n" + STARTUP_REPORT, flush=True)
-
-
-with gr.Blocks(title="Derma AI") as demo:
+with gr.Blocks(title="DermaSwine AI") as demo:
     gr.Markdown(
-        "# Derma AI - Pig Skin Condition Detection (YOLOv8)\n"
-        "Classes: **Exudative Epidermitis, Healthy, Sarcoptic Mange, Swine Pox**. "
-        "If the model is not confident enough, the result is **Unspecified**.\n\n"
-        "**For learning and research only. Not a veterinary diagnosis. "
-        "Please consult a veterinarian.**"
+        "# DermaSwine AI - swine skin screening (V2 E1)\n"
+        "Possible conditions: Exudative Epidermitis, Sarcoptic Mange, Swine Pox. "
+        "Results can be **Inconclusive**. Research/field-testing build; not a veterinary diagnosis."
     )
-    with gr.Tabs():
-        with gr.Tab("Detect"):
-            with gr.Row():
-                with gr.Column():
-                    inp = gr.Image(type="numpy", sources=["upload", "webcam"], label="Image")
-                    thr = gr.Slider(0.20, 0.95, value=DEFAULT_THRESHOLD, step=0.05,
-                                    label="Minimum confidence (below this = Unspecified)")
-                    btn = gr.Button("Detect", variant="primary")
-                with gr.Column():
-                    out_img = gr.Image(type="numpy", label="Detections")
-                    out_verdict = gr.Markdown("The result will appear here.")
-                    out_txt = gr.Textbox(label="Accepted detections", lines=5)
-            btn.click(detect, inputs=[inp, thr], outputs=[out_img, out_verdict, out_txt])
+    inp = gr.Image(type="filepath", sources=["upload"], label="Image")
+    btn = gr.Button("Analyze", variant="primary")
+    out_img = gr.Image(label="Detections", type="numpy")
+    out_md = gr.Markdown()
+    out_json = gr.JSON(label="API result")
+    btn.click(ui_detect, inputs=[inp], outputs=[out_img, out_md, out_json], api_name="detect")
 
-        with gr.Tab("Self-Test"):
-            gr.Markdown("Checks the libraries, `best.pt`, the class names, and a test inference.")
-            test_btn = gr.Button("Run self-test")
-            test_out = gr.Textbox(label="Self-test report", value=STARTUP_REPORT, lines=14)
-            test_btn.click(run_self_test, inputs=None, outputs=test_out)
+    api_inp = gr.File(visible=False)
+    api_id = gr.Textbox(visible=False)
+    api_pig = gr.Textbox(visible=False)
+    api_session = gr.Textbox(visible=False)
+    api_out = gr.JSON(visible=False)
+    api_btn = gr.Button(visible=False)
+    api_btn.click(predict_v2, inputs=[api_inp, api_id, api_pig, api_session], outputs=api_out, api_name="predict_v2")
+
+    health_btn = gr.Button("Health", visible=False)
+    health_out = gr.JSON(visible=False)
+    health_btn.click(service.health, inputs=None, outputs=health_out, api_name="health")
 
 if __name__ == "__main__":
     demo.launch()

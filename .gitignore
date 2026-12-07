@@ -52,3 +52,13 @@ backend/models/*.onnx
 # web/android export output
 dist-android/
 
+
+# local test venv / benchmark output
+.venv-test/
+__pycache__/
+.pytest_cache/
+qa/v2_benchmark_tmp/
+.pytest_tmp/
+
+.parity_tmp/
+DermaSwine_Reference_Parity.zip

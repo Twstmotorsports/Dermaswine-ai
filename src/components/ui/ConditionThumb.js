@@ -29,16 +29,19 @@ export default function ConditionThumb({
 }) {
   const borderRadius = radius ?? size / 2;
   const boxStyle = { width: size, height: size, borderRadius, overflow: 'hidden' };
-  const photoUri = useScreeningImageUri(uri);
-  const [failedUri, setFailedUri] = useState('');
+  // `uri` may be a single source or an ordered fallback list (best first).
+  const [failed, setFailed] = useState([]);
+  const candidates = (Array.isArray(uri) ? uri : [uri]).filter(Boolean);
+  const currentSource = candidates.find((candidate) => !failed.includes(candidate)) || '';
+  const photoUri = useScreeningImageUri(currentSource);
 
-  if (photoUri && photoUri !== failedUri) {
+  if (photoUri) {
     return (
       <Image
         source={{ uri: photoUri }}
         style={[boxStyle, style]}
         resizeMode="cover"
-        onError={() => setFailedUri(photoUri)}
+        onError={() => setFailed((prev) => [...prev, currentSource])}
       />
     );
   }

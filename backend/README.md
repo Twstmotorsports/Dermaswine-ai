@@ -1,77 +1,50 @@
-# DermaSwine AI inference service
+# DermaSwine AI Inference Service (V2 E1)
 
-FastAPI wrapper around the trained YOLOv8 model. The mobile app uses the
-Hugging Face Gradio Space by default; this backend is an optional self-hosted
-alternative. Set `EXPO_PUBLIC_INFERENCE_URL` to use it instead.
+Single-model YOLOv8s (`imgsz=320`, `conf=0.001`, `iou=0.7`, `max_det=300`) with
+Policy 2 (`disease_priority`) by default.
 
-The mobile/web app calls:
+## Staging deployment
 
-```http
-POST {EXPO_PUBLIC_INFERENCE_URL}
-Content-Type: multipart/form-data
-
-file=@skin.jpg
-```
-
-Response:
-
-```json
-{
-  "status": "ok",
-  "top_label": "sarcoptic_mange",
-  "top_confidence": 0.91,
-  "detections": [
-    { "label": "sarcoptic_mange", "confidence": 0.91 },
-    { "label": "swine_pox", "confidence": 0.04 }
-  ]
-}
-```
-
-## Add the model
-
-Put the trained weights in `backend/models/best.pt`:
+Build from the **repository root** so `dermaswine_core/` and `models/v2_e1/` are included:
 
 ```bash
-cd backend
-mkdir -p models
-copy best.pt models\best.pt
+docker build -f backend/Dockerfile -t dermaswine-api:v2-e1-staging .
+docker run -p 8000:8000 \
+  -e DERMASWINE_POLICY=policy2 \
+  -e DERMASWINE_EVAL_LOG=/tmp/dermaswine_eval.jsonl \
+  dermaswine-api:v2-e1-staging
 ```
 
-The service supports both YOLOv8 classification (`yolo classify`) and
-YOLOv8 detection (`yolo detect`) exports.
+Check `GET /health` — verify `model_loaded: true`, `checkpoint_verified: true`,
+`model_version: "DermaSwine-V2-E1"`, `policy_version: "DermaSwine-V2-E1-Policy2"`,
+and `config_mismatches: []`.
 
-## Run locally
+Point the staging mobile build at the staging endpoint without modifying production:
 
 ```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000
+EXPO_PUBLIC_INFERENCE_URL=https://<staging-host>/predict
 ```
 
-Open <http://localhost:8000/health> to confirm `model_loaded: true`.
+For Hugging Face Spaces (Gradio), `app.py` at the repository root exposes
+`predict_v2` and `health` using the same `dermaswine_core` engine.
 
-## Deploy
+## Rollback
 
-The included `Dockerfile` works on Render, Railway, Fly.io, Google Cloud Run,
-or any container host:
+### 1. Policy 2 -> Policy 1 (config-only, same V2 E1 weights)
+
+Set `DERMASWINE_POLICY=policy1` and restart the service. No checkpoint replacement
+or retraining is required (`rollback_config.json` is loaded).
+
+### 2. Policy 1 -> Policy 2
+
+Set `DERMASWINE_POLICY=policy2` and restart.
+
+### 3. Restore pre-V2 model and serving configuration
+
+Pre-V2 artifacts are preserved in `best.pt` (root), `legacy/app_pre_v2.py`,
+`legacy/backend_main_pre_v2.py`, `models/pre_v2/serving_config.json`, and git tag
+`pre-v2-baseline`:
 
 ```bash
-docker build -t dermaswine-inference ./backend
-docker run -p 8000:8000 -v "%cd%/backend/models:/app/models" dermaswine-inference
+git checkout pre-v2-baseline
 ```
-
-Set `MODEL_PATH` if the weights live somewhere else, and `ALLOWED_ORIGINS`
-to your web app origin in production (comma-separated).
-
-## Connect the app
-
-In the project root `.env`:
-
-```env
-EXPO_PUBLIC_INFERENCE_URL=https://your-service.example.com/predict
-```
-
-Restart Expo with `npx expo start -c`. The app will now use real model
-inference; remove the URL to fall back to the labelled placeholder classifier.

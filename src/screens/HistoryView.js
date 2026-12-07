@@ -37,6 +37,7 @@ import {
   deleteDemoScreening,
 } from '../services/demoMode';
 import { confirmAction } from '../utils/dialog';
+import { getScreeningImageCandidates } from '../services/screeningImages';
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -188,14 +189,19 @@ export default function History({ embedded = false } = {}) {
 
   const openRecord = (item) => {
     setDetailItem(null);
+    const candidates = getScreeningImageCandidates(item);
     router.push({
       pathname: '/Results',
       params: {
-        imageUri: item.uploadedImageUrl || item.imageUri || '',
+        imageUri: candidates[0] || item.uploadedImageUrl || item.imageUri || '',
         annotatedImageUrl: item.annotatedImageUrl || '',
         disease: item.predictedDisease || item.label,
+        outcome: item.scanOutcome || '',
         confidence: String(item.confidence ?? ''),
         alternatives: JSON.stringify(item.alternatives || []),
+        reasons: JSON.stringify(item.uncertaintyReasons || []),
+        modelVersion: item.modelVersion || '',
+        policyVersion: item.policyVersion || '',
         farmName: item.farmName || '',
         pigId: item.pigId || '',
         screeningId: item.screeningId || '',
@@ -330,8 +336,7 @@ export default function History({ embedded = false } = {}) {
             const diseaseKey = item.predictedDisease || item.label;
             const info = getRecommendations(diseaseKey);
             const confidence = Math.round((Number(item.confidence) || 0) * 100);
-            const thumbUri =
-              item.annotatedImageUrl || item.uploadedImageUrl || item.imageUri || '';
+            const thumbUri = getScreeningImageCandidates(item);
             const tags = [
               item.farmName || item.farmIdentification || null,
               item.pigId ? `Pig ${item.pigId}` : null,

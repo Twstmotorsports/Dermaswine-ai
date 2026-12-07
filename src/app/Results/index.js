@@ -22,7 +22,7 @@ import {
   StatusChip,
 } from '../../components/ui';
 import { getRecommendations, normalizeClassLabel } from '../../services/YOLOService';
-import { MIN_CONFIDENCE_MARGIN, MIN_SWINE_CONFIDENCE } from '../../services/sampleValidator';
+import { OUTCOME } from '../../services/scanResult';
 import { useScreeningImageUri } from '../../services/screeningImages';
 import { useAppTheme } from '../../services/themeMode';
 import {
@@ -39,6 +39,27 @@ const SECTIONS = [
   { key: 'biosecurity', title: 'Biosecurity' },
 ];
 
+const parseList = (value) => {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(String(value));
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : [];
+  } catch {
+    return [];
+  }
+};
+
+const UNCERTAINTY_TEXT = {
+  ambiguous_between_diseases:
+    'Two supported conditions scored too similarly for the model to tell them apart.',
+  disease_score_below_threshold: 'No supported condition scored high enough to report.',
+  no_detections: 'The model could not match anything in this photo to a supported condition.',
+  healthy_blocked_by_disease_evidence:
+    'Some disease evidence was present, so this photo could not be treated as clear.',
+  healthy_score_below_threshold:
+    'The model was not confident enough to rule out the supported conditions.',
+};
+
 export default function Results() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
@@ -54,6 +75,11 @@ export default function Results() {
     notes,
     box,
     savePending,
+    outcome: outcomeParam,
+    retake,
+    reasons,
+    modelVersion,
+    policyVersion,
   } = useLocalSearchParams();
 
   const [annotatedImageFailed, setAnnotatedImageFailed] = useState(false);
@@ -117,9 +143,21 @@ export default function Results() {
     );
   }
 
+  const primaryLabel = normalizeClassLabel(disease);
+  // Outcome comes from the backend decision. Records saved before V2 carry no outcome
+  // and are shown as stored (no client-side thresholds are applied).
+  const outcome =
+    String(outcomeParam || '') ||
+    (String(disease) === 'inconclusive'
+      ? OUTCOME.INCONCLUSIVE
+      : primaryLabel === 'healthy'
+        ? OUTCOME.NO_SIGNS
+        : OUTCOME.DISEASE);
+  const isInconclusive = outcome === OUTCOME.INCONCLUSIVE;
+  const isNoSigns = outcome === OUTCOME.NO_SIGNS;
+  const needsReview = isInconclusive;
   const info = getRecommendations(String(disease));
   const confidenceValue = Math.min(1, Math.max(0, Number(confidence) || 0));
-  const primaryLabel = normalizeClassLabel(disease);
   const alternativeScores = new Map();
   parsedAlternatives.forEach((alternative) => {
     const label = normalizeClassLabel(alternative?.label);
@@ -129,13 +167,12 @@ export default function Results() {
     }
   });
   const rankedAlternatives = [...alternativeScores].sort((a, b) => b[1] - a[1]);
-  const [runnerUpLabel, runnerUpScore] = rankedAlternatives[0] || [];
-  const closeScores = Boolean(runnerUpLabel) &&
-    confidenceValue - runnerUpScore + Number.EPSILON < MIN_CONFIDENCE_MARGIN;
-  const needsReview = !primaryLabel || confidenceValue < MIN_SWINE_CONFIDENCE || closeScores;
-  const reviewReason = closeScores
-    ? `The model gave ${info.title} and ${getRecommendations(runnerUpLabel).title} similar scores.`
-    : 'The model did not identify the condition with enough confidence.';
+  const retakeTips = parseList(retake);
+  const reviewReasons = parseList(reasons)
+    .map((code) => UNCERTAINTY_TEXT[code])
+    .filter(Boolean);
+  const reviewReason =
+    reviewReasons[0] || 'The model could not reach a reliable conclusion for this photo.';
   const accent = severityColor(info.severity);
 
   const rawOriginal = resolvedOriginal === failedOriginal ? '' : resolvedOriginal;
@@ -169,11 +206,18 @@ export default function Results() {
       ]
         .filter(Boolean)
         .join(' · '),
-      needsReview ? 'Screening result: Inconclusive' : 'Screening result: Preliminary',
-      `Top model match: ${info.title} (${pct}%)`,
+      needsReview
+        ? 'Screening result: Inconclusive'
+        : isNoSigns
+          ? 'Screening result: No visible signs of supported diseases detected (not a health clearance)'
+          : 'Screening result: Possible condition (screening aid, not a diagnosis)',
+      needsReview
+        ? `Highest disease model score: ${pct}%`
+        : `${isNoSigns ? 'No-visible-signs' : info.title} model score: ${pct}% (raw model score, not a calibrated probability)`,
       ...rankedAlternatives.map(([label, score]) =>
         `Alternative: ${getRecommendations(label).title} (${Math.round(score * 100)}%)`
       ),
+      modelVersion ? `Model: ${String(modelVersion)} / ${String(policyVersion || '')}` : '',
       notes ? `Field notes: ${String(notes)}` : '',
       ...(needsReview ? [reviewReason, 'Share the photo and screening report with a veterinarian.'] : [
         `Treatment reference: ${info.treatment}`,
@@ -329,8 +373,10 @@ export default function Results() {
       >
         <View style={styles.assessmentTop}>
           <View style={styles.chipRow}>
-            {needsReview ? <StatusChip label="Needs review" tone="warning" /> : (
-              <StatusChip label={severityLabel(info.severity)} severity={info.severity} />
+            {needsReview ? <StatusChip label="Inconclusive" tone="warning" /> : isNoSigns ? (
+              <StatusChip label="No visible signs" severity="none" />
+            ) : (
+              <StatusChip label={`Possible · ${severityLabel(info.severity)}`} severity={info.severity} />
             )}
             {String(screeningId || '').startsWith('DEMO-') ? (
               <StatusChip label="Demo" tone="warning" icon="flask-outline" />
@@ -356,11 +402,15 @@ export default function Results() {
         </View>
 
         <AppText variant="pageTitle" style={styles.conditionTitle}>
-          {needsReview ? 'Inconclusive screening' : info.title}
+          {needsReview ? 'Inconclusive screening' : isNoSigns ? info.title : `Possible: ${info.title}`}
         </AppText>
         {needsReview ? (
           <AppText variant="caption" color={colors.textMuted} style={styles.shortName}>
-            Top model match: {info.title}
+            {reviewReason}
+          </AppText>
+        ) : isNoSigns ? (
+          <AppText variant="caption" color={colors.textMuted} style={styles.shortName}>
+            This is not confirmation that the pig is healthy or disease-free.
           </AppText>
         ) : info.shortName && info.shortName !== info.title ? (
           <AppText variant="caption" color={colors.accent} style={styles.shortName}>
@@ -402,7 +452,13 @@ export default function Results() {
         ) : null}
 
         <ConfidenceMeter
-          label="Top model score"
+          label={
+            needsReview
+              ? 'Highest disease score (raw model score)'
+              : isNoSigns
+                ? 'No-visible-signs score (raw model score)'
+                : 'Model confidence score (not a probability)'
+          }
           value={confidenceValue}
           color={accent}
           style={styles.meter}
@@ -411,7 +467,7 @@ export default function Results() {
         {rankedAlternatives.length > 0 && (
           <View style={[styles.altBlock, { borderTopColor: colors.border }]}>
             <AppText variant="label" color={colors.textMuted} style={styles.altHeading}>
-              Other model matches
+              {needsReview ? 'Highest model scores' : 'Other model matches'}
             </AppText>
             {rankedAlternatives.map(([label, score]) => (
               <ConfidenceMeter
@@ -440,13 +496,20 @@ export default function Results() {
         />
         <View style={styles.flex1}>
           <AppText variant="label" color={colors.warningText}>
-            {needsReview ? 'Retake a close-up in good light' : 'Confirm with a vet before treatment'}
+            {needsReview
+              ? 'Retake a close-up in good light'
+              : isNoSigns
+                ? 'Not a health clearance. See a vet if you notice symptoms'
+                : 'Possible condition: confirm with a vet before treatment'}
           </AppText>
           {needsReview && (
-            <AppText variant="caption" color={colors.warningText} style={styles.nextStepDetail}>
-              {closeScores ? 'The top scores are close.' : 'The model needs a clearer match.'}{' '}
-              Confirm with a vet before treatment.
-            </AppText>
+            <View style={styles.nextStepDetail}>
+              {(retakeTips.length ? retakeTips : ['Fill the frame with the affected skin in bright, even light.']).map((tip) => (
+                <AppText key={tip} variant="caption" color={colors.warningText}>
+                  • {tip}
+                </AppText>
+              ))}
+            </View>
           )}
         </View>
       </View>
@@ -469,7 +532,7 @@ export default function Results() {
       {/* Primary Actions */}
       <View style={styles.actions}>
         <Button
-          label="Screen Another"
+          label={needsReview ? 'Scan Again' : 'Screen Another'}
           icon="scan-outline"
           variant="secondary"
           size="md"

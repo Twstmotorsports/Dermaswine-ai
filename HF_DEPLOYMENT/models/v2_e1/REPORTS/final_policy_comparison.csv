@@ -1,0 +1,3 @@
+Policy,Correct Disease,Correct Healthy,Wrong Disease,False Healthy,False Disease Alert,Inconclusive,Correct Disease Recall,Disease Prediction Precision,Overall Correct Decision Rate
+E1-Frozen,336,46,177,0,43,108,0.5843478260869566,0.60431654676259,0.5380281690140845
+E1-Optimized,336,47,177,0,38,112,0.5843478260869566,0.6098003629764065,0.5394366197183098

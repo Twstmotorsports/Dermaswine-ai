@@ -51,7 +51,7 @@ import {
   uploadBytes,
 } from 'firebase/storage';
 import { createAuth } from './authPersistence';
-import { persistScreeningImage, removeScreeningImage } from './screeningImages';
+import { localImagePathFor, persistScreeningImage, removeScreeningImage } from './screeningImages';
 
 
 
@@ -1190,6 +1190,17 @@ export const deletePig = async (id) => {
 
 /* --------------------------- Screenings ----------------------------- */
 
+const finiteOrNull = (value) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+const stringList = (value) => (Array.isArray(value) ? value.map((v) => String(v)).slice(0, 20) : []);
+const plainScores = (value) => {
+  if (!value || typeof value !== 'object') return null;
+  const out = {};
+  Object.entries(value).forEach(([key, score]) => {
+    if (typeof score === 'number' && Number.isFinite(score)) out[key] = score;
+  });
+  return Object.keys(out).length ? out : null;
+};
+
 const normalizeScreeningInput = (input = {}) => {
   const predictedDisease = String(input.predictedDisease || input.label || '').trim();
   if (!predictedDisease) return { error: 'Predicted disease is required.' };
@@ -1224,6 +1235,26 @@ const normalizeScreeningInput = (input = {}) => {
       userDisplayName: String(input.userDisplayName || getCurrentUser()?.displayName || '').trim(),
       userEmail: String(input.userEmail || getCurrentUser()?.email || '').trim(),
       notes: String(input.notes || '').trim(),
+      // V2 inference provenance (field-evaluation record). Existing records are never rewritten.
+      scanOutcome: String(input.scanOutcome || '').trim(),
+      predictionId: String(input.predictionId || '').trim(),
+      modelVersion: String(input.modelVersion || '').trim(),
+      policyVersion: String(input.policyVersion || '').trim(),
+      classScores: plainScores(input.classScores),
+      topDiseaseScore: finiteOrNull(input.topDiseaseScore),
+      secondDiseaseScore: finiteOrNull(input.secondDiseaseScore),
+      ambiguityGap: finiteOrNull(input.ambiguityGap),
+      uncertaintyReasons: stringList(input.uncertaintyReasons),
+      imageQualityStatus: String(input.imageQualityStatus || '').trim(),
+      imageQualityReasons: stringList(input.imageQualityReasons),
+      inferenceLatencyMs: finiteOrNull(input.inferenceLatencyMs),
+      shadowPolicyDecisions:
+        input.shadowPolicyDecisions && typeof input.shadowPolicyDecisions === 'object'
+          ? input.shadowPolicyDecisions
+          : null,
+      captureSessionId: String(input.captureSessionId || '').trim(),
+      imageId: String(input.imageId || '').trim(),
+      localImagePath: input.localImagePath ? String(input.localImagePath) : '',
     },
   };
 };
@@ -1232,15 +1263,32 @@ export const saveScreeningRecord = async (input = {}) => {
   const { value, error } = normalizeScreeningInput(input);
   if (error) return fail(error);
 
-  // Upload image securely when enabled and signed in
+  // 1) Copy the temporary camera/picker image into persistent app storage first.
+  //    Everything below (upload, history, results) uses the durable copy.
+  const sourceUri = value.imageUri;
+  let durableUri = sourceUri;
+  if (sourceUri) {
+    try {
+      durableUri = await persistScreeningImage(sourceUri, value.screeningId);
+    } catch (persistError) {
+      console.warn('Could not keep a durable copy of the screening photo:', persistError);
+    }
+  }
+  value.imageUri = durableUri;
+  value.localImagePath = localImagePathFor(durableUri);
+
+  // 2) Upload image securely when enabled and signed in. A failed upload no longer
+  //    loses the image because the durable local copy above already exists.
   let uploadedImageUrl = value.uploadedImageUrl;
   let uploadedImagePath = value.uploadedImagePath;
-  if (!uploadedImageUrl && value.imageUri && isImageStorageEnabled && storage && isSignedIn()) {
+  if (!uploadedImageUrl && sourceUri && isImageStorageEnabled && storage && isSignedIn()) {
     const folder = `screenings/${currentUid()}/${value.screeningId}`;
-    const uploaded = await uploadImage(value.imageUri, folder);
+    const uploaded = await uploadImage(durableUri && !/^dermaswine-screening-image:/.test(durableUri) ? durableUri : sourceUri, folder);
     if (uploaded.success) {
       uploadedImageUrl = uploaded.url;
       uploadedImagePath = uploaded.path || '';
+    } else {
+      console.warn('Screening image upload failed; keeping the local copy only.');
     }
   }
 
@@ -1253,7 +1301,7 @@ export const saveScreeningRecord = async (input = {}) => {
   let screeningResult;
   if (!canUseCloud()) {
     const id = `scr-${localNow()}-${Math.random().toString(36).slice(2, 6)}`;
-    const imageUri = await persistScreeningImage(value.imageUri, id);
+    const imageUri = await persistScreeningImage(value.imageUri, value.screeningId || id);
     const record = {
       id,
       ...recordBase,
@@ -1286,7 +1334,8 @@ export const saveScreeningRecord = async (input = {}) => {
   }
 
   // Automatically update pig health status after screening
-  if (value.pigDocId) {
+  // An inconclusive scan carries no finding, so it must not change the pig's health status.
+  if (value.pigDocId && value.scanOutcome !== 'inconclusive') {
     const nextStatus = getPigHealthStatusFromPrediction(value.predictedDisease);
     await updatePigHealthStatus(value.pigDocId, nextStatus, {
       lastScreeningId: value.screeningId,

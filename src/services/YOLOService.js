@@ -1,23 +1,5 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { Platform } from 'react-native';
+import { ScanError, normalizePayload, parseHttpResponse } from './scanResult';
 
 export const CLASS_NAMES = [
   'healthy',
@@ -26,15 +8,19 @@ export const CLASS_NAMES = [
   'swine_pox',
 ];
 
-
-
-
+/**
+ * V2 inference client.
+ *
+ * The backend (FastAPI /predict or the Gradio Space `predict_v2` endpoint) is
+ * authoritative for the final prediction. This client sends the original,
+ * uncropped, uncompressed image and returns the backend's decision unchanged:
+ * no client-side confidence thresholds, no label overrides, no second pass.
+ *
+ * EXPO_PUBLIC_INFERENCE_URL     -> FastAPI POST /predict URL (takes priority)
+ * EXPO_PUBLIC_HF_SPACE_URL      -> Hugging Face Space base URL (Gradio)
+ */
 
 const INFERENCE_URL = (process.env.EXPO_PUBLIC_INFERENCE_URL || '').trim();
-
-
-
-
 
 const normalizeSpaceUrl = (value) => {
   const raw = String(value || '')
@@ -49,16 +35,12 @@ const normalizeSpaceUrl = (value) => {
 };
 
 const HF_SPACE_URL = normalizeSpaceUrl(process.env.EXPO_PUBLIC_HF_SPACE_URL);
-const thresholdValue = Number(process.env.EXPO_PUBLIC_HF_THRESHOLD);
-const HF_THRESHOLD =
-  Number.isFinite(thresholdValue) && thresholdValue > 0
-    ? Math.min(0.95, Math.max(0.2, thresholdValue))
-    : 0.5;
+
+const FASTAPI_TIMEOUT_MS = 60000;
+const GRADIO_TIMEOUT_MS = 120000;
 
 export const isRemoteInferenceEnabled = Boolean(INFERENCE_URL || HF_SPACE_URL);
 export const isHuggingFaceInferenceEnabled = Boolean(HF_SPACE_URL);
-
-const clamp01 = (value) => Math.min(1, Math.max(0, Number(value) || 0));
 
 export const normalizeClassLabel = (value) => {
   const key = String(value || '')
@@ -77,8 +59,8 @@ export const normalizeClassLabel = (value) => {
 
 const fileMeta = (uri) => {
   const extension = (String(uri).split('?')[0].split('.').pop() || '').toLowerCase();
-  if (['png', 'webp', 'heic'].includes(extension)) {
-    return { extension, type: `image/${extension === 'heic' ? 'heic' : extension}` };
+  if (['png', 'webp'].includes(extension)) {
+    return { extension, type: `image/${extension}` };
   }
   return { extension: 'jpg', type: 'image/jpeg' };
 };
@@ -98,6 +80,8 @@ const appendImage = async (formData, uri, fieldName = 'file') => {
   });
 };
 
+const abortError = (message) => Object.assign(new Error(message), { name: 'AbortError' });
+
 /**
  * Send multipart form data.
  *
@@ -106,7 +90,7 @@ const appendImage = async (formData, uri, fieldName = 'file') => {
  * file parts, so native uploads go through XMLHttpRequest instead. Web keeps
  * using fetch because the image is appended as a Blob there.
  */
-const postMultipart = async (url, formData, signal) => {
+const postMultipart = async (url, formData, signal, timeoutMs) => {
   if (Platform.OS === 'web') {
     const response = await fetch(url, {
       method: 'POST',
@@ -144,7 +128,7 @@ const postMultipart = async (url, formData, signal) => {
     };
 
     xhr.open('POST', url);
-    xhr.timeout = 180000;
+    xhr.timeout = timeoutMs;
     xhr.onload = () => {
       finish(resolve, {
         ok: xhr.status >= 200 && xhr.status < 300,
@@ -156,15 +140,15 @@ const postMultipart = async (url, formData, signal) => {
       finish(reject, new Error('Network request failed. Check your connection.'));
     };
     xhr.ontimeout = () => {
-      finish(reject, Object.assign(new Error('Request timed out.'), { name: 'AbortError' }));
+      finish(reject, abortError('Request timed out.'));
     };
     xhr.onabort = () => {
-      finish(reject, Object.assign(new Error('Request aborted.'), { name: 'AbortError' }));
+      finish(reject, abortError('Request aborted.'));
     };
 
     if (signal) {
       if (signal.aborted) {
-        finish(reject, Object.assign(new Error('Request aborted.'), { name: 'AbortError' }));
+        finish(reject, abortError('Request aborted.'));
         return;
       }
       signal.addEventListener('abort', onAbort);
@@ -202,367 +186,163 @@ const parseSseEvents = (text) => {
   return events;
 };
 
-const parseGradioDetections = (details, verdict) => {
-  const byLabel = new Map();
-
-  const add = (rawLabel, rawConfidence) => {
-    const label = normalizeClassLabel(rawLabel);
-    const confidence = clamp01(rawConfidence);
-    if (!label || confidence <= 0) return;
-    const existing = byLabel.get(label);
-    if (!existing || confidence > existing.confidence) {
-      byLabel.set(label, { label, confidence });
-    }
-  };
-
-  String(details || '')
-    .split(/\r?\n/)
-    .forEach((line) => {
-      const match = line.match(/^\s*([^:]+?)\s*:\s*([0-9]*\.?[0-9]+)\s*$/);
-      if (match) add(match[1], Number(match[2]));
-    });
-
-  // Fallback for a response that only includes the markdown verdict.
-  if (byLabel.size === 0) {
-    const topMatch = String(verdict || '').match(
-      /Result:\s*([^(\n]+?)\s*\((\d+(?:\.\d+)?)%\)/i
-    );
-    if (topMatch) add(topMatch[1], Number(topMatch[2]) / 100);
+/** Map low-level failures to a typed ScanError (never leaks raw internals). */
+const toScanError = (error) => {
+  if (error instanceof ScanError) return error;
+  if (error?.name === 'AbortError') {
+    return new ScanError('timeout', 'The AI service timed out. Check your connection and try again.');
   }
-
-  return [...byLabel.values()].sort((a, b) => b.confidence - a.confidence);
+  return new ScanError(
+    'network',
+    'Could not reach the AI service. Check your connection and try again.'
+  );
 };
 
-const getAnnotatedImageUrl = (file) => {
-  if (!file) return null;
-  if (typeof file === 'string') return file.startsWith('http') ? file : null;
-  if (file.url) {
-    if (file.url.startsWith('http') || file.url.startsWith('data:')) {
-      return file.url;
-    }
-    return `${HF_SPACE_URL}/${String(file.url).replace(/^\/+/, '')}`;
-  }
-  if (file.path) {
-    const path = String(file.path);
-    return `${HF_SPACE_URL}/gradio_api/file=${path.startsWith('/') ? path : `/${path}`}`;
-  }
-  return null;
-};
+const clientFields = (meta = {}) => ({
+  image_id: String(meta.imageId || ''),
+  pig_id: String(meta.pigId || ''),
+  capture_session_id: String(meta.captureSessionId || ''),
+});
 
-const callHuggingFaceSpace = async (imageUri) => {
+const callHuggingFaceSpace = async (imageUri, meta) => {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 180000);
+  const timeout = setTimeout(() => controller.abort(), GRADIO_TIMEOUT_MS);
+  const fields = clientFields(meta);
 
   try {
-    
     const uploadForm = new FormData();
     await appendImage(uploadForm, imageUri, 'files');
     const uploadResponse = await postMultipart(
       `${HF_SPACE_URL}/gradio_api/upload`,
       uploadForm,
-      controller.signal
+      controller.signal,
+      GRADIO_TIMEOUT_MS
     );
-
     if (!uploadResponse.ok) {
-      const detail = uploadResponse.body || '';
-      throw new Error(
-        `The AI service could not accept the image (${uploadResponse.status})${
-          detail ? `: ${detail.slice(0, 140)}` : ''
-        }`
-      );
+      throw new ScanError('server', `The AI service could not accept the image (${uploadResponse.status}).`);
     }
 
     let uploadPayload;
     try {
       uploadPayload = JSON.parse(uploadResponse.body);
     } catch {
-      throw new Error('The AI service returned an unreadable upload response.');
+      throw new ScanError('invalid_response', 'The AI service returned an unreadable upload response.');
     }
     const uploadedPath = Array.isArray(uploadPayload)
       ? uploadPayload[0]
       : uploadPayload?.files?.[0] || uploadPayload?.path;
-
     if (!uploadedPath) {
-      throw new Error('The AI service did not return an uploaded image path.');
+      throw new ScanError('invalid_response', 'The AI service did not return an uploaded image path.');
     }
 
-    
-    const startResponse = await fetch(
-      `${HF_SPACE_URL}/gradio_api/call/v2/detect`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image: {
-            path: uploadedPath,
-            meta: { _type: 'gradio.FileData' },
-          },
-          threshold: HF_THRESHOLD,
-        }),
-        signal: controller.signal,
-      }
-    );
-
+    const startResponse = await fetch(`${HF_SPACE_URL}/gradio_api/call/predict_v2`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        data: [
+          { path: uploadedPath, meta: { _type: 'gradio.FileData' } },
+          fields.image_id,
+          fields.pig_id,
+          fields.capture_session_id,
+        ],
+      }),
+      signal: controller.signal,
+    });
     if (!startResponse.ok) {
-      const detail = await startResponse.text().catch(() => '');
-      throw new Error(
-        `The AI service could not start detection (${startResponse.status})${
-          detail ? `: ${detail.slice(0, 140)}` : ''
-        }`
-      );
+      throw new ScanError('server', `The AI service could not start the analysis (${startResponse.status}).`);
     }
-
-    const startPayload = await startResponse.json();
-    const eventId = startPayload?.event_id;
+    const eventId = (await startResponse.json())?.event_id;
     if (!eventId) {
-      throw new Error('The AI service did not return a detection job id.');
+      throw new ScanError('invalid_response', 'The AI service did not return a job id.');
     }
 
-    
     const streamResponse = await fetch(
-      `${HF_SPACE_URL}/gradio_api/call/detect/${eventId}`,
+      `${HF_SPACE_URL}/gradio_api/call/predict_v2/${eventId}`,
       { signal: controller.signal }
     );
-
     if (!streamResponse.ok) {
-      const detail = await streamResponse.text().catch(() => '');
-      throw new Error(
-        `The AI service returned ${streamResponse.status}${
-          detail ? `: ${detail.slice(0, 140)}` : ''
-        }`
-      );
+      throw new ScanError('server', `The AI service returned ${streamResponse.status}.`);
     }
 
     const events = parseSseEvents(await streamResponse.text());
-    const errorEvent = events.find((event) => event.event === 'error');
-    if (errorEvent) {
-      let detail = errorEvent.data;
-      try {
-        detail = JSON.parse(detail);
-      } catch {
-        
-      }
-      throw new Error(
-        `The AI service returned an error${
-          detail ? `: ${String(detail).slice(0, 160)}` : ''
-        }`
-      );
+    if (events.some((event) => event.event === 'error')) {
+      throw new ScanError('server', 'The AI service reported an error. Please try again.');
     }
-
     const completeEvent = events.find((event) => event.event === 'complete');
     if (!completeEvent) {
-      throw new Error('The AI service did not return a detection result.');
+      throw new ScanError('invalid_response', 'The AI service did not return a result.');
     }
 
     let payload;
     try {
       payload = JSON.parse(completeEvent.data);
     } catch {
-      throw new Error('The AI service returned an unreadable detection result.');
+      throw new ScanError('invalid_response', 'The AI service returned an unreadable result.');
     }
-
-    if (!Array.isArray(payload)) {
-      throw new Error('The AI service returned an unexpected detection result.');
-    }
-
-    const annotatedImage = payload[0];
-    const verdict = typeof payload[1] === 'string' ? payload[1] : '';
-    const details = typeof payload[2] === 'string' ? payload[2] : '';
-    const ranked = parseGradioDetections(details, verdict);
-
-    if (!ranked.length) {
-      const closest = verdict.match(
-        /Closest guess[^:]*:\s*([^\n(]+?)\s*\((\d+)%\)/i
-      );
-      const hint = closest
-        ? ` The closest low-confidence guess was ${closest[1].trim()} (${closest[2]}%), but it is not reliable.`
-        : '';
-      throw new Error(
-        `The model could not confidently identify a skin condition.${hint} Fill the frame with the affected skin in good light and try again.`
-      );
-    }
-
-    const top = ranked[0];
-    return {
-      label: top.label,
-      confidence: top.confidence,
-      bbox: [0.18, 0.22, 0.82, 0.78],
-      alternatives: ranked.slice(1, 3),
-      annotatedImageUrl: getAnnotatedImageUrl(annotatedImage),
-    };
+    return normalizePayload(Array.isArray(payload) ? payload[0] : payload);
   } catch (error) {
-    if (error.name === 'AbortError') {
-      throw new Error(
-        'The AI service timed out. Check your connection and try again.'
-      );
-    }
-    throw error;
+    throw toScanError(error);
   } finally {
     clearTimeout(timeout);
   }
 };
 
-const callFastApiInference = async (imageUri) => {
+const callFastApiInference = async (imageUri, meta) => {
   const formData = new FormData();
   await appendImage(formData, imageUri);
+  const fields = clientFields(meta);
+  Object.entries(fields).forEach(([key, value]) => formData.append(key, value));
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 45000);
+  const timeout = setTimeout(() => controller.abort(), FASTAPI_TIMEOUT_MS);
 
   try {
     const response = await postMultipart(
       INFERENCE_URL,
       formData,
-      controller.signal
+      controller.signal,
+      FASTAPI_TIMEOUT_MS
     );
-
-    if (!response.ok) {
-      const detail = response.body || '';
-      throw new Error(
-        `The inference service returned ${response.status}${
-          detail ? `: ${detail.slice(0, 140)}` : ''
-        }`
-      );
-    }
-
-    let payload;
-    try {
-      payload = JSON.parse(response.body);
-    } catch {
-      throw new Error('The inference service returned an unreadable response.');
-    }
-    const ranked = (Array.isArray(payload.detections) ? payload.detections : [])
-      .map((detection) => ({
-        label: normalizeClassLabel(detection.label),
-        confidence: clamp01(detection.confidence),
-        box: detection.box,
-      }))
-      .filter((detection) => detection.label)
-      .sort((a, b) => b.confidence - a.confidence);
-
-    const fallbackTop = {
-      label: normalizeClassLabel(payload.top_label),
-      confidence: clamp01(payload.top_confidence),
-      box: null,
-    };
-    const top = ranked[0] || fallbackTop;
-
-    if (!top.label) {
-      throw new Error(
-        'The model could not identify a skin condition. Fill the frame with the affected area and try again.'
-      );
-    }
-
-    return {
-      label: top.label,
-      confidence: top.confidence,
-      bbox: top.box
-        ? [top.box.x1, top.box.y1, top.box.x2, top.box.y2]
-        : [0.18, 0.22, 0.82, 0.78],
-      alternatives: ranked
-        .filter((detection) => detection.label !== top.label)
-        .slice(0, 2)
-        .map((detection) => ({
-          label: detection.label,
-          confidence: detection.confidence,
-        })),
-    };
+    return parseHttpResponse(response);
   } catch (error) {
-    if (error.name === 'AbortError') {
-      throw new Error('The inference service timed out. Check your connection and try again.');
-    }
-    throw error;
+    throw toScanError(error);
   } finally {
     clearTimeout(timeout);
   }
 };
 
+export const initYOLOv8 = async () => null;
 
-
-
-
-export const initYOLOv8 = async () => {
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  return null;
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-export const detect = async (imageUri) => {
-  
+/**
+ * Run one analysis. Resolves to the normalized scan result
+ * (outcome: possible_disease | no_visible_signs | inconclusive) or throws a
+ * ScanError (kind: rejected | network | timeout | server | invalid_response).
+ * `meta`: { imageId, pigId, captureSessionId } - echoed for field evaluation.
+ */
+export const detect = async (imageUri, meta = {}) => {
   if (INFERENCE_URL) {
-    return callFastApiInference(imageUri);
+    return callFastApiInference(imageUri, meta);
   }
 
-  
   if (HF_SPACE_URL) {
-    return callHuggingFaceSpace(imageUri);
+    return callHuggingFaceSpace(imageUri, meta);
   }
 
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  throw new Error(
+  throw new ScanError(
+    'server',
     'No inference service is configured. Set EXPO_PUBLIC_HF_SPACE_URL or EXPO_PUBLIC_INFERENCE_URL.'
   );
 };
 
-
-
-
-
 export const DISEASE_INFO = {
   healthy: {
     id: 'healthy',
-    title: 'Healthy Skin',
-    shortName: 'Healthy',
+    title: 'No Visible Signs Detected',
+    shortName: 'Supported diseases',
     severity: 'none',
     summary:
-      'No signs of the screened skin diseases were detected. Continue routine monitoring and farm biosecurity.',
-    treatment: 'No treatment required.',
+      'No visible signs of the supported skin diseases (Exudative Epidermitis, Sarcoptic Mange, Swine Pox) were detected in this photo. This does not confirm that the pig is healthy or disease-free.',
+    treatment: 'No treatment is indicated by this screening. Consult a veterinarian if you have concerns.',
     management:
       'Maintain clean, dry pens, adequate ventilation, and routine skin checks at every growth stage.',
     biosecurity:
@@ -617,6 +397,18 @@ export const getRecommendations = (disease) => {
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, '_');
+  if (key === 'inconclusive') {
+    return {
+      id: 'inconclusive',
+      title: 'Inconclusive',
+      shortName: 'Retake recommended',
+      severity: 'unknown',
+      summary: 'The model could not reach a reliable result for this photo.',
+      treatment: 'Retake the photo in bright, even light or consult a veterinarian.',
+      management: 'Hold the camera 15-30 cm from the affected skin area.',
+      biosecurity: 'Maintain standard farm biosecurity protocols.',
+    };
+  }
   const info = DISEASE_INFO[key];
   if (!info) {
     return {

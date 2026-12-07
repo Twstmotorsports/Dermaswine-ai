@@ -45,22 +45,25 @@ import {
 import { confirmAction, showNotice } from '../../utils/dialog';
 import { colors, radius, shadow } from '../../theme';
 import {
-  isNoSwineDetectionError,
-  validateDetectionResult,
-} from '../../services/sampleValidator';
+  OUTCOME,
+  ScanError,
+  newCaptureSessionId,
+  toStoredScan,
+} from '../../services/scanResult';
 
 const SCAN_INTERVAL_MS = 3000;
-const CAPTURE_QUALITY = 0.4;
+// High capture quality: heavy JPEG compression (previously 0.4) degrades the lesion texture the model relies on.
+const CAPTURE_QUALITY = 0.95;
+const MAX_CONSECUTIVE_FAILURES = 3;
 
-const friendlyScanError = (message) => {
-  const text = String(message || '');
-  if (/could not confidently|no class reached|no detections?|could not identify/i.test(text)) {
-    return 'The AI could not confidently identify a skin condition. Try a clear close-up of the affected area.';
+const friendlyScanError = (error) => {
+  if (error instanceof ScanError && error.kind === 'rejected') {
+    return [error.message, error.retakeInstructions].filter(Boolean).join(' ');
   }
-  if (/timed out|network|failed to fetch|connection/i.test(text)) {
-    return 'The AI service is slow or offline. Auto-scan will retry.';
+  if (error instanceof ScanError && ['network', 'timeout', 'server'].includes(error.kind)) {
+    return error.message;
   }
-  return text || 'Scan failed. Auto-scan will retry.';
+  return String(error?.message || 'Scan failed. Try again.');
 };
 
 const formatTime = (value) => {
@@ -110,6 +113,9 @@ export default function CameraScreen() {
   const mountedRef = useRef(true);
   const savingRef = useRef(false);
   const previewIdRef = useRef(0);
+  const previewRef = useRef(null);
+  const failuresRef = useRef(0);
+  const captureSessionRef = useRef(newCaptureSessionId());
   const appActiveRef = useRef(true);
 
   useEffect(() => {
@@ -148,6 +154,8 @@ export default function CameraScreen() {
   const scanFrame = useCallback(async () => {
     if (!focusedRef.current || !autoScanRef.current || !appActiveRef.current) return;
     if (analyzingRef.current) return;
+    // A result is on screen: do not issue further requests or replace it underneath the user.
+    if (previewRef.current) return;
 
     if (demo) {
       analyzingRef.current = true;
@@ -156,12 +164,14 @@ export default function CameraScreen() {
         const result = await runDemoDetection();
         if (!mountedRef.current || !focusedRef.current) return;
         previewIdRef.current += 1;
-        setPreview({
+        const demoPreview = {
           id: previewIdRef.current,
           uri: '',
           result,
           capturedAt: Date.now(),
-        });
+        };
+        previewRef.current = demoPreview;
+        setPreview(demoPreview);
         setScanNote('Demo mode · Simulated detection');
       } finally {
         analyzingRef.current = false;
@@ -186,35 +196,45 @@ export default function CameraScreen() {
       });
       if (!photo?.uri) throw new Error('The camera did not return an image.');
 
-      const result = await detect(photo.uri);
+      const imageId = `img-${Date.now().toString(36)}`;
+      const result = await detect(photo.uri, {
+        imageId,
+        pigId: linkedPigId,
+        captureSessionId: captureSessionRef.current,
+      });
+      failuresRef.current = 0;
       if (!mountedRef.current || !focusedRef.current) return;
 
-      const check = validateDetectionResult(result);
-      if (!check.valid) {
-        setPreview(null);
-        setScanNote(`${check.title} · Point camera at pig skin (not graded).`);
-        return;
-      }
-
+      // The backend decision is shown as-is (possible disease / no visible signs / inconclusive).
       previewIdRef.current += 1;
-      setPreview({
+      const nextPreview = {
         id: previewIdRef.current,
+        imageId,
         uri: photo.uri,
         result,
         capturedAt: Date.now(),
-      });
+      };
+      previewRef.current = nextPreview;
+      setPreview(nextPreview);
       setScanNote(null);
     } catch (error) {
       if (!mountedRef.current || !focusedRef.current) return;
-      if (isNoSwineDetectionError(error)) {
-        setPreview(null);
+      const rejected = error instanceof ScanError && error.kind === 'rejected';
+      if (!rejected) failuresRef.current += 1;
+      if (failuresRef.current >= MAX_CONSECUTIVE_FAILURES) {
+        // Stop hammering an unreachable service; the user can resume manually.
+        autoScanRef.current = false;
+        setAutoScan(false);
+        failuresRef.current = 0;
+        setScanNote(`${friendlyScanError(error)} Auto-scan paused - tap Resume to retry.`);
+      } else {
+        setScanNote(friendlyScanError(error));
       }
-      setScanNote(friendlyScanError(error.message));
     } finally {
       analyzingRef.current = false;
       if (mountedRef.current) setAnalyzing(false);
     }
-  }, [demo]);
+  }, [demo, linkedPigId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -305,14 +325,21 @@ export default function CameraScreen() {
 
     try {
       const info = getRecommendations(current.result.label);
+      const isInconclusive = current.result.outcome === OUTCOME.INCONCLUSIVE;
+      const stored = demo || !current.result.outcome
+        ? {}
+        : toStoredScan(current.result, {
+            captureSessionId: captureSessionRef.current,
+            imageId: current.imageId || '',
+          });
       const payload = {
+        ...stored,
         imageUri: current.uri,
-        annotatedImageUrl: current.result.annotatedImageUrl || '',
         predictedDisease: current.result.label,
-        diseaseTitle: info.title,
+        diseaseTitle: isInconclusive ? 'Inconclusive' : info.title,
         confidence: current.result.confidence,
         alternatives: current.result.alternatives || [],
-        recommendation: getRecommendationSnapshot(current.result.label),
+        recommendation: isInconclusive ? null : getRecommendationSnapshot(current.result.label),
         screeningStatus: demo ? 'Demo' : 'Completed',
         imageSource: demo ? 'demo' : 'captured',
         farmId: linkedFarmId,
@@ -360,10 +387,15 @@ export default function CameraScreen() {
       pathname: '/Results',
       params: {
         imageUri: saved?.imageUri || current.uri,
-        annotatedImageUrl: current.result.annotatedImageUrl || '',
         disease: current.result.label,
+        outcome: current.result.outcome || '',
         confidence: String(current.result.confidence),
         alternatives: JSON.stringify(current.result.alternatives || []),
+        retake: JSON.stringify(current.result.retakeInstructions || []),
+        reasons: JSON.stringify(current.result.uncertaintyReasons || []),
+        modelVersion: current.result.modelVersion || '',
+        policyVersion: current.result.policyVersion || '',
+        box: current.result.bbox ? JSON.stringify(current.result.bbox) : '',
         farmName: linkedFarmName,
         pigId: linkedPigId,
         screeningId: saved?.screeningId || '',
@@ -372,7 +404,24 @@ export default function CameraScreen() {
     });
   };
 
+  const scanAgain = () => {
+    previewRef.current = null;
+    failuresRef.current = 0;
+    setPreview(null);
+    setScanNote(autoScanRef.current ? null : 'Auto-scan paused.');
+  };
+
   const resultInfo = preview ? getRecommendations(preview.result.label) : null;
+  const previewOutcome = preview?.result?.outcome;
+  const previewTitle = !preview
+    ? ''
+    : previewOutcome === OUTCOME.INCONCLUSIVE
+      ? 'Inconclusive'
+      : previewOutcome === OUTCOME.NO_SIGNS
+        ? 'No visible signs detected'
+        : previewOutcome === OUTCOME.DISEASE
+          ? `Possible: ${resultInfo.title}`
+          : resultInfo.title;
   const currentSaved = Boolean(preview && savedCapture?.previewId === preview.id);
   const scanNoteIsWarning = Boolean(
     scanNote && /no confident|slow|offline|failed|could not|error|timed out/i.test(scanNote)
@@ -683,23 +732,29 @@ export default function CameraScreen() {
       {preview && resultInfo && (
         <View style={[styles.resultSheet, { bottom: sheetBottom }]}>
           <Image
-            source={{ uri: preview.result.annotatedImageUrl || preview.uri }}
+            source={{ uri: preview.uri }}
             style={styles.resultThumb}
           />
           <View style={styles.resultBody}>
             <View style={styles.resultHeader}>
               <AppText variant="cardTitle" style={styles.flex1} numberOfLines={1}>
-                {resultInfo.title}
+                {previewTitle}
               </AppText>
-              <StatusChip
-                label={`${Math.round(preview.result.confidence * 100)}%`}
-                severity={resultInfo.severity}
-                solid
-              />
+              {previewOutcome === OUTCOME.INCONCLUSIVE ? (
+                <StatusChip label="Retake" tone="warning" solid />
+              ) : (
+                <StatusChip
+                  label={`${Math.round(preview.result.confidence * 100)}%`}
+                  severity={resultInfo.severity}
+                  solid
+                />
+              )}
             </View>
 
             <AppText variant="caption" color={colors.textMuted} style={styles.resultMeta}>
-              Matched at {formatTime(preview.capturedAt)}
+              {previewOutcome === OUTCOME.INCONCLUSIVE
+                ? 'The model could not reach a reliable result. Retake in bright, even light, closer to the skin.'
+                : `Raw model score at ${formatTime(preview.capturedAt)} (not a diagnosis)`}
             </AppText>
 
             {scanNote ? (
@@ -719,6 +774,13 @@ export default function CameraScreen() {
                 size="md"
                 onPress={openResults}
                 style={styles.flex1}
+              />
+              <Button
+                label="Scan Again"
+                variant="secondary"
+                size="md"
+                onPress={scanAgain}
+                disabled={saving}
               />
               <Button
                 label={currentSaved ? 'Saved' : saving ? 'Saving…' : 'Save'}

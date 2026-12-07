@@ -1,0 +1,17 @@
+{
+  "name": "pre-V2 serving configuration (preserved for rollback)",
+  "checkpoint": "best.pt",
+  "checkpoint_sha256": "15b6bc92fa21b0e2f60cdfd7c3042742542700b12d161b529f49f8b6f95d7060",
+  "backends": {
+    "gradio_space": "legacy/app_pre_v2.py (threshold slider default 0.50, second-pass LOW_CONF 0.10)",
+    "fastapi": "legacy/backend_main_pre_v2.py (no conf/imgsz overrides, ranked top label)"
+  },
+  "client_thresholds_replaced": {
+    "EXPO_PUBLIC_HF_THRESHOLD_default": 0.5,
+    "MIN_SWINE_CONFIDENCE": 0.55,
+    "AMBIGUITY_CONFIDENCE_CEILING": 0.78,
+    "MIN_CONFIDENCE_MARGIN": 0.14
+  },
+  "frontend_rollback": "git checkout tag pre-v2-baseline (the pre-V2 app expects the legacy backend contract)",
+  "note": "The pre-V2 weights stay at the repository root as best.pt (unchanged, tracked)."
+}

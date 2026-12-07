@@ -1,18 +1,8 @@
 import sys
-
 from gradio_client import Client, handle_file
 
-SPACE = "johnnysins123/DermaAI"
-
+SPACE = 'johnnysins123/DermaAI'  # point at your STAGING space
 if len(sys.argv) < 2:
-    raise SystemExit("Usage: python test_space.py path/to/image.jpg")
-
+    raise SystemExit('Usage: python test_space.py path/to/image.jpg')
 client = Client(SPACE)
-annotated_path, verdict, details = client.predict(
-    handle_file(sys.argv[1]),
-    0.5,
-    api_name="/detect",
-)
-print(verdict)
-print("Details:", details)
-print("Annotated image saved at:", annotated_path)
+print(client.predict(handle_file(sys.argv[1]), '', '', '', api_name='/predict_v2'))

@@ -1,0 +1,58 @@
+{
+  "total_images": 710,
+  "elapsed_s": 46.24,
+  "policy1_agreement": "710/710 (100.00%)",
+  "policy2_agreement": "710/710 (100.00%)",
+  "mismatches_p1_count": 0,
+  "mismatches_p2_count": 0,
+  "per_class_abs_diff": {
+    "Exudative Epidermitis": {
+      "mean": 0.0,
+      "max": 2e-06,
+      "exact_zero_count": 183,
+      "le_1e_4_count": 710
+    },
+    "Healthy": {
+      "mean": 0.0,
+      "max": 2e-06,
+      "exact_zero_count": 220,
+      "le_1e_4_count": 710
+    },
+    "Sarcoptic Mange": {
+      "mean": 0.0,
+      "max": 2e-06,
+      "exact_zero_count": 278,
+      "le_1e_4_count": 710
+    },
+    "Swine Pox": {
+      "mean": 0.0,
+      "max": 3e-06,
+      "exact_zero_count": 118,
+      "le_1e_4_count": 710
+    }
+  },
+  "policy2_counts_no_quality_rejection": {
+    "Correct Disease": 336,
+    "Inconclusive": 112,
+    "False Disease Alert": 38,
+    "Wrong Disease": 177,
+    "Correct Healthy": 47
+  },
+  "policy2_counts_with_quality_rejection": {
+    "Correct Disease": 336,
+    "Inconclusive": 112,
+    "False Disease Alert": 38,
+    "Wrong Disease": 177,
+    "Correct Healthy": 47
+  },
+  "quality_rejections_count": 0,
+  "quality_rejections": [],
+  "quality_warnings": {
+    "SMALL_IMAGE": 710,
+    "POSSIBLE_BLUR": 32,
+    "CLIPPED_LIGHTING": 24,
+    "BRIGHT": 3
+  },
+  "mismatches_p1": [],
+  "mismatches_p2": []
+}

@@ -1,0 +1,4 @@
+project-includes = ["app.py", "backend", "dermaswine_core", "tests"]
+project-excludes = [".venv-test/**", ".parity_tmp/**", "node_modules/**", "legacy/**"]
+python-interpreter-path = ".venv-test/Scripts/python.exe"
+search-path = ["."]

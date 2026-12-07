@@ -24,6 +24,7 @@ export default function InvalidSampleModal({
   visible,
   imageUri = '',
   reason = 'The AI could not confidently identify a skin condition in this photo.',
+  retakeInstructions = '',
   onTryAnother,
   onOpenCamera,
   onClose,
@@ -89,6 +90,11 @@ export default function InvalidSampleModal({
               <AppText variant="label" color={colors.text} style={styles.checklistHeading}>
                 Tips for your next photo
               </AppText>
+              {retakeInstructions ? (
+                <AppText variant="caption" color={colors.text} style={styles.checkText}>
+                  {retakeInstructions}
+                </AppText>
+              ) : null}
               {CHECKLIST.map((item) => (
                 <View key={item.icon} style={styles.checkRow}>
                   <View style={styles.checkIconWrap}>

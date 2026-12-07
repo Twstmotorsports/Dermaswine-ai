@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -45,14 +45,17 @@ import {
   runDemoDetection,
   saveDemoScreening,
 } from '../../services/demoMode';
-import { showNotice } from '../../utils/dialog';
+import { confirmAction, showNotice } from '../../utils/dialog';
 import { SAMPLE_PHOTOS } from '../../data/samplePhotos';
 import InvalidSampleModal from '../../components/InvalidSampleModal';
+import { validateImageInput } from '../../services/sampleValidator';
 import {
-  isNoSwineDetectionError,
-  validateDetectionResult,
-  validateImageInput,
-} from '../../services/sampleValidator';
+  OUTCOME,
+  ScanError,
+  newCaptureSessionId,
+  newImageId,
+  toStoredScan,
+} from '../../services/scanResult';
 
 const AGE_GROUPS = ['Piglet', 'Weaner', 'Grower', 'Finisher', 'Sow / Boar'];
 const BEHAVIOR_SIGNS = [
@@ -190,6 +193,9 @@ export default function Detect() {
   const [ageGroup, setAgeGroup] = useState('');
   const [selectedSigns, setSelectedSigns] = useState([]);
   const [invalidSample, setInvalidSample] = useState(null);
+  // One analysis at a time: guards against double taps / duplicate requests.
+  const analyzingRef = useRef(false);
+  const captureSessionRef = useRef(newCaptureSessionId());
 
   useFocusEffect(
     useCallback(() => {
@@ -279,6 +285,7 @@ export default function Detect() {
   }, [ageGroup, selectedSigns]);
 
   const analyze = async (uri = '', meta = {}) => {
+    if (analyzingRef.current) return;
     if (!demo) {
       const preCheck = validateImageInput({
         uri,
@@ -295,31 +302,33 @@ export default function Detect() {
       }
     }
 
+    analyzingRef.current = true;
     setBusy(true);
     try {
-      const result = demo ? await runDemoDetection() : await detect(uri);
-
-      if (!demo) {
-        const postCheck = validateDetectionResult(result);
-        if (!postCheck.valid) {
-          setInvalidSample({
-            imageUri: uri,
-            reason: postCheck.reason,
+      const imageId = newImageId();
+      const result = demo
+        ? await runDemoDetection()
+        : await detect(uri, {
+            imageId,
+            pigId: selectedPig?.pigId || '',
+            captureSessionId: captureSessionRef.current,
           });
-          return;
-        }
-      }
 
+      // The backend decision is final: no client-side re-classification.
+      const isInconclusive = result.outcome === OUTCOME.INCONCLUSIVE;
       const info = getRecommendations(result.label);
+      const stored = demo || !result.outcome
+        ? {}
+        : toStoredScan(result, { captureSessionId: captureSessionRef.current, imageId });
 
       const payload = {
+        ...stored,
         imageUri: uri,
-        annotatedImageUrl: result.annotatedImageUrl || '',
         predictedDisease: result.label,
-        diseaseTitle: info.title,
+        diseaseTitle: isInconclusive ? 'Inconclusive' : info.title,
         confidence: result.confidence,
         alternatives: result.alternatives || [],
-        recommendation: getRecommendationSnapshot(result.label),
+        recommendation: isInconclusive ? null : getRecommendationSnapshot(result.label),
         screeningStatus: demo ? 'Demo' : 'Completed',
         imageSource: demo ? 'demo' : 'uploaded',
         farmId: selectedFarm?.id || '',
@@ -342,10 +351,16 @@ export default function Detect() {
         pathname: '/Results',
         params: {
           imageUri: saved.screening?.imageUri || uri,
-          annotatedImageUrl: result.annotatedImageUrl || '',
           disease: result.label,
+          outcome: result.outcome || '',
           confidence: String(result.confidence),
           alternatives: JSON.stringify(result.alternatives || []),
+          classScores: result.classScores ? JSON.stringify(result.classScores) : '',
+          retake: JSON.stringify(result.retakeInstructions || []),
+          reasons: JSON.stringify(result.uncertaintyReasons || []),
+          modelVersion: result.modelVersion || '',
+          policyVersion: result.policyVersion || '',
+          box: result.bbox ? JSON.stringify(result.bbox) : '',
           farmName: selectedFarm?.name || '',
           pigId: selectedPig?.pigId || '',
           screeningId: saved?.screening?.screeningId || '',
@@ -353,15 +368,30 @@ export default function Detect() {
         },
       });
     } catch (error) {
-      if (!demo && isNoSwineDetectionError(error)) {
+      if (error instanceof ScanError && error.kind === 'rejected') {
+        // Technically unusable input: explained with retake guidance, not saved.
         setInvalidSample({
           imageUri: uri,
-          reason: validateDetectionResult().reason,
+          reason: error.message,
+          retake: error.retakeInstructions,
         });
         return;
       }
-      showNotice('Analysis failed', error?.message || 'Could not analyze the image.');
+      const transient = error instanceof ScanError &&
+        ['network', 'timeout', 'server'].includes(error.kind);
+      if (transient) {
+        confirmAction({
+          title: 'Analysis failed',
+          message: error.message,
+          confirmText: 'Try again',
+          cancelText: 'Cancel',
+          onConfirm: () => analyze(uri, meta),
+        });
+      } else {
+        showNotice('Analysis failed', error?.message || 'Could not analyze the image.');
+      }
     } finally {
+      analyzingRef.current = false;
       setBusy(false);
     }
   };
@@ -434,9 +464,9 @@ export default function Detect() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
+        // No crop/edit step and no re-compression: the model needs the original framing.
+        allowsEditing: false,
+        quality: 1,
       });
       if (!result.canceled && result.assets?.length) {
         const asset = result.assets[0];
@@ -889,13 +919,14 @@ export default function Detect() {
       <LoadingOverlay
         visible={busy}
         title="Analyzing image…"
-        subtitle="Verifying swine sample & running YOLOv8 screening"
+        subtitle="Checking image quality & running skin screening"
       />
 
       <InvalidSampleModal
         visible={Boolean(invalidSample)}
         imageUri={invalidSample?.imageUri || ''}
         reason={invalidSample?.reason}
+        retakeInstructions={invalidSample?.retake || ''}
         onTryAnother={() => {
           setInvalidSample(null);
           uploadPhoto();

@@ -37,6 +37,7 @@ import {
 } from '../../services/demoMode';
 import { confirmAction } from '../../utils/dialog';
 import { DISEASE_REFERENCE_PHOTOS } from '../../data/diseaseReferencePhotos';
+import { getScreeningImageCandidates } from '../../services/screeningImages';
 
 const REF_META = {
   healthy: { hint: 'Smooth even skin', badge: 'Healthy' },
@@ -183,8 +184,7 @@ export default function Home() {
               {recent.map((item, idx) => {
                 const diseaseKey = item.predictedDisease || item.label;
                 const condition = getRecommendations(diseaseKey);
-                const thumbUri =
-                  item.annotatedImageUrl || item.uploadedImageUrl || item.imageUri || '';
+                const thumbUri = getScreeningImageCandidates(item);
                 const confidencePct = Math.round((Number(item.confidence) || 0) * 100);
                 const subLine = [
                   item.farmName || 'No farm',
@@ -201,11 +201,15 @@ export default function Home() {
                       router.push({
                         pathname: '/Results',
                         params: {
-                          imageUri: item.uploadedImageUrl || item.imageUri || '',
+                          imageUri: thumbUri[0] || item.uploadedImageUrl || item.imageUri || '',
                           annotatedImageUrl: item.annotatedImageUrl || '',
                           disease: diseaseKey,
+                          outcome: item.scanOutcome || '',
                           confidence: String(item.confidence ?? ''),
                           alternatives: JSON.stringify(item.alternatives || []),
+                          reasons: JSON.stringify(item.uncertaintyReasons || []),
+                          modelVersion: item.modelVersion || '',
+                          policyVersion: item.policyVersion || '',
                           farmName: item.farmName || '',
                           pigId: item.pigId || '',
                           screeningId: item.screeningId || '',

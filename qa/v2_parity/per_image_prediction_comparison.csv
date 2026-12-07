@@ -1,0 +1,711 @@
+image,true_classes,ref_policy1,act_policy1,policy1_match,ref_policy2,act_policy2,policy2_match,policy2_eval_outcome,quality_status,quality_reject_code,quality_warnings
+-_jpeg_jpg.rf.06b808fae5c7002e769dc3659f6c2cb6__7f42b87d2b42.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+-_jpeg_jpg.rf.29621bd332002532ca2567d91de5e109__c450aedb99c3.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+-_jpeg_jpg.rf.3fd62a074c70847031b340e9bd013a82__454a2246cce5.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+-_jpeg_jpg.rf.45fb3f34089faca20e539fc9772191a2__cae4ed450572.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+-_jpeg_jpg.rf.b829af2b125822f9f58154b9836c102c__d76d23f3f8f0.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+-_jpeg_jpg.rf.cca6094bb2bc45a1a0e29fd7e6cb0357__bd09cb042368.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+1d4de42e2939474a8018a772ab54c30f_jpg.rf.7e2c03aac0cef44eb4852780f4d14297__65790b7d8ffa.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+1d4de42e2939474a8018a772ab54c30f_jpg.rf.f6cef7abf7ab1a37c60d7541bbc6fe4f__7da796bb349c.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+1d4de42e2939474a8018a772ab54c30f_jpg.rf.fc0a88a5f7b930627ec1e46bee81e134__616990b5a8d5.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+2-2_png_jpg.rf.06653260b2544939c2aeb24dbde4406b__d78731835d79.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+2-32_jpg.rf.04d2f495b76f6ec112f25a5ac1085aba__9dfd34158a9f.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+2-32_jpg.rf.4ffb351b99074d1986c059fad8e2a8a0__38001c8750c3.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+2-32_jpg.rf.b28c57174e803ba3e2fdfd5ffd40c142__48330ebb22b6.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+2-5_jpeg_jpg.rf.b25f7689e57994d3838b4d6d7cd3a4b5__8dcb3e2e3485.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+3-43_jpg.rf.afb9442ff683b3f12c8cc864afcda278__c96bc053c6d0.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+3-43_jpg.rf.c840d9ba8eda425515fa786fde73d77f__51f25301b2ed.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+3-43_jpg.rf.e0189938c05b70524ccd950d401c35dc__4a09612ea80e.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+3-8_jpg.rf.67ffc01a51e0af07f659ea497ec922c0__95c4a020fbc1.jpg,"[1, 2]",Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+4-21_jpg.rf.18c26d0881e8a023bc2cf3a95cec75d2__fc194dcf92ff.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+4-21_jpg.rf.1bb90bcae2048824538252a88eff2b42__7162a4932894.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+4-21_jpg.rf.ff93bcf5f7559934b01feea6efa4d1b6__ef01f7933c38.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+4-30_jpg.rf.e763262431adab6facd8e93484772f96__0765a60325a6.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+4-30_webp_jpg.rf.23031817cda64e19598fd760cfac870d__6c1ae03cb5ff.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+4-30_webp_jpg.rf.596ab9d7e6f99fd3b4ce3574ffe039cb__c6f7a65c8879.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+4-30_webp_jpg.rf.8747455de2da821dd51a6066f9687660__726493cacc49.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+4-41_png_jpg.rf.e0ad8e1f34415d9c635f921bb0f3c6a7__b3af4978d9b3.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+4-53_jpg.rf.356be4053825e5cbb0538c4f39dff35f__da3ec4138cfb.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+4-53_jpg.rf.80a6c831472d2f5c14ae9d3e8de2c4c8__eb6b611ab2cc.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+4-53_jpg.rf.816399a92cb0265d07d5efad349ad2ff__3c9e70aaa02a.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+4-53_png_jpg.rf.bf1fc290c9f6a740cb6c4049cb4ca1f1__60f6c760e1d3.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+4-53_png_jpg.rf.ca959d5e6adb0979652c75c277670992__45bd3ca413ca.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+4-53_png_jpg.rf.eda48e3e47c30beca77018f7d1ccb8e7__973902683796.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+4-55_png_jpg.rf.9972b44ba371cd3d892b573954041236__1da060fd2a6c.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+5-18_jpg.rf.25ff3f5a5c3fdf29c3b0b3e848610779__be40f9f6e07d.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+5-18_jpg.rf.c8a10a02dbbc27b1de853f8658d17934__6c72a7c63906.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+5-18_jpg.rf.db5719b522901314295f2c5d0a84753a__27218c3708ef.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+5-29_jpg.rf.99147c27eaf6b58af08a64021f5408fd__ee3e9203921a.jpg,"[1, 3]",Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+80bb5ec5-4418-456f-8f46-a0197b476841_jpg.rf.9cc1aadd070ff88545f1c648a3f113ac__9cfb050275f6.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+80bb5ec5-4418-456f-8f46-a0197b476841_jpg.rf.a717bb665c3f2a745789e22886902032__ee3018393920.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+80bb5ec5-4418-456f-8f46-a0197b476841_jpg.rf.af7548b7cac70cce1116ae1c7fa7b3e5__f394056959cb.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+BRc0Ujcv1sgpPJBRcWykaQ_webp_jpg.rf.188a8850c4747a04219b3307e8069a25__2b0afc4ccf0c.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+BRc0Ujcv1sgpPJBRcWykaQ_webp_jpg.rf.2126b87f0748f4d07c613ca68de2e476__5bb82e95a238.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+BRc0Ujcv1sgpPJBRcWykaQ_webp_jpg.rf.cfc0e9ce5b0ed4e78e1c092655ea0c2b__f1e5b790e945.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+Blotchy-discolorations-of-the-skin-at-extremities-ears-and-snout-Fig2-Intestine_Q320_jpg.rf.23618750e2d7ff635f96d770e71460d4__617b3fda15be.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+SESC-084-15-4_jpg.rf.51bb6e37e82d60ab1aee407721123ff5__d327d84a08f0.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+SESC-084-15-4_jpg.rf.9479155c008482fe2e16120b2adb798c__12b274791cb6.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+SESC-084-15-4_jpg.rf.ac94e0d7ec4526f7e42034240d891c1d__56ddffd76662.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+SESC_0011-08-3-300x199_jpg.rf.a2973620ca0a3a1ca867066eaacb87d1__e67fa66020ad.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-19-003644_png_jpg.rf.7bf71dcbb06b32f856b23db866b1c573__4a44ba701979.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-19-003644_png_jpg.rf.d8b452aae55578e3d1e5c89962dc2358__00bf4e72ce6c.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-19-003644_png_jpg.rf.f658e914876f7243148ce295a6981b68__b63e5c2c1dc9.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-030736_png_jpg.rf.b1c07f4d791f77a831e50bcad229f59e__fab212ee6d2e.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-033434_png_jpg.rf.0784a8a72b4400a0192e1e54d86cecfc__d97299cea9ae.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-033434_png_jpg.rf.235d637c18a8ecfa4d70aac4b09d7cc4__4d1087c39c9c.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-033434_png_jpg.rf.8d54d92e8d9aede8a1dd1ed9c6d85f44__e3195fa4efff.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-033643_png_jpg.rf.716bc0f602637376b579543b7d30b16c__bbd0a2555d0c.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-035122_png_jpg.rf.377f134f8a593c06620d013a3e778f1d__9736df669f7a.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-044941_png_jpg.rf.1f521bb6b8a3d626630d3829a902111e__7a0b7eb38281.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-044941_png_jpg.rf.22017574abc44fdb86872326f6bca352__5d58d986b766.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-044941_png_jpg.rf.dec7261c4bb93858bf3ed05dc1045cf2__726c75bc34ea.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-045107_png_jpg.rf.409bdd23841f22a6d9dd0efc1e99ccc3__7a97260efcc3.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-045107_png_jpg.rf.7805c02d4054c6c9b7b6fd22b0163ca4__d784bc9392d0.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-045107_png_jpg.rf.ce46d3e07ab86db2767fa651985e2832__7d476d23bd68.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-050449_png_jpg.rf.9f1b1865d765def5fbe9b532d1b600e0__8a2f870055bb.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-051446_png_jpg.rf.017f645e1a69a1dc97da1ea82ccd2dc4__dc874616f8af.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-051446_png_jpg.rf.2bbbf3990a41a6734a38c5e0abd3caf3__d00c5c590ad4.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-051446_png_jpg.rf.647cdec23a47962d4d40a06739d14e1b__a7f13114c83b.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-051446_png_jpg.rf.741a18b160b272c3ce1118b038506574__4211e8fe7f02.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-051446_png_jpg.rf.9c200296c2ec3e8e1eb9b77b74b13633__38b0e208fc25.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-20-051446_png_jpg.rf.de3889cebfea9206b9effc8fd4b5e40b__b688b03f5cf6.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-22-213922_png_jpg.rf.e3906371b844661a23afe12f3ce33d78__e63adfd7865d.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-24-214448_png_jpg.rf.2b6dad4b62cf89fef3fbf93a6f3c953e__00382d1c917a.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-24-214448_png_jpg.rf.75510b59b9cd02d530813849ae86e4ad__329fc220c0f0.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-09-24-214448_png_jpg.rf.7abb00d09053230ff675c4323db24f05__6c9d2f40fee5.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-02-132348_png_jpg.rf.9f5d7d1785df7668c8baf3120f13187f__0c63ae6e70e1.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-02-132348_png_jpg.rf.e6a36451021cdea68f8aef49a2d63bdf__831a6d36cffd.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-02-132348_png_jpg.rf.ebdbdb9a4929fdeb79f480495d335679__c4366b7bcdf0.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-02-134221_png_jpg.rf.1a7ca47e4f3d545eb761d52ab93256fc__bb89f0e7b980.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-02-134221_png_jpg.rf.a1a62efd70ba486b242f9ba84ac5b550__f29ddea1ebab.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-02-134221_png_jpg.rf.f450b352e7767b6c3ace0d3624f1705e__709631edf43d.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-02-135406_png_jpg.rf.54adc1650c6b4892f052faa28fdbcc01__1219fafa3138.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+Screenshot-2024-10-02-135406_png_jpg.rf.ab096483a07afe37d3ad365d588742ef__796e78461a4d.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+Screenshot-2024-10-02-135406_png_jpg.rf.b77666a05790f6bcff7c757a1d10a6be__6f35f21b57cf.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+Screenshot-2024-10-04-165852_png_jpg.rf.08e6af06dac853c442ff12656861a511__5240895ac91a.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-04-170055_png_jpg.rf.b1be9be21187c6101e4e11e8d11b1aec__5586ac313ae0.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-04-170055_png_jpg.rf.b7b6f48427bde8d4c21fe46d2457d9fb__ceba7bcc57ea.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-04-170055_png_jpg.rf.f0683a3ce50a03a73aac3ec930032d65__dbd17c463a7a.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-08-210227_png_jpg.rf.61334515c404bd6098c44448379eeb45__af37b5b16ed0.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+Screenshot-2024-10-08-211654_png_jpg.rf.10b28af32f568ab70d718f7d2701dbe5__471f0b521934.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+Screenshot-2024-10-08-211654_png_jpg.rf.1a4027cca110205b2bbed335ca171380__c82438726799.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+Screenshot-2024-10-08-211654_png_jpg.rf.344432cfa2c0048277cfab74b3eed8d4__57309b10ec78.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+Swine-Health-Sunburn-Remedy-1-Sunburned-Pig-Day-1_jpg.rf.11c51c7725ab3ff659ef7985953d015f__8eba8066495e.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+Swine-Health-Sunburn-Remedy-1-Sunburned-Pig-Day-1_jpg.rf.a91b649b656513cf1dcf6cc630eb32ec__acfe46838156.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+Swine-Health-Sunburn-Remedy-1-Sunburned-Pig-Day-1_jpg.rf.aa3eaedd3f7ebe59ac361ba9a17dc5ce__7679e75e69e9.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.04aa0fbc65c4c1e74096b4d24c4e2d46__84420006aa69.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.0c674699cf8ebf2f77ea3d60efa6f92d__bd8a87bee762.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.10acecbc5881f1c55b8724ae00c6e749__cbecab3abe31.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.417f68d502de0050e835fade1c6002fa__bddb37e7a536.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.46c011f70cb9c52e0d9c57a80e704bb5__d0793f5d29e8.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.4943ca9604b855d3d675afac2e8c0072__d46cc3244396.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.6796e96d5fa88a8f543afd80c4444116__70a6bfa1c265.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.6da139583b28f01b802735955dea99c5__e359ba8b2300.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.72fa69764e2146d910815d395ed1aa18__a0068128eb2f.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.7810dfab138f9957cd2663afa275402a__105bc720fdf0.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.7b9871ca8f087212f6d0d9a5886c982d__9868c5b48048.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.8323bcb2253948b4f8fbe33be054b4d8__289d7f52d3bc.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.a80fc0c307a48a3d2b0abd7fd78b4e72__b638d7762fa1.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.af0813351c32996ae6c227deb1f11eff__3cd499460a16.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.b58dd8c3df202f90a31b4efe4e13d6ab__8e5f315397bd.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.b679e50ec46ae46b6ed2403e68d17eae__f0a7ca199f12.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.ca61d84bfd267f43784ccb5464e0599f__334e6de7b41f.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.d35881e86a248327db30ff575a6d2e76__a90eb39f6f03.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.db765564d82aabe6be0151c5a4f5e7cd__bcbae1ca603d.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+download-2-_jpeg_jpg.rf.e3020b9f34818babc1dcda70e329fdc8__102f361a9949.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+download-3-_jpeg_jpg.rf.08fea8d4c5e513beb7b3e0a025d963ec__c12823e1ae70.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+download-3-_jpeg_jpg.rf.58acae2208ea65765806f3da276d0adc__36f245933b53.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+download-3-_jpeg_jpg.rf.5e4cb210b6be7f152615ddd97fdcd285__fb28d3395df3.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+download-3-_jpeg_jpg.rf.76c36442054b5b3a35db48ee993fb303__246783f08197.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+download-3-_jpeg_jpg.rf.8afc9c3a78ab7f66030cdd4edcbb9632__4f25785f3e99.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+download-3-_jpeg_jpg.rf.8cd6846e97388e34fd54b8be2cb45e4f__841fcc16bd93.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+download-3-_jpeg_jpg.rf.acbd196173252d8301c1983f35a9847f__80496e5290e3.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+download-3-_jpeg_jpg.rf.b28121eebad5bca021b2d3cdd6d6abef__04e9a32ea18b.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+download-3-_jpeg_jpg.rf.b6cc868255eb0c0d34cc3cf52a1e6591__44d72c673e81.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+download-3-_jpeg_jpg.rf.d4025fa2f12871005c395901d9f62ba6__ba6ddfc579c0.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+download-3-_jpeg_jpg.rf.d5bfea72ae5f0f5d1985d0f846d4ac1f__2001d8aa106c.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+download-3-_jpeg_jpg.rf.e01bd08b8c9dd5d8544b700f22f7f99c__9359c976b5c4.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+download-3-_jpeg_jpg.rf.e20bff63359b1891f973a30f62b1ed8e__c3727346e3b0.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+download-4-_jpg.rf.43c03455a37ae9864bb5c6b5ea8b3746__73bdbed425a4.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+erysipelas32_jpeg_jpg.rf.8acc5ca0cfc65b5b65145db0b6ad6307__57413a0c0107.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+erysipelas36_jpeg_jpg.rf.556245b0d39f4fe9b251348b3af19b37__a743ba822edc.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+exudative-epidermitis_176_jpg.rf.3c17c8233ff3c4acd81a930d930c7dc4__013531519a63.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+exudative-epidermitis_176_jpg.rf.d93e67feee0817a755d097cfa0472017__e2c098b6bf03.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+exudative-epidermitis_176_jpg.rf.e48b50a40201ad68fac613a754342e14__920acd0f69d0.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+figure115-1_jpg.rf.85100b19381b5efa06c535d58f11c0e8__2be6142ed0e7.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+healthy42_jpg.rf.56c01e5312573e4bddbad7dcf7a18753__78d8ddf71a07.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthy42_jpg.rf.9560b46008d04ec4ec050feff320cdba__54b4b74ab34f.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthy42_jpg.rf.ea3cc1b33c3a718a1072c28fca765377__4540f243df2d.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthy5_jpg.rf.1a26db931ffc05d984e7ae6272adeaa0__6b330857ff26.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig18_jpg.rf.149ad57d0c81d21357992d4aab6dc05c__48a071aa566a.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig18_jpg.rf.3023f6aaf47277c0f2733dbbfb0bde17__2991d06c165f.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig18_jpg.rf.d9c7ca036bbc12cf80b33652d0519926__351253c0746a.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig40_jpg.rf.43c9ea29cc510e3ae9857984e32a1f98__c9721abf8421.jpg,"[1, 2]",Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig40_jpg.rf.852cb37d2299205dcc208c002c38708a__2bbbd3808a4f.jpg,"[1, 2]",Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+healthypig40_jpg.rf.8e22940e23fabf6b89ecc2e2c17bd00a__4e35e959fd97.jpg,"[1, 2]",Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+healthypig45_jpg.rf.87cd83ea16c448de121d9115bacddac5__2dbfd38fcc4e.jpg,"[1, 3]",Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig45_jpg.rf.91f13a2eb4df6e0f2c4829e37484eca1__f6d6369f6352.jpg,"[1, 3]",Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+healthypig45_jpg.rf.e88bde654bb2f953eaca2df47f7e4273__0c882ed92d1d.jpg,"[1, 3]",Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig46_jpg.rf.e8cff3c2eb05e7e6b97406d261e473d2__954a882eb2aa.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig49_jpg.rf.0b87c167f39dde8beb8856d7b9be10fc__9ef77ad062aa.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+healthypig49_jpg.rf.64c62d29082e4fc19775899e521f3f12__7b59562b1db4.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig49_jpg.rf.7751b26b823591ca116a03f186a2b522__45fe5289bb26.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig56_jpg.rf.148d8296643de4470332b9e1a23f1bbf__939b2ed28631.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig56_jpg.rf.2e10ee63b10f15d06bf402de0b143dbe__969dfed9be37.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig56_jpg.rf.52e4dfdbad43dac46f2e918389568384__db03546b6669.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig71_jpg.rf.8a3eddb9d51388fcda02562055c98f17__c08045a65bfb.jpg,[1],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,False Disease Alert,warning,,SMALL_IMAGE
+healthypig_169_jpg.rf.55cd0ee78c17bb0d38ddacc599637068__eab4f1bb6c40.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig_169_jpg.rf.58195246600fb638f46234fa8616c265__9cbcea4ce0fb.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig_169_jpg.rf.fb572624ec139921d6e7fc8ab398fb0f__3f69a4a0259e.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig_183_jpg.rf.e5eb11ba9ae6fbccc5c3930e95ee9acc__fedd819ded2c.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig_215_jpg.rf.5eae3811f7a606bf63eae3d0ce141361__1f19d259d481.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_215_jpg.rf.a68036aaf4055ccce152cf2d18c75a45__9d816885e738.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_215_jpg.rf.b6077f8d26d576cd8c525483e64e05a5__5b513e1c0b95.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_216_jpg.rf.2af8c57f8478569989fecd0603d0f478__f2ea6c12e571.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_219_jpg.rf.9cbf998ea7a1b7c7ee25612d688ddfd2__c6c5b2c7ffff.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_219_jpg.rf.b6cdbbb009877db26979461a3a1769b2__8f8b61137b5c.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig_219_jpg.rf.c8598b84790d58993b3cfbdf6ca89e93__f6b8387eb056.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_238_jpg.rf.2549512467e14bd09917b47a0ab53172__fe989d11306a.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_238_jpg.rf.ccfd3a6a2c9d8ed0fe3142c463d29f09__b1a3bc2fee34.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_304_jpg.rf.192338385ee4f5aeeda1858bad841eb6__566420581aa3.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_304_jpg.rf.930b7b5e4b415426f118d2028f491666__37c058c8c8e5.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_304_jpg.rf.bf1ab73a0f12875d162afe12802fdec9__314240367f39.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+healthypig_406_jpg.rf.2ed1c11432618a1e77c909d1ec12d4f0__6b6036ce9976.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+healthypig_406_jpg.rf.f90e00a630d7ae6b47515d04db019c5f__3f3eb41fa7b3.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+ill437_jpg.rf.185957b86bddb6058446b0241f9f8095__696d98e7605d.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+ill437_jpg.rf.69d78b84f01fa039a306a0d044f60d3c__493e6db807b9.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+ill437_jpg.rf.fbab62f215e6bec40c1f2eee59f3d8ac__73f76e5773aa.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.00f4e90597488323a8f22fb7d28a3ca9__b5c8378cd834.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.03349b7f8f60dddfd2771bd2bb03d2a1__c56d70ce1297.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.0ff442d4cede0f86335728a9d23b6908__d484d110b699.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.1f5c9bf10fd50282a5713e088ae12cb3__c1cfe357847e.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.217330ae1f300cc0206aa8f453114ae0__3b4348a591c9.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.23d9c1b2c660e6fafe384b42d2b2f543__67970731f780.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.2b3ee936e258af87632f0838e563cb90__2004188b1c84.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.36fd8be518063dad7f0bab9fb4200bf8__ca5925691354.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.4426da7eb998aedbc07bfe7ba187504c__bd2c8a89c142.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.5016c2dddcaaf24217298340626d2048__7770bbcd9e06.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.57a2e26460af858ce65870c7dde91baa__69efc956ecf6.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.5997d826b02279c75e79c853f4ff0099__8431ddf44542.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.5db9c242bb3ee9f10f40130cc89c7b38__7fddafd57bdf.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.7697d987b20b2b5b2431a164865af34d__4983b26a7f85.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.80a56ca50d4cee68b661ad5d2e50e00e__941137c85929.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images-1-_jpeg_jpg.rf.81f4eb1ddc9b8b8f84bb9f6c5d90cd0b__c96107afa5ac.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.8e79a9b0e537839282350e1124654b1b__a0d0bfa47d07.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.907e9facf8f6ddece251904865a8f167__fdce0eede5a7.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images-1-_jpeg_jpg.rf.99a7e715ea8af58906b505c81013cbee__6871a80837c5.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.9e5428b09cb4d0b12ed17dc966dabda9__f7e6e40dc143.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.a43400458393a90e1542b477dce945b3__047f87cb7e5a.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.a87a637f1797e7846ddbb97736ffea63__3ca6ba04a2a8.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images-1-_jpeg_jpg.rf.aa320747d710bbd36ac2e3a2fc29e674__a0a4d4aae5af.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.b82e9a73612ba35290ad1f3671ca996f__189f4d0822c8.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.be984f7c52999ff9bc10f58697bc200f__dd0ed74c54cb.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.c09a0cae682e7dc5b5132d509d6be594__4def209e4018.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.c2bb38a99fb7d5b2ef18f23269e90853__76f256047f27.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.cc0e079c4ac093604b250e22fe20c488__efc2a3cd7aaf.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.cc72ba4d8b940ecb0f26b8d45dfc8a65__f7d93cd685a1.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.d607cd1fae10324581974eda7492e606__993c3e5dfbf0.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.d95818055d20bbf6e34a066e0f4b68b0__871d21dd8512.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images-1-_jpeg_jpg.rf.dcf3c7e999ece2883a8bbf41a00a8957__d77ec6a520ef.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.e765d318f129cacce25f2e0c3bc2e43e__3dd1ff02a136.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-1-_jpeg_jpg.rf.f411a5628dd94d14d850588a0013d7f8__d58adfee4ca0.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.00a12e262ef62b0f2b60b0cb86ea72e4__7dd760849c9e.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.0d22796688cd145a90b007a9cc230645__fda868c2357f.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.0f00259dd24b75cbe850157745e43633__d5a95b2bd92b.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.2bb33e3d38f4dbe2e56b4bf244513ab8__df629841de1f.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.2d1a6b14ef0091fcaf43cf4be9ba79fd__3639cea65cba.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.38962c7443cb6e15c49c166da045cad6__b5737ff69bac.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.40953c1ff529152f545d280f7960e4b0__b714af95fa18.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.498643cf09cf4e3bf67e7d2f5c7af79e__d3273e9e3507.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.4efcc0388e2ba2924e4a6958508ad6ec__10a33784f70b.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.506f21aebc5b5173948c1f2c17de50e2__c362f228abfb.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.657fa4c0a9b083d22fe9ce01209921a7__b417f7bcee74.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.76e68d6ab862a85691fc816e25496704__65e3d1ce4fd7.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.8932571216eebcd1cd1d1732da524557__0ddc64d62cd1.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.90f21b69870ce122313b1af8d7e3bfc2__1a1f86593d72.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.92b66210cde39cb2af955fa3d0395495__c3041a01c622.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.ae89d32b472f9de216091ed345db704a__c622ce52309b.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.af939031e988813c7acd8aa2d2e1889d__1a149b594777.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images-13-_jpeg_jpg.rf.b2dcc7a7ff068909575afd21a24c739d__608e0b9eb600.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.c480f0d1a8b205d787f9bcb3d76f7165__fc5c11fa2f54.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.d0a444ca2f5b2cfc94d05fc0bba8fc4e__626023d6afa5.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.db795c661ddcee5fb0c3010dc5e16cd2__d0ffb4e755bb.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-13-_jpeg_jpg.rf.e07446260f93f2328f22d7acc69901bd__4b3648a742c5.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images-13-_jpeg_jpg.rf.e5dbb7457d1511a6454906a032301c4f__fe8aa0dd679c.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images-13-_jpeg_jpg.rf.e69be784f8f0055f145f2633a442860a__6e2b226646d7.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.1592d61487862747829659c057a0ceda__bcf0240daf50.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.1f02f42473f7e582d87e8530f4edfe63__68847349caf3.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.1f452a28b4822216814ad56965ba98d4__eb5a1dfc28c7.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.21b2bea88c9b4e512dc61f23d85c73f9__0bb7ed8b9e09.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.414014bb0fe680e5da0b55d11601a818__e14497b3872d.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.4440e28e9c8038fcb687a766728e9940__b37df5beda78.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.49c38ab1db4177def0e8dabef362246f__1cd602b460c0.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.4a03c91dc55a2cc67f726cbbb684ddcf__a2d07741e85a.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.4b5f3ffb935e027c164606380f1f6311__7e7ed1a964fa.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.639927cfb31070f36704d444f221b445__151a5a89ce94.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.ce74c3ce07e4ce78f8d378a12b6c43f0__f6b0ca994ecb.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-15-_jpeg_jpg.rf.db17c0cf4409521a6a8c74cf5b6fe694__4b412bf07b3a.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-18-_jpg.rf.4906483c29dd9a1890e01ef09af285d3__3cb96ea43298.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-18-_jpg.rf.4c59d9f2c6fc0dd3b79c04685b0f38ef__fab7a708f504.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-18-_jpg.rf.d2eb6e66c060ca568d48a5c150bb2252__f569b5d081dd.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-19-_jpg.rf.e565dc06d2a39f0186e0574fff373218__9b5d7fe3045b.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-2-_jpg.rf.399acc5851dadfad2af667f73b79ca7a__e376c9ea51b0.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-2-_jpg.rf.403fd0a8246ba02fe7de03d589ea311d__20cb2c0b5623.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2-_jpg.rf.42d4fc813ab20bcc3a7280e40fbb67c9__bd447cfd5ce2.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2-_jpg.rf.7000d536d9a5d5eb4b63b995a43217a5__1fa4a372c3ee.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2-_jpg.rf.76b3b615b61d957f581bd8d96a6cd0dc__3ced5fa7125e.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2-_jpg.rf.7e9e40f6515572eb6274f80152d54f4b__0f27f4b3b16f.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2-_jpg.rf.89e87ea5f83badd71973f2da7b2f39a0__427d1040aa36.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2-_jpg.rf.e545ab2b34c36c27fcb0606bf3b45209__b197e3b2491b.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2-_jpg.rf.fa554743fdf026e5df5fefa7a1c59108__8bd97759e75b.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-02T125144-907_jpeg_jpg.rf.e8db46a7a7d7b9bcb75db41dec56c6ed__f7b9524d386b.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-02T140444-648_jpeg_jpg.rf.09b290b649b303c0de2860436fe8626b__a25498e8ff97.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-02T140444-648_jpeg_jpg.rf.356ebb6dd1a9704f41bdd60c5b570fa5__70255a72c6c7.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-02T140444-648_jpeg_jpg.rf.f567767717481cc41f9abd5c8571dce3__d6b1b446e191.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-02T140540-790_jpeg_jpg.rf.1baff171ca12df747c3ffb19ed80b25d__ea80c54250aa.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-02T140540-790_jpeg_jpg.rf.8a26cf6f70692dd0f5b8b520e3a9bf8a__5178ab5e62c8.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-02T140540-790_jpeg_jpg.rf.ea0684e60c217b235c7878a98b154477__08da58a200ba.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-07T195024-615_jpeg_jpg.rf.db37ba75801b5e012b08b7f5912d57f5__6c1c246dcf0c.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T195327-444_jpeg_jpg.rf.4af33710beec827e6b1b03a85efe5089__c57ecb925c11.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T195327-444_jpeg_jpg.rf.50986adab07026621f445753b5251fff__b682db0487ee.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T195327-444_jpeg_jpg.rf.91aec98b3dd7ab6edde59aab3376cca0__949d94c9923c.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T195327-444_jpeg_jpg.rf.a2f80bbdefbb4614dca0f6dfa0026018__214290f97397.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T195327-444_jpeg_jpg.rf.b32b36b24a5a9f74e4191028ba74b078__d30466e39d31.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T195327-444_jpeg_jpg.rf.d2358dd2e55608758bc939ea720ebf3c__b358817e4a7d.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T195656-564_jpeg_jpg.rf.af2fab0f1045ded946ee5bd7805cf914__ed916bd06f7f.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T200111-701_jpeg_jpg.rf.9d463362dc4edb293cbb40a650537ba7__678021d5da60.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T200154-052_jpeg_jpg.rf.abdebed66c437442dbf5e5fd9505d1a8__fa3d9b9f72ed.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T200205-238_jpeg_jpg.rf.be4d247b42b6294d3cb898ef53ebf59c__0bb72f890917.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T200714-060_jpeg_jpg.rf.6e2e4ecc0f09f49cb920f4df7110e277__13d98761841c.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T201139-003_jpeg_jpg.rf.12a83c7c8663d93de0514721ea7a3cdc__4e2ade650a66.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T201139-003_jpeg_jpg.rf.6c5d054e72a8ff72de65f3207e324e1b__c5b78972edc2.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T201139-003_jpeg_jpg.rf.993310852eba042c3ee1380d9cb13aa9__4d29c0aed392.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T201139-003_jpeg_jpg.rf.be8a5c4a0e2dd1d3f1fb247d9318e61a__cc29f11b19cb.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T201152-921_jpeg_jpg.rf.1f25052993fdd8dded7be99c30b12354__5e7c9c2f404f.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T201152-921_jpeg_jpg.rf.3740ae08d2c5af5341803b5d96cc4077__2915293a2843.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-07T201205-952_jpeg_jpg.rf.26042e91808e49b189f61cb24fc5ffc8__4849bfce0e7b.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T201205-952_jpeg_jpg.rf.9ed0eb45d9d3e358e1c42cf1d5160564__c81f3c82a06d.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-07T201205-952_jpeg_jpg.rf.ea760a9b41e2aa29a732dec80c8609b3__5b42dd36770f.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-08T212225-854_jpeg_jpg.rf.31ff1471ced678d206fbf42cdc2d8048__3fb005f6d6a6.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-2024-10-09T231726-364_jpeg_jpg.rf.19c0dc7d3f2674a087301f54a0cc14ef__f6079b19a314.jpg,[1],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,False Disease Alert,warning,,SMALL_IMAGE
+images-2024-10-09T235848-162_jpeg_jpg.rf.6bee7292922fb2ccde3c16345b92aa82__6018ff7b8d88.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-09T235944-792_jpeg_jpg.rf.08f765708d573b2ced74001afe8897f4__cfe101cba948.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-09T235944-792_jpeg_jpg.rf.138e73f2f4a619bddc1aa85e8121a84c__a73d3f58a6cd.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-09T235944-792_jpeg_jpg.rf.5160032016b82a869f3900dd72535099__9bc115b58337.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-10T000712-781_jpeg_jpg.rf.4c546aa356cf107495864a64b010c044__e3edb32daf3c.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-2024-10-10T000717-980_jpeg_jpg.rf.256619af492be465f984351c19c0edc6__bb4a65b9ab0d.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-10T000717-980_jpeg_jpg.rf.411f8963b35e6b3d20b52202f9f97afb__2fedb545b428.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-10T000717-980_jpeg_jpg.rf.61c5202f40e1ba8b527389ff6c49b467__beaf75c08401.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-10T003527-541_jpeg_jpg.rf.faf657bc75cf9180b89bab5217933ea1__547cebff703c.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-10T003547-164_jpeg_jpg.rf.3175e4a802d40a96c23bd6f19bbe1eee__d3347be86516.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images-2024-10-10T015511-417_jpeg_jpg.rf.058721ad67d00cf67a7d29637c371edc__5c80a1a6d48f.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-10T015553-574_jpeg_jpg.rf.34fd3fbbb6d35b6dc8d0b683c5b40e6d__03be5c10d06d.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-10T015553-574_jpeg_jpg.rf.a68bdf13a1d5d80c81000f9263c5a0eb__6955e7e8f666.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-10T015553-574_jpeg_jpg.rf.ad279139193119f80b5562b422649212__f6af8066bebc.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-10T015619-819_jpeg_jpg.rf.95c50fc0801f5bf4ed3f648c02bba1b9__e58d5f1bf604.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-10T015734-795_jpeg_jpg.rf.b66d89494ff5cf01d4bb9c358721cb37__8ca1af89e35f.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T003716-513_jpeg_jpg.rf.50eccb5cf64a6e0a9e04f617dc2910d9__db13d9878beb.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T003716-513_jpeg_jpg.rf.7c2f0a18f2369f343252c36bd68ad601__22d9efde4ad8.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T003716-513_jpeg_jpg.rf.f0889f9724c5e168afeca9a3f66e00c9__781e42eff3cf.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T003959-413_jpeg_jpg.rf.465fca878fe716a9d7a330e8b2e7ec3f__b838faadff87.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-11T003959-413_jpeg_jpg.rf.99ab228aad49c3c6325cd24458d8b73c__5e01a585fa25.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-11T003959-413_jpeg_jpg.rf.f493e7b9b6b1ce79e81c1938f05f43e3__868fbc2b2f0a.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-2024-10-11T004307-455_jpeg_jpg.rf.57fc1ed40cb9b34e9021f8b416c540ae__78c426e456d0.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T004307-455_jpeg_jpg.rf.c3f7269f20fe784947da37b728ef52cd__a283c242de1d.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T004307-455_jpeg_jpg.rf.f91da434c1120ff16e2ff3da10dc7a81__3a4d4601f92b.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T004912-928_jpeg_jpg.rf.5305c11606ffc6f08e55f722f62f5d89__090447dd0775.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T004912-928_jpeg_jpg.rf.583ad8e4fdcbfac0083363791a95c1a8__74d5b8a08ddf.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T004912-928_jpeg_jpg.rf.cd359607c0a6a01d0af443d787d43681__7a529f748800.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T010511-707_jpeg_jpg.rf.0bcab755658f1a3fbeac88698a50d286__5d05d864e2a3.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-2024-10-11T010614-389_jpeg_jpg.rf.acb69fc27170c1882b4921ee13ca34c5__01f420c623db.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-22-_jpg.rf.ed3afc2455acac7d401d1d6313ebb6d9__c871512be99d.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-23-_jpg.rf.7ab03930d8d735e21c15fbfa6d824d87__792e98ddfb45.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-29-_jpg.rf.12c6ac377031b76ca5a7e930661b5870__a811e1273cfb.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-29-_jpg.rf.90f2ee5e2d4ecefcb4bb4435697ec5a0__98810e5485a1.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-29-_jpg.rf.d565ebd548604cd9c886b55aebd8316e__4b10641de95e.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.14ab64b6277531df6f8e3489d2a670ef__a824f174d517.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.18a983744985a2d4993d227aa390373f__1362eeefa951.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.463400454fd9dd8971716e9213ea568e__dbc11c3c609c.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.5567078d6ef16ef0aaa77b926b764241__ce3acb25bbdd.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.569ba4309fed8b30ae2eee1a76d48afe__15f3c0781136.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.5c772830bd46fcf8bb6bedbab88ad7ff__70ae588a4e89.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.67731602840f9e94a757246b196905b0__4dda69c3e0d9.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.6a18fa1a5a762b9c2b277720dd43ada9__e8981b051cd0.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.7f08579b87385f7c3bedd440363cdba3__29be947dd17f.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.bb1775e19c7576cc17ea4b1dbb60f45a__fcf3160dc35a.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.bd73ad98f3d356fa8a527513f55a0680__fcdf44fcd5ec.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.be57adc0e939d48a8a573a6e3eab9b96__3a7614e15d63.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.beb2c32d67ec2d0087e19038868c6f0e__990d0581be39.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.ccfd5292bb1eb3bb5afb64bd3c72f152__5ac57a772f58.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.d82188e9cc13367596336a5115425ff2__ff269909ae90.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.d893e3795180b408781d9f98bdf20589__ebf900c5841d.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.e1f90036346377ccecc03963fc03c5cf__b3b7aff11805.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.e55bd5eff587478ef9e264963ac308fe__8285b53a96eb.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.f11b1e34bf240c99f4603b8730c42688__e620de513c46.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.fd6e658f08d10c671c4bafdc75f22fb3__29a1d4226182.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-4-_jpeg_jpg.rf.fe9b96cda99c3440635a1f2e51947cce__232fd8010a2a.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+images-53-_jpeg_jpg.rf.0941447c551af55e34f2367548c1c075__a0572b812bb4.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-53-_jpeg_jpg.rf.6bbb3c5aad7dd5ac27335c4f3e5af182__23d6e46fecdf.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-55-_jpeg_jpg.rf.224faccbb59587360e6eb0e9910e10bd__9504190ab10d.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-55-_jpeg_jpg.rf.301c5ec214f08738e8e4383f32b4fae8__20abea1212c2.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-55-_jpeg_jpg.rf.317386c6f2ff851c800c4e4341b2a5c9__c51c2fc50059.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-55-_jpeg_jpg.rf.fa7b7089a54a4fa9abb632deebf48345__4ef845964449.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-6-_jpg.rf.2338cd240752994ba0cd253097c552bd__b93323db3c91.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.2dd41c1a7ac21d75fe6f87664fc166ae__1beeede1950d.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.580f7f3b332713a3161b6ef7f76d5867__0df1afd35c1a.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.5f99fb68a532b6a99aaf009864619460__f60eea9edca1.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.6036469cccec0a383b844b7a2f120bf2__eca32cc401ec.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.721dea72295a681a6baf8f2bdd7d33e3__14e13f8827eb.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.75253cc2df47765645fde508f2ccf3c6__8acac7413dd6.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.7607a24f554d47f0bbb40f18a6049d2f__b2e63b717ce6.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+images-6-_jpg.rf.78b5ecf5d9012082f8fd756f7a198106__f72880eece29.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+images-6-_jpg.rf.b07fa5127e0f64a0988b8f59aa24eda3__202f311a6266.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.c5415d90758aa1910c8f485d953af009__67deb550fcf2.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-6-_jpg.rf.c61e1890967f71d78152a7bb6e7af35b__79a09f0010cb.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.e379328a6a3d174d0a157de3960db36d__90d0a44d801a.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-6-_jpg.rf.fc22630c8400f2c57a875719c3f66f82__cc475e9cc072.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.029efb02c6ab96200ae7b7353d23d669__b480244394d0.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.0a33e5b24d70868d7bd49a94c4e892fc__4ca6e3393dcc.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.0ca7fca89699973bd30d373f616e295d__4094f6cc22f6.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.2f99ca0bf6399d4083b96cb62afc5e4a__be7e0c64e4be.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.36e1059f1ca365cd74f4b3b0c5a9699f__f3e57f975ed2.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.37c7e76406651022d71ba3dd8eb2897c__b3f94f3279f5.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.387c30742d3860e18437e57273923c94__d55c1611a55c.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.3a9951bbb5415920b1f4a83af3d4840f__e921ccbf41aa.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.43a11492aaf407a5d6a843c7bf538f9b__9b4b54916859.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.4836d77d62201a2798c876fd6ff592d5__e16899468703.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.496fafe12fd077e677bd8d3377d8714d__b7ca15f7f7b7.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.526eeeac7e436215ffe4f83f0af1e2a5__45a41be7b586.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.52b0822ec29af4f68b6ce1dd8c32cf18__73779e56f90b.jpg,[1],Swine Pox,Swine Pox,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.5a1e262c3617772ae6747d53758ace5a__5aee35efcebb.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.6bc401f71349af2bfaa3501263616d64__841159b0298e.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.7976ee2fd408809e121904bcaac5fd9a__a1c1c00b7b0a.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.7bc00928977ba4c10c2ff4d6f15b3cee__e6cb98b5ebe9.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.7fc9598818a09dbf8782e9da9b8fca80__525c583f85e8.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.808816c83aadf426f1bfb41bcd9f6eeb__8ecf601adcb9.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.9a0fd89e7dae5050b234ff3fa0ea78dd__8892fb928188.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.a8b4982fddeab857173d12d5bc33be15__cffa1058b9a4.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.af72250fff47653388cb203880d47894__60e14ad541db.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.c3c8a4487164e7e30f6ee13875cf4f6c__72664b813a2b.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.d30e1ab8ec377c0cd3289dcd5e45d195__c7b2cabd4878.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.d38d35890369596ed00a51b767d145ee__2d5a23634fbf.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.d43c73df2b28d97ee19311d760097503__56fa5d568191.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.e75dc1bb2c52c3c4b5e5f9891e774a82__607af09e844c.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.e9c84b109825dfb437a5d223ce8d8975__5000ee4fd313.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpeg_jpg.rf.fe1dd09407f01f08ac7dd0b59f7f1517__b3f19cd5cd59.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-7-_jpg.rf.19763d16b19e374c1c27f28fba4d9d07__e160601895ab.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-7-_jpg.rf.29518319df526a86f91cd8cb06d5b435__3255c4958ce7.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpg.rf.36cb44456468c127cd356afba4c8032e__b341e67cb607.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpg.rf.63e624f2bfe4a9ac032902e908404639__c0320331246b.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpg.rf.6aa592468606c186e42da28283a9a778__f7035ee7b75a.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-7-_jpg.rf.76843b24c2562464b298c8ed1ecae16d__c07f731c745f.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpg.rf.b1acdd1554886646c4c13e2df8b4e081__04474054a2ca.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-7-_jpg.rf.deb3f62f4e2d9bc380e81349909e12d9__8edf321e456d.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-7-_jpg.rf.ed884a5811edb19050dd5103765d39bd__a6465fc86214.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.00185e3b8b516f1a9e17cf18c9a824f9__1bcfa3243627.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.01f1357da0084d13d4e4aeb27ea159dc__31e3acc66e9b.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.0532e112612a4a6b25efecf065d0f831__1dd4f104d18d.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.0dcb356cb42c340c4545aad509e01a9f__4a0806a84b52.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.0f9e284dca459ef3e98cd7d33084a805__20ab29ef331e.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.0fa126c8bad36ffe7e57f49cb1669260__de2cbd187ce5.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+images-8-_jpeg_jpg.rf.11a82c706b8a4bc7e6960491bd34751e__79c88036b6a5.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.1405b745d7ea05d3e92c03a5c985354b__5ea95df9b186.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.140e805306e9c18eb9d75d1791c0c1e2__ccd3409a764e.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.226baf2aef2da2eb584d5674e958b89d__3fd5c2b9176d.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.2d304b4350d342023ef08466ca433e50__7d9350df872e.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.31e85512cc92a8b30604ea82a2f7725e__dfe56e04259c.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.3357b8667864bfbf729f9f0215930bc5__5ecb0cc3601b.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.348b565fe2e3f25e4a13aa807b522ec6__90b5fc4f2d0b.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.3760601a1f68a60b03c63d0f1bc9d455__702df53140ea.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.4298d4b418fbd80a25d187bed2bdfab3__9b907063a0c9.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.4c2d6f2d87f08a12c8ec98be09de004d__556c08a67ee0.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.5ab2f325adab9cb61f178539e317c77b__1ef6e2fcd2c8.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.6073e2f8103d8436be442ee7e8ca3d98__63585ad6d507.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.638028252c63e40c45d3bae4c72420a2__4185ab24c043.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.6e757a7a1ec85cc4d1d5643a9c702359__1f02f72c43b0.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.71339a7fc348d69ccc0795a234dc8410__febec1a0c5c4.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.7a0060d8d8ca2437781f527fde80b275__4180558d6903.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.7b35ff4eae1df7361f380d04cdf25c77__47aa74e49461.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.817beec2342c03ec7dbe79961a664ef3__6a49273d5256.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.8b75492327c3de5ad4b5183207ed33c6__04ee4f97dbf8.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.9f096cd7da10393c94b3b2aca1c1c4d4__7220eae4c00c.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.a8af50de097af5ba1674621fabbeb375__184643b57329.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.bb1c55040f927e5b5f94187c31b0a11a__0e8bf819d1e3.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.c0f4640f01ee3f161897bbfe7e77f9d0__de8527f69274.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.c85a24b0204aba0a6e518c1b24bc7f80__8f9629ac68c7.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.cef6ba4d518934528ed980290b5f2e62__fcd452c3936f.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.d0838b6537d016b3bb4a0ae1e99909ef__85ac8054677b.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.d583db836a544238b48130a565d06c95__25b875979d10.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.d5f9c1b1c7b8ec3809f3b7e902dd7518__0dea0cfb3ad3.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.dd50bcb97668440cdb449ad6a58cc69c__31f964ba7d39.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.e114a7ccae8cada79737a3f3ac72c6a6__b8def86396f1.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.e2cc049b47cd4d14f0aeac73a5320e13__a1808d306866.jpg,[1],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,False Disease Alert,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.ea5567b869ef39a655c3f34379a26438__e71689884fb3.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.eef38ec78b2fd7ccd4cabcd38c883db2__1513192bad5b.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.f4f9aa5e13a92da873e19978aa56b124__bf0f0e7e7d44.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpeg_jpg.rf.fc38784695ca9f031c2ecbd485447946__67a5dcf1762f.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpg.rf.009af2ee6ea40606a75e7bf8344df033__8f038aea4723.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-8-_jpg.rf.78b04ae3f0b55b3369ceee9310708098__21d710198caf.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpg.rf.791aac657231c7112943c640245ee40a__d959f70e9ddb.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpg.rf.9b50e20066a69290f54b1984ee530345__b973ec7311a5.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-8-_jpg.rf.afc1ccf12719cd0de097afc7914c438f__c51f258d943e.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+images-8-_jpg.rf.c89ab407871872ce2b29f33ba8ab61fb__7bd1efe54192.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-8-_jpg.rf.ca3e56d151562d7f86edab069b970526__8dba055dd9a1.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-8-_jpg.rf.fee6357ee46b6257164c59337a866944__6cc32c29e2b8.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-83-_jpeg_jpg.rf.f0747f6238bb5a4d1f7babdc021ebd7b__2cb6565ab261.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-84-_jpeg_jpg.rf.ffa658ff0c0005bd35b1aa44c34461e6__6443eb566a52.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.09082ea0456d24fc80655ce5845ebdb5__e69e3c5408bc.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.0e5e5e58fef1f8203dae26a9eba4369a__8231e031bbcb.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.11200855f3ea28534450b591e4dce628__6fe637c87b9d.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.1512edf421cb4e519d6a310811f46a8b__f869fa67368e.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.1c500308f727ca4f0dce52dab6dc8f97__2e3af2929b7a.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE|BRIGHT|CLIPPED_LIGHTING
+images-9-_jpeg_jpg.rf.1c7354e00c74cbe5691b5de6832ad3c7__0b23f1d529b5.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.233ce8dbb1f71f31671349f3dcb55bde__7012a9c10d7d.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.292c8120ce7ecd2252f5995e3f391a5a__ad3091998b66.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE|BRIGHT|CLIPPED_LIGHTING
+images-9-_jpeg_jpg.rf.2dca0c7cd921415bf1420166e215b0dc__b3b6ee5d1b3f.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.3005cb1cb817ed65a80530558ab1775c__ce8c08ec0139.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.301ae450b7f7d12204d98290af3ab375__76513f60ffdf.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.46a043269859aaf4bbe4edbd271c8549__372f780167ca.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE|BRIGHT|CLIPPED_LIGHTING
+images-9-_jpeg_jpg.rf.4e16198cf98c13de7aca5f5884de2e47__cdc997bb086d.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.62c19daab6896d29141cbd5ca2054ea8__53a13780ebf0.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.6859bf89910ddd776733f781c73031b8__3c93b30d82df.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.6c06e008c6679e41a47445121f83e9bc__8b08583955a8.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.6f1bc7b8d7a6b5002085306df8002699__a4ab409504d6.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.73d1c0550c7bf47660005fee74d20613__a88eccbda11d.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.7aa7afecb6d459af1eacb98a89cb8ef0__62930794a05f.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.7c392a73b31d3060caa3a3f263646f63__f5796fac56cb.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.876d976acf452fcb09ae613a57ecb1e5__3f766cd97431.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.8f3d161c701a2189af0905831f0a3ddd__627fc7f0d1a2.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.9527d01750c7c2ba6263a540e147f2a9__ed63cc6e2c06.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.9aeb22cc4c2b450f3c10f4c448a24dce__3adbac748f54.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.9e55a91095d80f4a206d07cf0f444922__3146ce4ab165.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.cdd63b82de46c3aa0895c741792d060c__1ae1764a18e2.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.dc4e6e92c64cb7c0754e69d86695b206__824999af0f78.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.ddc3b33b8cc4c2a0b001ce85cbcf3abd__a9d5f8ba639b.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.ebd562feef07131f9037a19ae280cfb6__8d562c1351aa.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+images-9-_jpeg_jpg.rf.fd244be2e73a8e480b8fcf4a748e5702__f046b1fa8a1e.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images-90-_jpeg_jpg.rf.338ac7273cab898be9a21615662b4d60__75170b7196e1.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-90-_jpeg_jpg.rf.57e1c5711f16181905352493255eee3a__f613f61ec6c2.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-90-_jpeg_jpg.rf.a9984f01808003abf952604e0ba4e4cd__176d3aff7bd9.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-90-_jpeg_jpg.rf.e5abedd6d961b4835fc15d61229a02fb__581583ba2b99.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images-90-_jpeg_jpg.rf.f098b2089152682b4a423081b1da0917__30df54fa4f68.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images4_jpg.rf.28a1ccc3dcbce7df2147f91839b07371__351c3f270bb0.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images4_jpg.rf.6a84564028e0184efb532b7928ad0219__d5c7d68473e9.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images4_jpg.rf.7ae577c87c13600824640aaca668a463__2239b7fbe5b4.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images_jpg.rf.01ab4b5cdc71ad8374f5d59ec4142e73__6830457c668c.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.07446e8d5787c1605bc63563f8fd675f__91673539324d.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images_jpg.rf.19676633a48f2c3967de651af77cd2b2__1c86baa58014.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.22c594b5943a1eb8b14a0b5439db577f__d1728634edeb.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.3384b2d20f66d26a346578472fee75ca__6bce52ccf966.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.3abeaf9be3a6b35ba9a58df409a9cd2e__f8ad303fbb8a.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.40ad5b5638612a62efcc90ece5b9fc1d__109f74b88b71.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+images_jpg.rf.6392dd4a0530b5b83e97080e5b7683d6__a8a02229144d.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.70c625015c49a1495dc6c50731b5ad7d__050edd4c2351.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.7b1fa9d87ff284a23b6cd6968c023441__b3aca3f49d9c.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.9abc196e4270ec50b56701836f059b84__70686ece928d.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.a1761f967aa2323c71f1f4c73293e9f5__794475b7f906.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images_jpg.rf.a381d93285dca56a068045fc14e52358__c044a2013106.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.a66c172d72bc120b6b7946c28824fc28__50417e33342a.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+images_jpg.rf.af02200a7b6f3b8812c32b3d12152ee4__5af1fcdd3272.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images_jpg.rf.b53d79333dc8379ece5dbfbc0e895add__e24e9eaedc91.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images_jpg.rf.c5e573ad8f32104fe01c167f5df1ebea__bee86bc055fc.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.e614a6170f5ca1de633e929cccea7bf2__14449431b46a.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+images_jpg.rf.e9e2f59309129ec30fb2bbf2cbc59c8b__ea562160bd5e.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+images_jpg.rf.f96f44f66b24e35ff8ac7e5add315302__3fe62a2305f1.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+images_jpg.rf.fde259a0686ff046cfb65e0e3b863e85__5e24daadc74b.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+istockphoto-1050788046-640x640_jpg.rf.022f4df1df355928f538e80f89f69091__a9b9d2be1c24.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+istockphoto-1050788046-640x640_jpg.rf.a78a92a1a8ba36c1cfe2552b9178c406__5d6a8c0f9ccd.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+istockphoto-1050788046-640x640_jpg.rf.ef65d055086411b23dc9286110b166d7__f08399394425.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+istockphoto-1159599941-2048x2048_jpg.rf.e4222e1798e6bec4db068585670d02ee__4af408f0c2b6.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+istockphoto-1240836926-612x612_jpg.rf.c9b3c668bf38fe9debefaea54d9d1c70__5570c04d8450.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+istockphoto-179598736-612x612_jpg.rf.0dd9031db407dabfe8101066a01d58d0__7f8bde28d908.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+lice_jpg.rf.38f1ca0ff4e5748cb0c25269a02cec61__941e0d48eedf.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+lice_jpg.rf.611c4e236d77fd6c3f7ee4eee8ad41e5__7667e7133f7e.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+lice_jpg.rf.63b6cad402e8b1fc9b2983d198eb5c61__3e36d62631c9.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+pot-bellied-pig-goettingen-mini-pig-2F5W9J7_jpg.rf.5d467e98f911c901a4cc5b53939f47fb__b32eeb6ef348.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+rc_02c_jpeg_jpg.rf.26d16ffc86abcb942ddb827f01bca108__db531a8bd525.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+rc_02c_jpeg_jpg.rf.86c45cc700b6534d73dcaaeb1b28c86b__46ba8696f687.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+rc_02c_jpeg_jpg.rf.c06d1b2c54549d875c1e21b2ccd228f2__51d2658ecfcc.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+rc_06b_jpeg_jpg.rf.264f2c35de82341f894ba1669c1ccfbf__d38f40ff01bb.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+rc_06b_jpeg_jpg.rf.2be2fc9a76c312c35e5e63a82c4246f4__f3920e69a306.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+rc_06b_jpeg_jpg.rf.d9f6316014f72684e1a6ce9e69ff30fc__6f754ebcabcc.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+skin102_png_jpg.rf.177b5f4fc0bcd521e52dcc9e412029f9__23fca8422534.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+skin102_png_jpg.rf.202b9b4060dcc06ea17ab555c23275c5__e7f9f51bc6c0.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+skin102_png_jpg.rf.33b3aa0b7bce28f0534d600138e2d1e8__b8440ed69f8d.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+skin68_webp_jpg.rf.d8a5da443a8fbc969bb9f4a8a480d329__aed51584638b.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+skin74_webp_jpg.rf.a0e4c2f2204a1d07e7a55a8322fb2b4f__ae337c95a1d2.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+skin90_webp_jpg.rf.57c73ca4648f3591efd6c490265018ef__729b1fb77e85.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+skin90_webp_jpg.rf.6d31fa0388d16bc4ec0302689f26d9f3__2874be09c4ff.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+skin90_webp_jpg.rf.e3ef5b621159e60a38fc7daa4646dc00__cc1d3d61f2ea.jpg,[1],Healthy,Healthy,True,Healthy,Healthy,True,Correct Healthy,warning,,SMALL_IMAGE
+swinepox09_jpg.rf.25e90af399d53f364ff6266bd4e9a9fc__c9c67833eb9f.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+swinepox09_jpg.rf.39aef38b5522c74e9a9c18e27c345cd7__652ca0977435.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+swinepox09_jpg.rf.a303d894c0a0ac46ae52f76c6b0fe80a__40d79cf54b15.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+swinepox09_jpg.rf.f4819ac1cba5879b1b0a589c41126dc5__60dc3160cbe0.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+swinfev1_jpeg_jpg.rf.a3404d355d5dbd79264c6c51ccf30f90__2528620146b5.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+swinfev1_jpeg_jpg.rf.b7ab711af4a0ce199a4f231282eee5b2__322ca87b758b.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+swinfev1_jpeg_jpg.rf.cc030f619987d2b5cc9699b42fcc35b2__491b98830e45.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-1-2-_jpg.rf.8b7e0281a67fa3736590271e8cfb2951__9ed86d0ca824.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-1-2-_jpg.rf.adb27e58c6593bbadaa9a27bc2d3d346__ed0a0f4c187a.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-1-2-_jpg.rf.f0aafd50e2ec90ac62c7f9d55715d4b0__955c836e14dd.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-1-_jpg.rf.28c0ce8b74dbfe730f4b9178ce41082b__ee1e2e88fb57.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-1-_jpg.rf.5a44122058480eb08512ce80f6150779__81ad0b141b3c.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-1-_jpg.rf.8881ecf75d7afc402df027868df8edcf__3afbea6720e9.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+thumb-1-_jpg.rf.b8fefeb3d68180f3d5abd0e8890b5c45__a488a72aa638.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-12-_jpg.rf.3c7c0fff755ecb12a13cd1dd7d5e80ae__85708677299d.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-12-_jpg.rf.70aad5b714f9329ed0ac33c6b71926a1__cd6fc80eff36.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-12-_jpg.rf.e234e65a2b96c58eb4e3adabbeba1a70__6414d7ef49d7.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-12-_jpg.rf.e3f599a01405ce26032f147802fcc302__5f32b4446f0a.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T222619-101_jpg.rf.c376c9c120ec0fcbcbfe552b79d84c0e__21ba0d73d9f1.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T224552-675_jpg.rf.bd0adc7fe07bf3d0a535dccd8a6b14f4__8a07067a6f9b.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T224552-675_jpg.rf.dd3215bf74a399658c35ccbd4b39b6ab__ee73a0cf9052.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T224552-675_jpg.rf.f33c927746111eda811fdcd73e10b390__940cfc673a79.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T231522-605_jpg.rf.0af0d36452bb6e16b4bb3b592f13dd05__2397b31d0fee.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T231601-576_jpg.rf.3c1f943504c5ff4753fc345d0860e544__82d1137b7763.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-2024-10-10T231709-413_jpg.rf.0c011ba48111e5f9ae48ac83ea613eb4__b6165dd43f6f.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T231709-413_jpg.rf.4672ea1be61b2aed8182c487ae23fc6c__d955d0b47a67.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T231709-413_jpg.rf.fca7b4e4e5ca201a85a5c758be774bcd__1c86063bb5f6.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232105-470_jpg.rf.2ec567c30a67a870815e2f7bec0aed97__d6a4574d8206.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232105-470_jpg.rf.335854a407e7d089d5e39edb753a9848__3f5a0d9fc727.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232105-470_jpg.rf.33bfe67c59b17a381bb623443a5c867b__d0cc8c787d22.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232105-470_jpg.rf.5c16bd3b92e66ca0cfbbc82780683090__efc86c32de53.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232200-948_jpg.rf.483dc5d128bf435a25bc2930f7045f58__8f5d57d292a7.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+thumb-2024-10-10T232200-948_jpg.rf.a03dc4f7bce4c60d5f108f72d82d10e2__3e842c502a2d.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+thumb-2024-10-10T232200-948_jpg.rf.c03f757dced76298563aac1670211534__243b0370ce9e.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE
+thumb-2024-10-10T232217-318_jpg.rf.741c010f5846c973439ef8f512397bdf__aa01b4964062.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232323-531_jpg.rf.0d7dde521a7538444a1b09a878435a1a__8dc8ef2be137.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232323-531_jpg.rf.fb51b6729c1a46b4f561482accd2040f__6c65dba11956.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232353-145_jpg.rf.73986cacb89591e4238c7a9edb999804__864d3fc34cd6.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232447-376_jpg.rf.8fdc15eb0c2c271211d2a78b684a7a40__d69187ef5f95.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232513-630_jpg.rf.abf06eea0e594564c0d504d177a41d2e__474c35af7801.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232536-099_jpg.rf.0b63ff946bdffb308eb62568c71d958d__af169a3fdf8b.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+thumb-2024-10-10T232536-099_jpg.rf.3ca91c1a2d947bb239cb37488fffdbed__077deb5fcddf.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+thumb-2024-10-10T232536-099_jpg.rf.7b3e60a596d024b55239d1510d6dba23__084d03dc7921.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+thumb-2024-10-10T232536-099_jpg.rf.c2293aa4a9c88371b67e9919d2a247b8__1ca8d125c77c.jpg,[1],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,False Disease Alert,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+thumb-2024-10-10T232601-535_jpg.rf.12e4c142807dba00b96fac2a32d20030__473599211024.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-2024-10-10T232601-535_jpg.rf.54a40a02490b3cf1b582cb0dac46208e__dae3edeb19cd.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-2024-10-10T232601-535_jpg.rf.e99f1592d57f7581dabee456fbbe6417__38b0476c3477.jpg,[1],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-2024-10-10T232759-229_jpg.rf.2377fb211f58fe3d6960e6575e50936a__ac0c72c537d8.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232759-229_jpg.rf.40d32cf99abf51e2f5cb12b03e38aba0__7ac944318164.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232759-229_jpg.rf.abe000edb8376369d029e1e2ccc4cf12__a44a763d56cb.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232839-264_jpg.rf.5d513405d17fad0da8ce26cfdf3f7c85__1d9f065fcdd1.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232839-264_jpg.rf.72716ee4688b2d88bc4259b1e4dc4f1b__209f3484f596.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232839-264_jpg.rf.8fc543ca23d2622ee169449137d49043__b8bf9fe98637.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T232943-982_jpg.rf.9abcc4fa7e6db90f90c9a113ed468a36__ee86cb90e24e.jpg,[1],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,False Disease Alert,warning,,SMALL_IMAGE
+thumb-2024-10-10T233136-810_jpg.rf.1452905b58ca4659c563fd36d09a0922__ba9a722b9dfc.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T233141-922_jpg.rf.8fe95d85c6cc923a2aee80d5b2b44433__f76f66bc75d1.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-2024-10-10T233151-271_jpg.rf.4563307abb96bb10f29879c2d0aad3cd__c4ceaa3f46dc.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T233151-271_jpg.rf.63cca88d7b59212f9667d6a155cb4cea__28112a9260c3.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T233151-271_jpg.rf.8cb289919d3a7690648741d23d41ee2b__fe12ffe4ce81.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-10T233151-271_jpg.rf.ee2b0939e32434b06a96325a1d1ec369__bf05574b6576.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T001403-295_jpg.rf.201a05a74f85ea46d549951151bb3354__0084fa090771.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T001403-295_jpg.rf.44cd4672f6d007c87aadc76afb6929f9__40d9bfb88484.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T001403-295_jpg.rf.8d27fae3a8567c7278e4210ca54ad958__8482871a9f89.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T001403-295_jpg.rf.b2f69b6b6b2e59e41278a2fb9a4afdaa__94a46d326071.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T001403-295_jpg.rf.e01d955da22bd80c82b0552b9aa8e11f__d0e115c7f204.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T001403-295_jpg.rf.f526e468cd4688d139fcc3892bbe6912__0fbe2490328e.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T001527-394_jpg.rf.6039e8483f07cced5bd2a6ca90881c29__3caba03e4f4f.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T001527-394_jpg.rf.6b8a5e16be39eac9b015948864498661__374255ffdb1c.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T001527-394_jpg.rf.6fec00202dc592c27bf457768634ba34__d1dfbb519750.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T001527-394_jpg.rf.9cd17b49765a5672a62e24dc03c090b7__9ba81a0ee56a.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T001527-394_jpg.rf.cc63733da99167fe318d99b95cb51eb0__c76e4e93d457.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T001537-228_jpg.rf.65452acf16b73d68f4b2eb58423f2a2b__ac9fb899ebc0.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T001537-228_jpg.rf.d92f2cecc20d2c2351e90199fed874ad__cb45ef60091a.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T001537-228_jpg.rf.dbad3ba43f123407f3b6e6eba45be999__f8dcaf8776d3.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T001944-077_jpg.rf.251c1e0d8a29c4c184ee838c2bda28a7__e1c89a93e4d6.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002012-390_jpg.rf.4a48eb36e01e0b1185f29d2b64709222__616616d9d613.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002012-390_jpg.rf.55117d7276f7702c1c8b30dc2e0dadd1__f16d31b26607.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002012-390_jpg.rf.611a0e0470aca928f5f9d982d4d5e5e2__ca08303f4a57.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002012-390_jpg.rf.9c6c0bc7376ef38f97a69c7895c8a132__afbc95093238.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002012-390_jpg.rf.b872bc7d1f061f6d44d840ac0721c0a0__138fa7d6a00b.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002012-390_jpg.rf.cf38030b49c6e99e81dfeb29d564dbb2__0980536fef19.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002030-654_jpg.rf.2a45a80fff4b210d6d811db28cc79bdb__18a3f258ec31.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002134-437_jpg.rf.bf5fd49de1e1b8ed531d0385ac02a3f9__3f9d5a38f53b.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-2024-10-11T002209-749_jpg.rf.0277269bde2953f32fe4c92738c387b0__3cb1ade24b01.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T002209-749_jpg.rf.291ac39831ed13b4d38b4d3f0ad392ff__8f1d8f0a1de6.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T002209-749_jpg.rf.72cd577558f0dfa5c7772983f835529a__fd350ee0815e.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T002209-749_jpg.rf.91a74de03a9ff7f917f5a63b5a8b375f__66976871d22b.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T002209-749_jpg.rf.bee2b9a800ea9414ae21e6f1156fa69c__b1b6caa59cdc.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T002209-749_jpg.rf.ea05ba8b60847f8b04f80c0db5a9cdd3__ce3010c2dc8c.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T002209-749_jpg.rf.fcdf929655dad92dc0762d677e93f1bb__268125bfe2c3.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-2024-10-11T002224-662_jpg.rf.60c84cdcf397b7174bdbea82d3ca8400__008c22a54c80.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002224-662_jpg.rf.99e44c40adf5199e6e83468f5621f899__21d99b8f683c.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002224-662_jpg.rf.9e9037f7fd58e257ce3f039219cc40e6__55cb397995d7.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002438-398_jpg.rf.26809a73cc70de439d6ba80c31f065a4__17775027dcc1.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002438-398_jpg.rf.6d0f4b70fcc9b6a240d9cc445fb7d959__f941422b5a30.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002751-767_jpg.rf.29233b8196f75efec082498ccb1eff2a__d6f369af9c74.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002801-541_jpg.rf.729ea9b456d04722ec69a854eab3f058__85428d7f501a.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002801-541_jpg.rf.77df256140697a07222edf4f3d423e7e__0ef710a6a83a.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-2024-10-11T002801-541_jpg.rf.eb4cd2d367085940cada9cd5315d8afa__8d3ba8de1939.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-21-_jpg.rf.14ff403128ce982e43bc883bb1e7104d__4f8b479f9e6f.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-21-_jpg.rf.192861ad00e7bab570ad9be8b203f38b__6419ad064d29.jpg,[3],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-21-_jpg.rf.56f05b9b078c32c5be899447f6108785__62bd58cfe9c0.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-21-_jpg.rf.738c4e87bb733d733ef36e25b5928df8__e5788443cef7.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-21-_jpg.rf.7876b209719d512f11dae62fbd311668__13e9aedf4477.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-21-_jpg.rf.7d569aee39ce1d06d673f013eb626474__0bd0e2459f7a.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-21-_jpg.rf.994060ee34405e5bbc5ad403608ce56b__87c1f282eb98.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-21-_jpg.rf.b02a361733a34762ed20d46d3619b5f5__419b22270d8e.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-21-_jpg.rf.b9657ad3b26062f8010b17d78cd52051__875398e3b0b5.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-21-_jpg.rf.c2e18338d6c5252e6671a59749db1278__abf9fbc09649.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-21-_jpg.rf.ecb819cbce19cef7012ba4225a178de4__1c5d022a287a.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-21-_jpg.rf.f86e3f361bbd3116391ce15b3dbb0bf5__a2c53df49a1c.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-21-_jpg.rf.fda4429bcec69193f77e36bbf904dc4a__026d7ce214ed.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-23-_jpg.rf.3dc9ef18ecd0515e9e44d56fec2a5f4a__3575b662e9ee.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-23-_jpg.rf.58aba5a6b390bf00d4660259f25cfa32__7e158af7d17e.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-23-_jpg.rf.b0f0b8b228d322d8750bd3f3bae706f4__b0715e50f879.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-32-_jpg.rf.273308e79dc1a5bd7f61e23b66c2f7ac__cc44aabe92e7.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-32-_jpg.rf.4a5ca211b633a81a010db118c8f0ae57__a5e6187e8843.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-32-_jpg.rf.70f186a770002d5db187231c66c41a79__5b400dbcb591.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-32-_jpg.rf.de7cba4c28516031ac871f240c624938__a97a31cbeec8.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-40-_jpg.rf.1648933bdbe411d0df5929dbd28278a6__abbfec7a28b8.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+thumb-40-_jpg.rf.27d250c076137812ba925904ada23a4f__5b79d20eaea2.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+thumb-40-_jpg.rf.4872ce49d6c9d4a4b90fc8414bba58df__960026b26dac.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-40-_jpg.rf.506567338a975312760462a88d5c5566__b1237457fc4b.jpg,"[1, 2]",Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-40-_jpg.rf.8e9d45fb584c98d40ef4f8c4c949a237__91da3422b891.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-40-_jpg.rf.9ed34b9e0f093b03b1e370d8b184a391__47315fd633dd.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE|CLIPPED_LIGHTING
+thumb-40-_jpg.rf.bcfcef14de10528fab96aa1a5812035a__e78123a9dfb5.jpg,[2],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE|POSSIBLE_BLUR
+thumb-43-_jpg.rf.1640da83600957833170c86630cf2ab2__146281157710.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.1b45f1953c5f5e6c0e3c7aee48809aa1__fe68e69bef42.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.343a008e92454ebb55609e951807d306__c86bede2bc5f.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.37d996af6174f4d6dc4bbad170b9c66d__8946b7512fb9.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.5a2c69ea5e06f9284439b85d5eb26654__bd06f6917fdf.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.5faa22ca6f80cbfd51b91c179f62021d__ebe68904418e.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.871c5d9ec62f978e9be3730f6065af62__bb9b953c6509.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.95c5cfffeca7e0340a83b6d5980eee84__fd2409ff6d02.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.c698f4c151461797fb31c531d859c053__7923040cf860.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.cb4c6050965f0a8a6f94ece8d228de7a__647cfd2f9fa9.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.d3c553919dbbe765c4b6d9854ebdc391__f2d359411d3e.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-43-_jpg.rf.dd98d734d6b00a0764934b9f464d14a7__25d2264c8e5a.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-44-_jpg.rf.0c125f06931fcb7eb5a1549158097ebe__dd1162b80b95.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-44-_jpg.rf.727535d4d70d5984582e34034554495f__9039f4e14413.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-44-_jpg.rf.755022ce82d615c494d66087984372cd__3012f04f3aa9.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-44-_jpg.rf.bc380385fca1a58e0cc7c6ac33cbdd03__394df5c5088f.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-50-_jpg.rf.d3d07a5899cd7a247ad03cbe0fc71bda__228daa927f85.jpg,[0],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-56-_jpg.rf.48d168bffab5a185469796424d14c85b__0b39d631055e.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-56-_jpg.rf.754b500d3df586ba2cf41ee3f36f0c80__a2e0e8a000b1.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-56-_jpg.rf.a9678407fa82f63b3c06901bd77b0dce__5806b1746898.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-6-_jpg.rf.1af0d5a71d63f131c8c64db4593354f7__7c8e21d25174.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-6-_jpg.rf.5d8cbd7de441c27db73a4f597be4053f__4b08ff3d90b7.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-6-_jpg.rf.9c9660b747378bfe55afcde54f1298f2__54aec79b1ade.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-6-_jpg.rf.c42f55bca724c8e408a5aedcf45ee97f__a013bd9c3715.jpg,"[1, 3]",Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-6-_jpg.rf.eb9f2c0989994bcdc53ed6679dc6794e__fad5a75c5c52.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-73-_jpg.rf.af0296531b9226b43baa6ce6d7a38d4d__21a4b2bcce7e.jpg,"[0, 1]",Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-79-_jpg.rf.ca841b6439e2d2252bd392d93b5d65a6__05f5829f345d.jpg,[3],Swine Pox,Swine Pox,True,Swine Pox,Swine Pox,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-80-_jpg.rf.22f07851863baf8b29a2629bfdced992__d9efd7cc5fd2.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-80-_jpg.rf.39c92216834e451ee8ce871ae7a0d125__4db940ac421e.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-80-_jpg.rf.82a7b96e6e7925e75c43543c427bf95c__4d3fc5e55cdf.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-80-_jpg.rf.ade2469c6393c32c797deb2d65c42dee__4bf3c3218133.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-84-_jpg.rf.09e6e70a77050df74f58454380a2f556__4b68b62f9304.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-84-_jpg.rf.1e5c12177a708066457e261a8ee15c07__941fbda77d7c.jpg,[2],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-84-_jpg.rf.da55f7a3fb4b8bb3be13d2188ae85045__b70be6c8a3d9.jpg,[2],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-86-_jpg.rf.2db32edc3a590593aca61b4773259e4d__32dac552b252.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-86-_jpg.rf.4e5fba87af1fe8a9c2b8c12dc9f889a4__3c258925b3d4.jpg,[0],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-86-_jpg.rf.51f4721f4f30e35ebd355f4e7593aa2a__d95005d038f5.jpg,[3],Inconclusive,Inconclusive,True,Inconclusive,Inconclusive,True,Inconclusive,warning,,SMALL_IMAGE
+thumb-86-_jpg.rf.a5988e67dbfbc18cea1183328c584325__90f6ba66f171.jpg,[0],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Correct Disease,warning,,SMALL_IMAGE
+thumb-86-_jpg.rf.d16ab97a053a36bfcf604a4cfbb71900__8b7d7797f939.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb-86-_jpg.rf.e65297df384c4024ec52c18556b7d731__fd91a9614907.jpg,[3],Exudative Epidermitis,Exudative Epidermitis,True,Exudative Epidermitis,Exudative Epidermitis,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb1-1-_jpg.rf.74f8f4176c859c4ef00f3d4df7027c64__b4310358d1fb.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb1-1-_jpg.rf.b2bb6f5bbf4b886538bdd189f62c8df2__3f24eb89ea2d.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+thumb1-1-_jpg.rf.bd8dceb8a522a109213ba6d2bb759a4c__0c239b838fc9.jpg,[0],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Wrong Disease,warning,,SMALL_IMAGE
+tineaCorporisRingwormofBody_3446_lg_webp_jpg.rf.699d9bdee59fa9a157e64bcdefdae196__9a145ee5132a.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+tineaCorporisRingwormofBody_3446_lg_webp_jpg.rf.9311d7329cbe2353cd8b1333419161de__18e110b1c38c.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE
+tineaCorporisRingwormofBody_3446_lg_webp_jpg.rf.a84f3dac0c6321ea56fc9058fa801a64__601224a754b9.jpg,[2],Sarcoptic Mange,Sarcoptic Mange,True,Sarcoptic Mange,Sarcoptic Mange,True,Correct Disease,warning,,SMALL_IMAGE

@@ -1,0 +1,9 @@
+{
+  "_comment": "EXPERIMENTAL input-quality thresholds. Unvalidated on field samples; tune before relying on them. Only technical failures reject an image; everything else is a warning.",
+  "experimental": true,
+  "min_side_reject_px": 128,
+  "min_side_warn_px": 320,
+  "mean_luma_warn_low": 50.0,
+  "mean_luma_warn_high": 210.0,
+  "blur_laplacian_var_warn": 25.0
+}

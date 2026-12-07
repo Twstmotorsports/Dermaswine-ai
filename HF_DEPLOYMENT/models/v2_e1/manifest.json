@@ -1,0 +1,46 @@
+{
+    "package_version": "DermaSwine_V2_E1_Policy2",
+    "production_approved": false,
+    "files": {
+        "README.txt": {
+            "size_bytes": 1355,
+            "sha256": "44ec268b20e7735ee9b1d76d5f369e8104993c9285e9d313597bbf3cab7e2376"
+        },
+        "REPORTS/application_comparison.csv": {
+            "size_bytes": 2377,
+            "sha256": "2ef740db12efb70a86d66088a9e6b1a0c739d087f97efd5573fb856a8ff8f604"
+        },
+        "REPORTS/final_policy_comparison.csv": {
+            "size_bytes": 357,
+            "sha256": "2d4d141eedfe8f5bbbee0003ad8dbf4e4b227288e1dcb04146f137d8fa67db1a"
+        },
+        "REPORTS/model_comparison.csv": {
+            "size_bytes": 617,
+            "sha256": "11784337a9b4193220aba268ac49d50e04b02f7a7feaa707f38dd36ce0ccce6c"
+        },
+        "REPORTS/per_class_comparison.csv": {
+            "size_bytes": 1486,
+            "sha256": "54b8c04ddb26b858bddfd6034016f852aac56ef88267a2994377309443c9aeb7"
+        },
+        "REPORTS/raw_model_comparison.csv": {
+            "size_bytes": 993,
+            "sha256": "817a2511d217899604a303340b669753bf2964cdc35062d96840c0d948590b51"
+        },
+        "best.pt": {
+            "size_bytes": 22482410,
+            "sha256": "fa35a5e8bf21af22e75dd03ee066f37c80927c61d17c7a148c78bf3662305f8f"
+        },
+        "model_config.json": {
+            "size_bytes": 1008,
+            "sha256": "44c17d8f67f3015a63e9d030a68ab87f26a071faddbb2e6e1a707223335c0df4"
+        },
+        "requirements.txt": {
+            "size_bytes": 21,
+            "sha256": "243eeda20724998e1a6d74467eb75d1ed0b231ec1899f6b760fff39672a8f4e0"
+        },
+        "rollback_config.json": {
+            "size_bytes": 915,
+            "sha256": "8784c39f7b8e868b6f422a0500c775d68f7a3a32b57c86fbc10dc880ad3847d9"
+        }
+    }
+}
