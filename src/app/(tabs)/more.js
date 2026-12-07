@@ -19,6 +19,7 @@ import {
 } from '../../services/demoMode';
 import { confirmAction, showNotice, showToast } from '../../utils/dialog';
 import { resetGate, startTour } from '../../services/tourService';
+import { useDevMode } from '../../services/devMode';
 
 const SECTIONS = [
   {
@@ -35,6 +36,7 @@ export default function More() {
   const { colors, isDark, setDark } = useAppTheme();
   const [user, setUser] = useState(getCurrentUser());
   const [demo, setDemo] = useState(isDemoMode());
+  const [devMode, setDevMode] = useDevMode();
 
   useEffect(() => {
     const unsubAuth = subscribeToAuth(setUser);
@@ -163,6 +165,21 @@ export default function More() {
               }}
             />
           )}
+          <ListRow
+            icon="code-slash-outline"
+            title="Developer Mode"
+            subtitle={devMode ? 'Debug panel enabled on Screening Results' : 'Hidden during ordinary use'}
+            showChevron={false}
+            bordered
+            right={
+              <Switch
+                value={devMode}
+                onValueChange={(value) => setDevMode(value)}
+                trackColor={{ false: colors.borderStrong, true: colors.primary }}
+                thumbColor="#FFFFFF"
+              />
+            }
+          />
           <ListRow
             icon="compass-outline"
             title="Take app tour"

@@ -110,6 +110,34 @@ test('normalizePayload throws ScanError(rejected) on quality rejection', () => {
   );
 });
 
+test('normalizePayload throws ScanError(subject_uncertain) for Subject Verification modal', () => {
+  assert.throws(
+    () =>
+      normalizePayload(
+        {
+          status: 'subject_uncertain',
+          subject_check: { status: 'uncertain', message: 'Confirm pig skin close-up.' },
+        },
+        200
+      ),
+    (err) => err instanceof ScanError && err.kind === 'subject_uncertain'
+  );
+});
+
+test('normalizePayload throws ScanError(unsupported_condition) for Possible Unsupported Condition modal', () => {
+  assert.throws(
+    () =>
+      normalizePayload(
+        {
+          status: 'unsupported_condition',
+          ood_check: { status: 'ood_flagged', message: 'Possible unsupported condition.' },
+        },
+        200
+      ),
+    (err) => err instanceof ScanError && err.kind === 'unsupported_condition'
+  );
+});
+
 test('parseHttpResponse handles 503, 504, 500, and invalid JSON', () => {
   assert.throws(
     () => parseHttpResponse({ ok: false, status: 503, body: '' }),

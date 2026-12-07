@@ -339,8 +339,8 @@ export const detect = async (imageUri, meta = {}) => {
 export const DISEASE_INFO = {
   healthy: {
     id: 'healthy',
-    title: 'No Visible Signs Detected',
-    shortName: 'Supported diseases',
+    title: 'Healthy',
+    shortName: 'Healthy Skin',
     severity: 'none',
     summary:
       'No visible signs of the supported skin diseases (Exudative Epidermitis, Sarcoptic Mange, Swine Pox) were detected in this photo. This does not confirm that the pig is healthy or disease-free.',

@@ -1,0 +1,113 @@
+{
+  "v1_metadata": {
+    "file": "best.pt",
+    "epoch": -1,
+    "date": "2026-11-14T17:13:26.761984+00:00",
+    "version": "8.4.212",
+    "data": "/content/1-Derma-AI-2-1/data.yaml",
+    "imgsz": 320,
+    "epochs": 100,
+    "model": "yolov8s.pt"
+  },
+  "v2_metadata": {
+    "file": "models\\v2_e1\\best.pt",
+    "epoch": -1,
+    "date": "2026-12-03T18:59:29.742363+00:00",
+    "version": "8.4.212",
+    "data": "/content/dermaswine_v2/data.yaml",
+    "imgsz": 320,
+    "epochs": 100,
+    "model": "yolov8s.pt"
+  },
+  "ood_split_protocol": {
+    "fit_count": 425,
+    "cal_count": 141,
+    "holdout_eval_count": 144,
+    "calibrated_thresholds": {
+      "mahal_p95": 58.047,
+      "mahal_p99": 68.839,
+      "cos_p95": 0.3001,
+      "cos_p99": 0.4268
+    },
+    "holdout_id_false_flag_rate": {
+      "mahal_p95_pct": 4.17,
+      "mahal_p99_pct": 2.78,
+      "cos_p95_pct": 9.72,
+      "cos_p99_pct": 1.39
+    },
+    "unseen_pig_reference_4": [
+      {
+        "file": "exudative-epidermitis.jpg",
+        "mahal": 64.7727,
+        "cos": 0.1864,
+        "flag_m_p95": true,
+        "flag_m_p99": false
+      },
+      {
+        "file": "healthy.jpg",
+        "mahal": 59.3062,
+        "cos": 0.2383,
+        "flag_m_p95": true,
+        "flag_m_p99": false
+      },
+      {
+        "file": "sarcoptic-mange.jpg",
+        "mahal": 60.9593,
+        "cos": 0.1584,
+        "flag_m_p95": true,
+        "flag_m_p99": false
+      },
+      {
+        "file": "swine-pox.jpg",
+        "mahal": 63.7988,
+        "cos": 0.1535,
+        "flag_m_p95": true,
+        "flag_m_p99": false
+      }
+    ],
+    "non_pig_assets_6": [
+      {
+        "file": "android-icon-background.png",
+        "mahal": 204.0558,
+        "cos": 0.7516,
+        "flag_m_p95": true,
+        "flag_m_p99": true
+      },
+      {
+        "file": "android-icon-foreground.png",
+        "mahal": 192.6067,
+        "cos": 0.703,
+        "flag_m_p95": true,
+        "flag_m_p99": true
+      },
+      {
+        "file": "android-icon-monochrome.png",
+        "mahal": 184.774,
+        "cos": 0.6593,
+        "flag_m_p95": true,
+        "flag_m_p99": true
+      },
+      {
+        "file": "favicon.png",
+        "mahal": 79.0616,
+        "cos": 0.2567,
+        "flag_m_p95": true,
+        "flag_m_p99": true
+      },
+      {
+        "file": "icon.png",
+        "mahal": 96.1937,
+        "cos": 0.2689,
+        "flag_m_p95": true,
+        "flag_m_p99": true
+      },
+      {
+        "file": "splash-icon.png",
+        "mahal": 206.2424,
+        "cos": 0.7883,
+        "flag_m_p95": true,
+        "flag_m_p99": true
+      }
+    ]
+  }
+}

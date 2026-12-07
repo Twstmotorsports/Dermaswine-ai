@@ -39,6 +39,9 @@ export const buildImageCandidates = (item = {}, documentDirectory = null) => {
   if (!isDurableLocalUri(item.imageUri)) {
     add(item.imageUri);
   }
+  if (!documentDirectory && item.screeningId) {
+    add(`${WEB_REFERENCE_PREFIX}${item.screeningId}`);
+  }
   add(item.annotatedImageUrl);
   return out;
 };

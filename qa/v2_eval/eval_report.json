@@ -1,0 +1,265 @@
+{
+  "healthy_threshold_sweep": [
+    {
+      "healthy_threshold": 0.6,
+      "correct_healthy": 87,
+      "false_healthy": 24,
+      "correct_disease": 336,
+      "wrong_disease": 177,
+      "false_disease_alert": 38,
+      "inconclusive": 48,
+      "inconclusive_rate_pct": 6.76,
+      "disease_recall_pct": 58.43,
+      "disease_precision_pct": 60.98,
+      "overall_correct_pct": 59.58
+    },
+    {
+      "healthy_threshold": 0.65,
+      "correct_healthy": 79,
+      "false_healthy": 21,
+      "correct_disease": 336,
+      "wrong_disease": 177,
+      "false_disease_alert": 38,
+      "inconclusive": 59,
+      "inconclusive_rate_pct": 8.31,
+      "disease_recall_pct": 58.43,
+      "disease_precision_pct": 60.98,
+      "overall_correct_pct": 58.45
+    },
+    {
+      "healthy_threshold": 0.7,
+      "correct_healthy": 73,
+      "false_healthy": 13,
+      "correct_disease": 336,
+      "wrong_disease": 177,
+      "false_disease_alert": 38,
+      "inconclusive": 73,
+      "inconclusive_rate_pct": 10.28,
+      "disease_recall_pct": 58.43,
+      "disease_precision_pct": 60.98,
+      "overall_correct_pct": 57.61
+    },
+    {
+      "healthy_threshold": 0.75,
+      "correct_healthy": 67,
+      "false_healthy": 7,
+      "correct_disease": 336,
+      "wrong_disease": 177,
+      "false_disease_alert": 38,
+      "inconclusive": 85,
+      "inconclusive_rate_pct": 11.97,
+      "disease_recall_pct": 58.43,
+      "disease_precision_pct": 60.98,
+      "overall_correct_pct": 56.76
+    },
+    {
+      "healthy_threshold": 0.8,
+      "correct_healthy": 57,
+      "false_healthy": 2,
+      "correct_disease": 336,
+      "wrong_disease": 177,
+      "false_disease_alert": 38,
+      "inconclusive": 100,
+      "inconclusive_rate_pct": 14.08,
+      "disease_recall_pct": 58.43,
+      "disease_precision_pct": 60.98,
+      "overall_correct_pct": 55.35
+    },
+    {
+      "healthy_threshold": 0.85,
+      "correct_healthy": 47,
+      "false_healthy": 0,
+      "correct_disease": 336,
+      "wrong_disease": 177,
+      "false_disease_alert": 38,
+      "inconclusive": 112,
+      "inconclusive_rate_pct": 15.77,
+      "disease_recall_pct": 58.43,
+      "disease_precision_pct": 60.98,
+      "overall_correct_pct": 53.94
+    }
+  ],
+  "v1_vs_v2": {
+    "v1_policy2_eval": {
+      "healthy_threshold": 0.85,
+      "correct_healthy": 48,
+      "false_healthy": 6,
+      "correct_disease": 419,
+      "wrong_disease": 116,
+      "false_disease_alert": 31,
+      "inconclusive": 90,
+      "inconclusive_rate_pct": 12.68,
+      "disease_recall_pct": 72.87,
+      "disease_precision_pct": 74.03,
+      "overall_correct_pct": 65.77
+    },
+    "v2_policy2_eval": {
+      "healthy_threshold": 0.85,
+      "correct_healthy": 47,
+      "false_healthy": 0,
+      "correct_disease": 336,
+      "wrong_disease": 177,
+      "false_disease_alert": 38,
+      "inconclusive": 112,
+      "inconclusive_rate_pct": 15.77,
+      "disease_recall_pct": 58.43,
+      "disease_precision_pct": 60.98,
+      "overall_correct_pct": 53.94
+    },
+    "healthy_gt_count": 135,
+    "v1_healthy_score_median": 0.7847,
+    "v2_healthy_score_median": 0.7509,
+    "v1_healthy_ge_085": 48,
+    "v2_healthy_ge_085": 47
+  },
+  "subject_validator": {
+    "ready": true,
+    "rss_delta_mb": 6.6,
+    "cpu_latency_ms_mean": 17.78,
+    "cpu_latency_ms_p95": 26.64,
+    "valid_pig_710_outcomes": {
+      "uncertain": 349,
+      "pig": 309,
+      "non_pig": 52
+    },
+    "valid_pig_false_rejection_rate_pct": 7.32,
+    "sample_false_rejects": [
+      [
+        "4-30_webp_jpg.rf.23031817cda64e19598fd760cfac870d__6c1ae03cb5ff.jpg",
+        "dugong",
+        0.6678
+      ],
+      [
+        "BRc0Ujcv1sgpPJBRcWykaQ_webp_jpg.rf.188a8850c4747a04219b3307e8069a25__2b0afc4ccf0c.jpg",
+        "Mexican hairless",
+        0.7405
+      ],
+      [
+        "BRc0Ujcv1sgpPJBRcWykaQ_webp_jpg.rf.cfc0e9ce5b0ed4e78e1c092655ea0c2b__f1e5b790e945.jpg",
+        "Mexican hairless",
+        0.5543
+      ],
+      [
+        "SESC_0011-08-3-300x199_jpg.rf.a2973620ca0a3a1ca867066eaacb87d1__e67fa66020ad.jpg",
+        "butcher shop",
+        0.7614
+      ],
+      [
+        "Screenshot-2024-09-20-051446_png_jpg.rf.2bbbf3990a41a6734a38c5e0abd3caf3__d00c5c590ad4.jpg",
+        "black-footed ferret",
+        0.6604
+      ],
+      [
+        "Screenshot-2024-09-20-051446_png_jpg.rf.647cdec23a47962d4d40a06739d14e1b__a7f13114c83b.jpg",
+        "black-footed ferret",
+        0.6054
+      ],
+      [
+        "Screenshot-2024-09-20-051446_png_jpg.rf.741a18b160b272c3ce1118b038506574__4211e8fe7f02.jpg",
+        "black-footed ferret",
+        0.6632
+      ],
+      [
+        "Screenshot-2024-09-20-051446_png_jpg.rf.9c200296c2ec3e8e1eb9b77b74b13633__38b0e208fc25.jpg",
+        "black-footed ferret",
+        0.5557
+      ],
+      [
+        "Screenshot-2024-09-20-051446_png_jpg.rf.de3889cebfea9206b9effc8fd4b5e40b__b688b03f5cf6.jpg",
+        "black-footed ferret",
+        0.6381
+      ],
+      [
+        "Screenshot-2024-10-02-132348_png_jpg.rf.9f5d7d1785df7668c8baf3120f13187f__0c63ae6e70e1.jpg",
+        "French loaf",
+        0.5656
+      ]
+    ],
+    "non_pig_asset_tests": [
+      {
+        "file": "android-icon-background.png",
+        "status": "uncertain",
+        "top": "nematode",
+        "prob": 0.025
+      },
+      {
+        "file": "android-icon-foreground.png",
+        "status": "uncertain",
+        "top": "digital clock",
+        "prob": 0.3803
+      },
+      {
+        "file": "android-icon-monochrome.png",
+        "status": "uncertain",
+        "top": "lampshade",
+        "prob": 0.2711
+      },
+      {
+        "file": "favicon.png",
+        "status": "uncertain",
+        "top": "digital clock",
+        "prob": 0.5135
+      },
+      {
+        "file": "icon.png",
+        "status": "uncertain",
+        "top": "jigsaw puzzle",
+        "prob": 0.194
+      },
+      {
+        "file": "splash-icon.png",
+        "status": "non_pig",
+        "top": "digital clock",
+        "prob": 0.8127
+      }
+    ]
+  },
+  "ood_feature_space": {
+    "fit_info": {
+      "feature_dim": 512,
+      "mahal_p95": 22.0711,
+      "cosine_p95": 0.3251
+    },
+    "latency_ms_mean": 1.254,
+    "id_mahal_median": 15.749,
+    "id_cos_median": 0.1415,
+    "non_pig_asset_ood": [
+      {
+        "file": "android-icon-background.png",
+        "mahal": 175.2253,
+        "cos": 0.7546,
+        "flagged": true
+      },
+      {
+        "file": "android-icon-foreground.png",
+        "mahal": 171.4253,
+        "cos": 0.7078,
+        "flagged": true
+      },
+      {
+        "file": "android-icon-monochrome.png",
+        "mahal": 163.3341,
+        "cos": 0.6533,
+        "flagged": true
+      },
+      {
+        "file": "favicon.png",
+        "mahal": 66.3213,
+        "cos": 0.2463,
+        "flagged": true
+      },
+      {
+        "file": "icon.png",
+        "mahal": 83.7604,
+        "cos": 0.2588,
+        "flagged": true
+      },
+      {
+        "file": "splash-icon.png",
+        "mahal": 181.6945,
+        "cos": 0.7843,
+        "flagged": true
+      }
+    ]
+  }
+}

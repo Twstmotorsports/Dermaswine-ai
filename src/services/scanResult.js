@@ -74,6 +74,24 @@ export const normalizePayload = (payload, httpStatus = 200) => {
     });
   }
 
+  if (payload.status === 'subject_uncertain') {
+    const info = payload.subject_check || {};
+    throw new ScanError(
+      'subject_uncertain',
+      info.message || 'Could not automatically confirm whether this close-up photo shows a pig.',
+      { code: 'SUBJECT_UNCERTAIN', httpStatus }
+    );
+  }
+
+  if (payload.status === 'unsupported_condition') {
+    const info = payload.ood_check || {};
+    throw new ScanError(
+      'unsupported_condition',
+      info.message || 'This photo may show an unsupported skin condition outside the four trained classes.',
+      { code: 'POSSIBLE_UNSUPPORTED_CONDITION', httpStatus }
+    );
+  }
+
   if (payload.status === 'rejected') {
     const error = payload.error || {};
     throw new ScanError('rejected', error.message || 'This image cannot be analyzed.', {
@@ -151,6 +169,11 @@ export const normalizePayload = (payload, httpStatus = 200) => {
     modelVersion: payload.model_version,
     policyVersion: payload.policy_version,
     imageQuality: { status: String(quality.status || 'not_evaluated'), reasons: qualityReasons },
+    subjectCheckStatus: String(payload.subject_check?.status || 'not_evaluated'),
+    thresholds:
+      payload.thresholds && typeof payload.thresholds === 'object'
+        ? payload.thresholds
+        : null,
     processingTimeMs: isFiniteNumber(payload.processing_time_ms) ? payload.processing_time_ms : null,
     bbox: normalizeBox(matching?.box),
     shadowPolicyDecisions: payload.shadow_policy_decisions || null,
@@ -194,6 +217,8 @@ export const toStoredScan = (result, extra = {}) => ({
   uncertaintyReasons: result.uncertaintyReasons,
   imageQualityStatus: result.imageQuality.status,
   imageQualityReasons: result.imageQuality.reasons.map((reason) => reason.code || String(reason)),
+  subjectCheckStatus: result.subjectCheckStatus || 'not_evaluated',
+  thresholds: result.thresholds || null,
   inferenceLatencyMs: result.processingTimeMs,
   shadowPolicyDecisions: result.shadowPolicyDecisions,
   ...extra,

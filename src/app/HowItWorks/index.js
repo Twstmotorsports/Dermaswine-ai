@@ -32,7 +32,7 @@ const PIPELINE = [
   {
     icon: 'stats-chart-outline',
     title: 'Classification Output',
-    body: 'You get the predicted disease/class, confidence score, alternatives, and the annotated image when available.',
+    body: 'You get the predicted disease/class, confidence score, and the annotated image when available.',
   },
   {
     icon: 'medkit-outline',

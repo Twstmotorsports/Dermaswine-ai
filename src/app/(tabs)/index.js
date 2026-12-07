@@ -206,7 +206,6 @@ export default function Home() {
                           disease: diseaseKey,
                           outcome: item.scanOutcome || '',
                           confidence: String(item.confidence ?? ''),
-                          alternatives: JSON.stringify(item.alternatives || []),
                           reasons: JSON.stringify(item.uncertaintyReasons || []),
                           modelVersion: item.modelVersion || '',
                           policyVersion: item.policyVersion || '',

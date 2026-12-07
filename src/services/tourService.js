@@ -70,7 +70,7 @@ export const TOUR_STEPS = [
     icon: 'document-text-outline',
     badge: 'Results',
     title: 'Read the result',
-    body: 'Each result shows the annotated lesion box, preliminary confidence, alternatives, and treatment & biosecurity guidance. Always confirm with a vet.',
+    body: 'Each result shows the annotated lesion box, preliminary confidence, and treatment & biosecurity guidance. Always confirm with a vet.',
     route: '/detect',
     position: 'center',
   },

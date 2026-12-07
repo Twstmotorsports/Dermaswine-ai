@@ -24,12 +24,9 @@ import {
 import { getRecommendations, normalizeClassLabel } from '../../services/YOLOService';
 import { OUTCOME } from '../../services/scanResult';
 import { useScreeningImageUri } from '../../services/screeningImages';
+import { useDevMode } from '../../services/devMode';
 import { useAppTheme } from '../../services/themeMode';
-import {
-  radius,
-  severityColor,
-  severityLabel,
-} from '../../theme';
+import { radius } from '../../theme';
 import { confirmAction, showNotice, showToast } from '../../utils/dialog';
 
 const SECTIONS = [
@@ -49,6 +46,28 @@ const parseList = (value) => {
   }
 };
 
+const parseObject = (value) => {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(String(value));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+const fmtScore = (value) => {
+  const num = Number(value);
+  return Number.isFinite(num) ? num.toFixed(3) : '—';
+};
+
+const POLICY2_DEFAULTS = {
+  disease_threshold: 0.2,
+  healthy_threshold: 0.85,
+  disease_veto: 0.2,
+  ambiguity_margin: 0.05,
+};
+
 const UNCERTAINTY_TEXT = {
   ambiguous_between_diseases:
     'Two supported conditions scored too similarly for the model to tell them apart.',
@@ -63,12 +82,12 @@ const UNCERTAINTY_TEXT = {
 export default function Results() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
+  const [devMode] = useDevMode();
   const {
     imageUri,
     annotatedImageUrl,
     disease,
     confidence,
-    alternatives,
     farmName,
     pigId,
     screeningId,
@@ -80,12 +99,26 @@ export default function Results() {
     reasons,
     modelVersion,
     policyVersion,
+    classScores: classScoresParam,
+    topDiseaseScore: topDiseaseScoreParam,
+    secondDiseaseScore: secondDiseaseScoreParam,
+    ambiguityGap: ambiguityGapParam,
+    imageQualityStatus: imageQualityStatusParam,
+    subjectCheckStatus: subjectCheckStatusParam,
+    processingTimeMs: processingTimeMsParam,
+    thresholds: thresholdsParam,
   } = useLocalSearchParams();
 
   const [annotatedImageFailed, setAnnotatedImageFailed] = useState(false);
   const [failedOriginal, setFailedOriginal] = useState('');
   const [imageMode, setImageMode] = useState('annotated');
-  const resolvedOriginal = useScreeningImageUri(imageUri ? String(imageUri) : '');
+  const resolvedOriginal = useScreeningImageUri(
+    imageUri
+      ? String(imageUri)
+      : Platform.OS === 'web' && screeningId
+        ? `dermaswine-screening-image:${String(screeningId)}`
+        : ''
+  );
 
   const parsedBox = useMemo(() => {
     if (!box) return null;
@@ -96,16 +129,6 @@ export default function Results() {
       return null;
     }
   }, [box]);
-
-  const parsedAlternatives = useMemo(() => {
-    if (!alternatives) return [];
-    try {
-      const value = JSON.parse(String(alternatives));
-      return Array.isArray(value) ? value : [];
-    } catch {
-      return [];
-    }
-  }, [alternatives]);
 
   const viewSavedResult = () => {
     if (savePending === '1') {
@@ -158,22 +181,26 @@ export default function Results() {
   const needsReview = isInconclusive;
   const info = getRecommendations(String(disease));
   const confidenceValue = Math.min(1, Math.max(0, Number(confidence) || 0));
-  const alternativeScores = new Map();
-  parsedAlternatives.forEach((alternative) => {
-    const label = normalizeClassLabel(alternative?.label);
-    const score = Number(alternative?.confidence);
-    if (label && label !== primaryLabel && Number.isFinite(score) && score > 0 && score <= 1) {
-      alternativeScores.set(label, Math.max(score, alternativeScores.get(label) || 0));
-    }
-  });
-  const rankedAlternatives = [...alternativeScores].sort((a, b) => b[1] - a[1]);
   const retakeTips = parseList(retake);
   const reviewReasons = parseList(reasons)
     .map((code) => UNCERTAINTY_TEXT[code])
     .filter(Boolean);
   const reviewReason =
     reviewReasons[0] || 'The model could not reach a reliable conclusion for this photo.';
-  const accent = severityColor(info.severity);
+  const accent =
+    confidenceValue >= 0.8
+      ? colors.healthy
+      : confidenceValue >= 0.7
+        ? colors.warning
+        : colors.danger;
+  const confidenceTone =
+    confidenceValue >= 0.8 ? 'healthy' : confidenceValue >= 0.7 ? 'warning' : 'danger';
+  const confidenceChipLabel =
+    confidenceValue >= 0.8
+      ? 'High confidence'
+      : confidenceValue >= 0.7
+        ? 'Moderate confidence'
+        : 'Low confidence';
 
   const rawOriginal = resolvedOriginal === failedOriginal ? '' : resolvedOriginal;
   const rawAnnotated =
@@ -210,13 +237,10 @@ export default function Results() {
         ? 'Screening result: Inconclusive'
         : isNoSigns
           ? 'Screening result: No visible signs of supported diseases detected (not a health clearance)'
-          : 'Screening result: Possible condition (screening aid, not a diagnosis)',
+          : `Screening result: ${info.title}`,
       needsReview
         ? `Highest disease model score: ${pct}%`
         : `${isNoSigns ? 'No-visible-signs' : info.title} model score: ${pct}% (raw model score, not a calibrated probability)`,
-      ...rankedAlternatives.map(([label, score]) =>
-        `Alternative: ${getRecommendations(label).title} (${Math.round(score * 100)}%)`
-      ),
       modelVersion ? `Model: ${String(modelVersion)} / ${String(policyVersion || '')}` : '',
       notes ? `Field notes: ${String(notes)}` : '',
       ...(needsReview ? [reviewReason, 'Share the photo and screening report with a veterinarian.'] : [
@@ -373,10 +397,10 @@ export default function Results() {
       >
         <View style={styles.assessmentTop}>
           <View style={styles.chipRow}>
-            {needsReview ? <StatusChip label="Inconclusive" tone="warning" /> : isNoSigns ? (
-              <StatusChip label="No visible signs" severity="none" />
+            {needsReview ? (
+              <StatusChip label="Inconclusive" tone="warning" />
             ) : (
-              <StatusChip label={`Possible · ${severityLabel(info.severity)}`} severity={info.severity} />
+              <StatusChip label={confidenceChipLabel} tone={confidenceTone} />
             )}
             {String(screeningId || '').startsWith('DEMO-') ? (
               <StatusChip label="Demo" tone="warning" icon="flask-outline" />
@@ -402,15 +426,11 @@ export default function Results() {
         </View>
 
         <AppText variant="pageTitle" style={styles.conditionTitle}>
-          {needsReview ? 'Inconclusive screening' : isNoSigns ? info.title : `Possible: ${info.title}`}
+          {needsReview ? 'Inconclusive screening' : info.title}
         </AppText>
         {needsReview ? (
           <AppText variant="caption" color={colors.textMuted} style={styles.shortName}>
             {reviewReason}
-          </AppText>
-        ) : isNoSigns ? (
-          <AppText variant="caption" color={colors.textMuted} style={styles.shortName}>
-            This is not confirmation that the pig is healthy or disease-free.
           </AppText>
         ) : info.shortName && info.shortName !== info.title ? (
           <AppText variant="caption" color={colors.accent} style={styles.shortName}>
@@ -452,35 +472,12 @@ export default function Results() {
         ) : null}
 
         <ConfidenceMeter
-          label={
-            needsReview
-              ? 'Highest disease score (raw model score)'
-              : isNoSigns
-                ? 'No-visible-signs score (raw model score)'
-                : 'Model confidence score (not a probability)'
-          }
+          label={needsReview ? 'Highest disease score' : 'Confidence score'}
           value={confidenceValue}
           color={accent}
           style={styles.meter}
         />
 
-        {rankedAlternatives.length > 0 && (
-          <View style={[styles.altBlock, { borderTopColor: colors.border }]}>
-            <AppText variant="label" color={colors.textMuted} style={styles.altHeading}>
-              {needsReview ? 'Highest model scores' : 'Other model matches'}
-            </AppText>
-            {rankedAlternatives.map(([label, score]) => (
-              <ConfidenceMeter
-                key={label}
-                label={getRecommendations(label).title}
-                value={score}
-                color={colors.accent}
-                compact
-                style={styles.altMeter}
-              />
-            ))}
-          </View>
-        )}
       </Card>
 
       <View
@@ -500,7 +497,7 @@ export default function Results() {
               ? 'Retake a close-up in good light'
               : isNoSigns
                 ? 'Not a health clearance. See a vet if you notice symptoms'
-                : 'Possible condition: confirm with a vet before treatment'}
+                : 'Confirm with a vet before treatment'}
           </AppText>
           {needsReview && (
             <View style={styles.nextStepDetail}>
@@ -525,6 +522,67 @@ export default function Results() {
                 </AppText>
               </View>
             ))}
+          </View>
+        </Accordion>
+      )}
+
+      {devMode && (
+        <Accordion title="Developer Debug Panel" icon="code-slash-outline" style={styles.guidance}>
+          <View style={styles.guidanceBody}>
+            {(() => {
+              const scores = parseObject(classScoresParam) || {};
+              const thr = parseObject(thresholdsParam) || POLICY2_DEFAULTS;
+              const rawReasons = parseList(reasons);
+              const decisionLabel = needsReview
+                ? 'Inconclusive'
+                : isNoSigns
+                  ? 'Healthy (No visible signs)'
+                  : info.title;
+              const decisionReasonText = needsReview
+                ? `${reviewReason}${rawReasons.length ? ` (${rawReasons.join(', ')})` : ''}`
+                : isNoSigns
+                  ? 'Healthy score met threshold and highest disease score stayed below veto.'
+                  : 'Top disease score met threshold and cleared ambiguity margin.';
+              const latencyVal = Number(processingTimeMsParam);
+              const rows = [
+                ['Exudative Epidermitis', fmtScore(scores.exudative_epidermitis)],
+                ['Healthy', fmtScore(scores.healthy)],
+                ['Sarcoptic Mange', fmtScore(scores.sarcoptic_mange)],
+                ['Swine Pox', fmtScore(scores.swine_pox)],
+                ['Highest disease score', fmtScore(topDiseaseScoreParam)],
+                ['Second-highest disease score', fmtScore(secondDiseaseScoreParam)],
+                ['Ambiguity gap', fmtScore(ambiguityGapParam)],
+                ['Disease threshold', fmtScore(thr.disease_threshold)],
+                ['Healthy threshold', fmtScore(thr.healthy_threshold)],
+                ['Disease veto', fmtScore(thr.disease_veto)],
+                ['Ambiguity margin', fmtScore(thr.ambiguity_margin)],
+                ['Final predicted class', decisionLabel],
+                ['Decision reason', decisionReasonText],
+                ['Image quality status', String(imageQualityStatusParam || 'not_evaluated')],
+                ['Subject validation status', String(subjectCheckStatusParam || 'not_evaluated')],
+                ['Model version', String(modelVersion || '—')],
+                ['Policy version', String(policyVersion || '—')],
+                [
+                  'Inference latency',
+                  Number.isFinite(latencyVal) && latencyVal > 0 ? `${latencyVal.toFixed(1)} ms` : '—',
+                ],
+              ];
+              return (
+                <>
+                  {rows.map(([label, val]) => (
+                    <View key={label} style={styles.guidanceSection}>
+                      <AppText variant="label">{label}</AppText>
+                      <AppText variant="caption" color={colors.textSecondary}>
+                        {val}
+                      </AppText>
+                    </View>
+                  ))}
+                  <AppText variant="caption" color={colors.textMuted}>
+                    Raw model scores are uncalibrated detection confidences, not clinical probabilities.
+                  </AppText>
+                </>
+              );
+            })()}
           </View>
         </Accordion>
       )}
@@ -663,17 +721,6 @@ const styles = StyleSheet.create({
   },
   meter: {
     marginTop: 16,
-  },
-  altBlock: {
-    marginTop: 16,
-    paddingTop: 14,
-    borderTopWidth: 1,
-  },
-  altHeading: {
-    marginBottom: 4,
-  },
-  altMeter: {
-    marginTop: 10,
   },
   nextStep: {
     marginTop: 12,

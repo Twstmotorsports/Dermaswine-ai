@@ -390,7 +390,6 @@ export default function CameraScreen() {
         disease: current.result.label,
         outcome: current.result.outcome || '',
         confidence: String(current.result.confidence),
-        alternatives: JSON.stringify(current.result.alternatives || []),
         retake: JSON.stringify(current.result.retakeInstructions || []),
         reasons: JSON.stringify(current.result.uncertaintyReasons || []),
         modelVersion: current.result.modelVersion || '',
@@ -418,11 +417,8 @@ export default function CameraScreen() {
     : previewOutcome === OUTCOME.INCONCLUSIVE
       ? 'Inconclusive'
       : previewOutcome === OUTCOME.NO_SIGNS
-        ? 'No visible signs detected'
-        : previewOutcome === OUTCOME.DISEASE
-          ? `Possible: ${resultInfo.title}`
-          : resultInfo.title;
-  const currentSaved = Boolean(preview && savedCapture?.previewId === preview.id);
+        ? 'Healthy'
+        : resultInfo.title;
   const scanNoteIsWarning = Boolean(
     scanNote && /no confident|slow|offline|failed|could not|error|timed out/i.test(scanNote)
   );
@@ -731,65 +727,48 @@ export default function CameraScreen() {
 
       {preview && resultInfo && (
         <View style={[styles.resultSheet, { bottom: sheetBottom }]}>
-          <Image
-            source={{ uri: preview.uri }}
-            style={styles.resultThumb}
-          />
-          <View style={styles.resultBody}>
-            <View style={styles.resultHeader}>
-              <AppText variant="cardTitle" style={styles.flex1} numberOfLines={1}>
-                {previewTitle}
+          <View style={styles.resultSummary}>
+            <Image
+              source={{ uri: preview.uri }}
+              style={styles.resultThumb}
+            />
+            <View style={styles.resultBody}>
+              <View style={styles.resultHeader}>
+                <AppText variant="cardTitle" style={styles.flex1} numberOfLines={1}>
+                  {previewTitle}
+                </AppText>
+                {previewOutcome === OUTCOME.INCONCLUSIVE ? (
+                  <StatusChip label="Retake" tone="warning" solid />
+                ) : (
+                  <StatusChip
+                    label={`${Math.round(preview.result.confidence * 100)}%`}
+                    severity={resultInfo.severity}
+                    solid
+                  />
+                )}
+              </View>
+
+              <AppText variant="caption" color={colors.textMuted} style={styles.resultMeta}>
+                {previewOutcome === OUTCOME.INCONCLUSIVE
+                  ? 'The model could not reach a reliable result. Retake in bright, even light, closer to the skin.'
+                  : `Raw model score at ${formatTime(preview.capturedAt)} (not a diagnosis)`}
               </AppText>
-              {previewOutcome === OUTCOME.INCONCLUSIVE ? (
-                <StatusChip label="Retake" tone="warning" solid />
-              ) : (
-                <StatusChip
-                  label={`${Math.round(preview.result.confidence * 100)}%`}
-                  severity={resultInfo.severity}
-                  solid
-                />
-              )}
+
+              {scanNote ? (
+                <AppText
+                  variant="caption"
+                  color={scanNoteIsWarning ? colors.warning : colors.primary}
+                  numberOfLines={2}
+                  style={styles.resultNote}
+                >
+                  {scanNote}
+                </AppText>
+              ) : null}
             </View>
-
-            <AppText variant="caption" color={colors.textMuted} style={styles.resultMeta}>
-              {previewOutcome === OUTCOME.INCONCLUSIVE
-                ? 'The model could not reach a reliable result. Retake in bright, even light, closer to the skin.'
-                : `Raw model score at ${formatTime(preview.capturedAt)} (not a diagnosis)`}
-            </AppText>
-
-            {scanNote ? (
-              <AppText
-                variant="caption"
-                color={scanNoteIsWarning ? colors.warning : colors.primary}
-                numberOfLines={2}
-                style={styles.resultNote}
-              >
-                {scanNote}
-              </AppText>
-            ) : null}
-
-            <View style={styles.resultActions}>
-              <Button
-                label="Full Result"
-                size="md"
-                onPress={openResults}
-                style={styles.flex1}
-              />
-              <Button
-                label="Scan Again"
-                variant="secondary"
-                size="md"
-                onPress={scanAgain}
-                disabled={saving}
-              />
-              <Button
-                label={currentSaved ? 'Saved' : saving ? 'Saving…' : 'Save'}
-                variant="secondary"
-                size="md"
-                onPress={() => saveCurrentResult()}
-                disabled={saving || currentSaved}
-              />
-            </View>
+          </View>
+          <View style={styles.resultActions}>
+            <Button label="Full Result" size="md" onPress={openResults} disabled={saving} style={styles.resultAction} />
+            <Button label="Scan Again" variant="secondary" size="md" onPress={scanAgain} disabled={saving} style={styles.resultAction} />
           </View>
         </View>
       )}
@@ -905,9 +884,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: 14,
-    flexDirection: 'row',
     ...shadow.raised,
   },
+  resultSummary: { flexDirection: 'row' },
   resultThumb: {
     width: 82,
     height: 82,
@@ -923,7 +902,8 @@ const styles = StyleSheet.create({
   },
   resultMeta: { marginTop: 3 },
   resultNote: { marginTop: 4 },
-  resultActions: { flexDirection: 'row', marginTop: 10, gap: 8 },
+  resultActions: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10, gap: 8 },
+  resultAction: { flexGrow: 1 },
   scanNoteCard: {
     position: 'absolute',
     left: 20,

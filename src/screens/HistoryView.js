@@ -198,7 +198,6 @@ export default function History({ embedded = false } = {}) {
         disease: item.predictedDisease || item.label,
         outcome: item.scanOutcome || '',
         confidence: String(item.confidence ?? ''),
-        alternatives: JSON.stringify(item.alternatives || []),
         reasons: JSON.stringify(item.uncertaintyReasons || []),
         modelVersion: item.modelVersion || '',
         policyVersion: item.policyVersion || '',
@@ -473,19 +472,6 @@ export default function History({ embedded = false } = {}) {
               <MetaRow label="Status" value={detailItem.screeningStatus || 'Completed'} />
             </Card>
 
-            {detailItem.alternatives?.length > 0 && (
-              <AppText variant="caption" color={colors.textMuted} style={styles.sheetAlt}>
-                Also considered:{' '}
-                {detailItem.alternatives
-                  .map(
-                    (a) =>
-                      `${getRecommendations(a.label).shortName} ${Math.round(
-                        (Number(a.confidence) || 0) * 100
-                      )}%`
-                  )
-                  .join(' · ')}
-              </AppText>
-            )}
           </View>
         ) : null}
       </BottomSheet>
@@ -583,6 +569,5 @@ const createStyles = (colors) => StyleSheet.create({
   },
   metaLabel: { flex: 1 },
   metaValue: { flex: 1.3, textAlign: 'right' },
-  sheetAlt: { marginTop: 2 },
   sheetActions: { flexDirection: 'row', gap: 10 },
 });

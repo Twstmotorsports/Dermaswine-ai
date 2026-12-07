@@ -1247,6 +1247,9 @@ const normalizeScreeningInput = (input = {}) => {
       uncertaintyReasons: stringList(input.uncertaintyReasons),
       imageQualityStatus: String(input.imageQualityStatus || '').trim(),
       imageQualityReasons: stringList(input.imageQualityReasons),
+      subjectCheckStatus: String(input.subjectCheckStatus || '').trim(),
+      thresholds:
+        input.thresholds && typeof input.thresholds === 'object' ? input.thresholds : null,
       inferenceLatencyMs: finiteOrNull(input.inferenceLatencyMs),
       shadowPolicyDecisions:
         input.shadowPolicyDecisions && typeof input.shadowPolicyDecisions === 'object'
@@ -1322,7 +1325,9 @@ export const saveScreeningRecord = async (input = {}) => {
     try {
       const refDoc = await addDoc(collection(db, 'screenings'), {
         ...recordBase,
-        imageUri: '', // do not persist local device URIs to cloud
+        imageUri: /^dermaswine-screening-image:/.test(recordBase.imageUri)
+          ? recordBase.imageUri
+          : '', // keep browser IndexedDB refs; do not persist raw native device URIs to cloud
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });

@@ -229,6 +229,10 @@ class InferenceService:
                 name: {"predicted_class_id": cid, "predicted_class_name": D.class_name(cid)}
                 for name, cid in shadow.items()
             },
+            "thresholds": {
+                k: cfg[k]
+                for k in ("disease_threshold", "healthy_threshold", "disease_veto", "ambiguity_margin")
+            },
             "processing_time_ms": None,
         }
         if issues:

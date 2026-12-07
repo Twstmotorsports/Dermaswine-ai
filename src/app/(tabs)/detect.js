@@ -48,6 +48,8 @@ import {
 import { confirmAction, showNotice } from '../../utils/dialog';
 import { SAMPLE_PHOTOS } from '../../data/samplePhotos';
 import InvalidSampleModal from '../../components/InvalidSampleModal';
+import SubjectVerificationModal from '../../components/SubjectVerificationModal';
+import UnsupportedConditionModal from '../../components/UnsupportedConditionModal';
 import { validateImageInput } from '../../services/sampleValidator';
 import {
   OUTCOME,
@@ -193,6 +195,8 @@ export default function Detect() {
   const [ageGroup, setAgeGroup] = useState('');
   const [selectedSigns, setSelectedSigns] = useState([]);
   const [invalidSample, setInvalidSample] = useState(null);
+  const [subjectPrompt, setSubjectPrompt] = useState(null);
+  const [unsupportedPrompt, setUnsupportedPrompt] = useState(null);
   // One analysis at a time: guards against double taps / duplicate requests.
   const analyzingRef = useRef(false);
   const captureSessionRef = useRef(newCaptureSessionId());
@@ -354,8 +358,14 @@ export default function Detect() {
           disease: result.label,
           outcome: result.outcome || '',
           confidence: String(result.confidence),
-          alternatives: JSON.stringify(result.alternatives || []),
           classScores: result.classScores ? JSON.stringify(result.classScores) : '',
+          topDiseaseScore: result.topDiseaseScore != null ? String(result.topDiseaseScore) : '',
+          secondDiseaseScore: result.secondDiseaseScore != null ? String(result.secondDiseaseScore) : '',
+          ambiguityGap: result.ambiguityGap != null ? String(result.ambiguityGap) : '',
+          imageQualityStatus: result.imageQuality?.status || '',
+          subjectCheckStatus: result.subjectCheckStatus || '',
+          processingTimeMs: result.processingTimeMs != null ? String(result.processingTimeMs) : '',
+          thresholds: result.thresholds ? JSON.stringify(result.thresholds) : '',
           retake: JSON.stringify(result.retakeInstructions || []),
           reasons: JSON.stringify(result.uncertaintyReasons || []),
           modelVersion: result.modelVersion || '',
@@ -368,6 +378,14 @@ export default function Detect() {
         },
       });
     } catch (error) {
+      if (error instanceof ScanError && error.kind === 'subject_uncertain') {
+        setSubjectPrompt({ imageUri: uri, meta, reason: error.message });
+        return;
+      }
+      if (error instanceof ScanError && error.kind === 'unsupported_condition') {
+        setUnsupportedPrompt({ imageUri: uri, reason: error.message });
+        return;
+      }
       if (error instanceof ScanError && error.kind === 'rejected') {
         // Technically unusable input: explained with retake guidance, not saved.
         setInvalidSample({
@@ -445,7 +463,6 @@ export default function Detect() {
           annotatedImageUrl: sampleImg,
           disease: label,
           confidence: String(confidence),
-          alternatives: JSON.stringify(alternatives),
           farmName: selectedFarm?.name || '',
           pigId: selectedPig?.pigId || '',
           screeningId: saved?.screening?.screeningId || 'DEMO-SAMPLE',
@@ -936,6 +953,35 @@ export default function Detect() {
           openCamera();
         }}
         onClose={() => setInvalidSample(null)}
+      />
+
+      <SubjectVerificationModal
+        visible={Boolean(subjectPrompt)}
+        imageUri={subjectPrompt?.imageUri || ''}
+        reason={subjectPrompt?.reason}
+        onConfirmPig={() => {
+          const pending = subjectPrompt;
+          setSubjectPrompt(null);
+          if (pending?.imageUri) {
+            void analyze(pending.imageUri, { ...(pending.meta || {}), subjectConfirmed: true });
+          }
+        }}
+        onTryAnother={() => {
+          setSubjectPrompt(null);
+          uploadPhoto();
+        }}
+        onClose={() => setSubjectPrompt(null)}
+      />
+
+      <UnsupportedConditionModal
+        visible={Boolean(unsupportedPrompt)}
+        imageUri={unsupportedPrompt?.imageUri || ''}
+        reason={unsupportedPrompt?.reason}
+        onTryAnother={() => {
+          setUnsupportedPrompt(null);
+          uploadPhoto();
+        }}
+        onClose={() => setUnsupportedPrompt(null)}
       />
     </View>
   );
