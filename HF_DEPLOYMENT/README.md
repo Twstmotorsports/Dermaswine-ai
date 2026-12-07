@@ -2,7 +2,7 @@
 title: DermaSwine AI V2 Staging
 emoji: 🐷
 colorFrom: green
-colorTo: teal
+colorTo: blue
 sdk: gradio
 sdk_version: 6.33.0
 app_file: app.py

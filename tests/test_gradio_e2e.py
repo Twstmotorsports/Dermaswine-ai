@@ -118,3 +118,25 @@ def test_gradio_non_pig_irrelevant_input_retains_subject_check_not_evaluated(gra
     res = client.predict(handle_file(str(img_path)), "", "", "", api_name="/predict_v2")
     assert res["subject_check"]["status"] == "not_evaluated"
     assert res["predicted_class_id"] in (-1, 0, 1, 2, 3)
+
+
+def test_gradio_legacy_detect_compatibility_and_frozen_policy(gradio_url):
+    client = Client(gradio_url, verbose=False)
+    sample = ROOT / "assets" / "disease-reference" / "sarcoptic-mange.jpg"
+    # Legacy 2-input /detect call: (image, threshold) -> (annotated, verdict_md, details_txt)
+    annotated, verdict, details = client.predict(handle_file(str(sample)), 0.95, api_name="/detect")
+    assert annotated is not None
+    assert verdict.startswith("## Result:")
+    # Threshold 0.95 must NOT override Policy 2 (Exudative Epidermitis / Sarcoptic Mange still accepted)
+    assert "Exudative Epidermitis" in verdict or "Sarcoptic Mange" in verdict or "Swine Pox" in verdict
+    assert ":" in details
+
+
+def test_gradio_legacy_detect_corrupt_image_returns_unspecified(gradio_url, tmp_path):
+    client = Client(gradio_url, verbose=False)
+    bad = tmp_path / "corrupt_legacy.jpg"
+    bad.write_bytes(b"\xff\xd8\xff\xe0" + b"garbage" * 400)
+    annotated, verdict, details = client.predict(handle_file(str(bad)), 0.50, api_name="/detect")
+    assert annotated is None
+    assert "Unspecified" in verdict
+    assert details == ""
