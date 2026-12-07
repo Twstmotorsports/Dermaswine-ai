@@ -48,6 +48,7 @@ import {
 import { confirmAction, showNotice } from '../../utils/dialog';
 import { SAMPLE_PHOTOS } from '../../data/samplePhotos';
 import InvalidSampleModal from '../../components/InvalidSampleModal';
+import SubjectVerificationModal from '../../components/SubjectVerificationModal';
 import { validateImageInput } from '../../services/sampleValidator';
 import {
   OUTCOME,
@@ -193,6 +194,7 @@ export default function Detect() {
   const [ageGroup, setAgeGroup] = useState('');
   const [selectedSigns, setSelectedSigns] = useState([]);
   const [invalidSample, setInvalidSample] = useState(null);
+  const [subjectPrompt, setSubjectPrompt] = useState(null);
   // One analysis at a time: guards against double taps / duplicate requests.
   const analyzingRef = useRef(false);
   const captureSessionRef = useRef(newCaptureSessionId());
@@ -312,10 +314,22 @@ export default function Detect() {
             imageId,
             pigId: selectedPig?.pigId || '',
             captureSessionId: captureSessionRef.current,
+            subjectConfirmed: Boolean(meta.subjectConfirmed),
           });
 
-      // The backend decision is final: no client-side re-classification.
-      const isInconclusive = result.outcome === OUTCOME.INCONCLUSIVE;
+      // Only navigate to Screening Result and save a record for the 4 supported classes.
+      if (!demo && result.outcome === OUTCOME.INCONCLUSIVE) {
+        setInvalidSample({
+          title: 'Unable to Determine Skin Condition',
+          tone: 'warning',
+          imageUri: uri,
+          reason:
+            "The system could not determine the pig's skin condition. Take a clear photo of the affected skin and try again.",
+          retake: '',
+        });
+        return;
+      }
+
       const info = getRecommendations(result.label);
       const stored = demo || !result.outcome
         ? {}
@@ -325,10 +339,10 @@ export default function Detect() {
         ...stored,
         imageUri: uri,
         predictedDisease: result.label,
-        diseaseTitle: isInconclusive ? 'Inconclusive' : info.title,
+        diseaseTitle: info.title,
         confidence: result.confidence,
         alternatives: result.alternatives || [],
-        recommendation: isInconclusive ? null : getRecommendationSnapshot(result.label),
+        recommendation: getRecommendationSnapshot(result.label),
         screeningStatus: demo ? 'Demo' : 'Completed',
         imageSource: demo ? 'demo' : 'uploaded',
         farmId: selectedFarm?.id || '',
@@ -374,12 +388,18 @@ export default function Detect() {
         },
       });
     } catch (error) {
+      if (error instanceof ScanError && error.kind === 'subject_uncertain') {
+        setSubjectPrompt({ imageUri: uri, meta, reason: error.message });
+        return;
+      }
       if (error instanceof ScanError && error.kind === 'rejected') {
-        // Technically unusable input: explained with retake guidance, not saved.
+        const isNonPig = error.code === 'NON_PIG_SUBJECT';
         setInvalidSample({
+          title: isNonPig ? 'Invalid Sample' : 'Unclear Image',
+          tone: 'danger',
           imageUri: uri,
           reason: error.message,
-          retake: error.retakeInstructions,
+          retake: isNonPig ? '' : error.retakeInstructions,
         });
         return;
       }
@@ -387,7 +407,7 @@ export default function Detect() {
         ['network', 'timeout', 'server'].includes(error.kind);
       if (transient) {
         confirmAction({
-          title: 'Analysis failed',
+          title: 'Connection Error',
           message: error.message,
           confirmText: 'Try again',
           cancelText: 'Cancel',
@@ -929,6 +949,8 @@ export default function Detect() {
 
       <InvalidSampleModal
         visible={Boolean(invalidSample)}
+        title={invalidSample?.title || 'Invalid Sample'}
+        tone={invalidSample?.tone || 'danger'}
         imageUri={invalidSample?.imageUri || ''}
         reason={invalidSample?.reason}
         retakeInstructions={invalidSample?.retake || ''}
@@ -941,6 +963,24 @@ export default function Detect() {
           openCamera();
         }}
         onClose={() => setInvalidSample(null)}
+      />
+
+      <SubjectVerificationModal
+        visible={Boolean(subjectPrompt)}
+        imageUri={subjectPrompt?.imageUri || ''}
+        reason={subjectPrompt?.reason}
+        onConfirmPig={() => {
+          const pending = subjectPrompt;
+          setSubjectPrompt(null);
+          if (pending?.imageUri) {
+            void analyze(pending.imageUri, { ...(pending.meta || {}), subjectConfirmed: true });
+          }
+        }}
+        onTryAnother={() => {
+          setSubjectPrompt(null);
+          uploadPhoto();
+        }}
+        onClose={() => setSubjectPrompt(null)}
       />
     </View>
   );

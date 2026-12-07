@@ -204,6 +204,7 @@ const clientFields = (meta = {}) => ({
   image_id: String(meta.imageId || ''),
   pig_id: String(meta.pigId || ''),
   capture_session_id: String(meta.captureSessionId || ''),
+  subject_confirmed: Boolean(meta.subjectConfirmed),
 });
 
 const callHuggingFaceSpace = async (imageUri, meta) => {
@@ -246,6 +247,7 @@ const callHuggingFaceSpace = async (imageUri, meta) => {
           fields.image_id,
           fields.pig_id,
           fields.capture_session_id,
+          fields.subject_confirmed,
         ],
       }),
       signal: controller.signal,
@@ -293,7 +295,7 @@ const callFastApiInference = async (imageUri, meta) => {
   const formData = new FormData();
   await appendImage(formData, imageUri);
   const fields = clientFields(meta);
-  Object.entries(fields).forEach(([key, value]) => formData.append(key, value));
+  Object.entries(fields).forEach(([key, value]) => formData.append(key, String(value)));
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FASTAPI_TIMEOUT_MS);

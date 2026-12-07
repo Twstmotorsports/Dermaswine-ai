@@ -74,6 +74,16 @@ export const normalizePayload = (payload, httpStatus = 200) => {
     });
   }
 
+  if (payload.status === 'subject_uncertain') {
+    const info = payload.subject_check || {};
+    throw new ScanError(
+      'subject_uncertain',
+      info.message ||
+        'The system could not verify that the image shows a pig. Take another photo that clearly shows the pig or its skin.',
+      { code: 'SUBJECT_UNCERTAIN', httpStatus }
+    );
+  }
+
   if (payload.status === 'rejected') {
     const error = payload.error || {};
     throw new ScanError('rejected', error.message || 'This image cannot be analyzed.', {

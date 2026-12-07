@@ -88,7 +88,6 @@ export default function Results() {
     box,
     savePending,
     outcome: outcomeParam,
-    retake,
     reasons,
     modelVersion,
     policyVersion,
@@ -174,14 +173,14 @@ export default function Results() {
   const needsReview = isInconclusive;
   const info = getRecommendations(String(disease));
   const confidenceValue = Math.min(1, Math.max(0, Number(confidence) || 0));
-  const retakeTips = parseList(retake);
   const reviewReasons = parseList(reasons)
     .map((code) => UNCERTAINTY_TEXT[code])
     .filter(Boolean);
   const reviewReason =
     reviewReasons[0] || 'The model could not reach a reliable conclusion for this photo.';
-  const accent =
-    confidenceValue >= 0.8
+  const accent = needsReview
+    ? colors.warning
+    : confidenceValue >= 0.8
       ? colors.healthy
       : confidenceValue >= 0.7
         ? colors.warning
@@ -399,31 +398,33 @@ export default function Results() {
               <StatusChip label="Demo" tone="warning" icon="flask-outline" />
             ) : null}
           </View>
-          <View
-            style={[
-              styles.scoreBadge,
-              {
-                backgroundColor:
-                  accent === colors.healthy
-                    ? colors.healthyBg
-                    : accent === colors.danger || accent === colors.high
-                      ? colors.dangerBg
-                      : colors.warningBg,
-              },
-            ]}
-          >
-            <AppText variant="label" color={accent} style={styles.scoreBadgeText}>
-              {Math.round(confidenceValue * 100)}%
-            </AppText>
-          </View>
+          {!needsReview && (
+            <View
+              style={[
+                styles.scoreBadge,
+                {
+                  backgroundColor:
+                    accent === colors.healthy
+                      ? colors.healthyBg
+                      : accent === colors.danger || accent === colors.high
+                        ? colors.dangerBg
+                        : colors.warningBg,
+                },
+              ]}
+            >
+              <AppText variant="label" color={accent} style={styles.scoreBadgeText}>
+                {Math.round(confidenceValue * 100)}%
+              </AppText>
+            </View>
+          )}
         </View>
 
         <AppText variant="pageTitle" style={styles.conditionTitle}>
-          {needsReview ? 'Inconclusive screening' : info.title}
+          {needsReview ? 'Unable to Complete Screening' : info.title}
         </AppText>
         {needsReview ? (
           <AppText variant="caption" color={colors.textMuted} style={styles.shortName}>
-            {reviewReason}
+            Could not identify a supported pig skin condition from this photo.
           </AppText>
         ) : info.shortName && info.shortName !== info.title ? (
           <AppText variant="caption" color={colors.accent} style={styles.shortName}>
@@ -464,12 +465,14 @@ export default function Results() {
           </AppText>
         ) : null}
 
-        <ConfidenceMeter
-          label={needsReview ? 'Highest disease score' : 'Confidence score'}
-          value={confidenceValue}
-          color={accent}
-          style={styles.meter}
-        />
+        {!needsReview && (
+          <ConfidenceMeter
+            label="Confidence score"
+            value={confidenceValue}
+            color={accent}
+            style={styles.meter}
+          />
+        )}
 
       </Card>
 
@@ -487,20 +490,11 @@ export default function Results() {
         <View style={styles.flex1}>
           <AppText variant="label" color={colors.warningText}>
             {needsReview
-              ? 'Retake a close-up in good light'
+              ? 'Take a clear close-up of the pig’s skin in good light and try again.'
               : isNoSigns
                 ? 'Not a health clearance. See a vet if you notice symptoms'
                 : 'Confirm with a vet before treatment'}
           </AppText>
-          {needsReview && (
-            <View style={styles.nextStepDetail}>
-              {(retakeTips.length ? retakeTips : ['Fill the frame with the affected skin in bright, even light.']).map((tip) => (
-                <AppText key={tip} variant="caption" color={colors.warningText}>
-                  • {tip}
-                </AppText>
-              ))}
-            </View>
-          )}
         </View>
       </View>
 

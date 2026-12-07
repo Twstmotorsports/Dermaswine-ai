@@ -32,7 +32,7 @@ export default function SubjectVerificationModal({
               <View style={styles.badge}>
                 <Ionicons name="help-circle-outline" size={14} color={colors.warning} />
                 <AppText variant="caption" color={colors.warning} style={styles.badgeText}>
-                  Subject verification
+                  Unable to Verify Sample
                 </AppText>
               </View>
               <Pressable onPress={onClose} hitSlop={10} style={styles.closeBtn} accessibilityLabel="Dismiss">

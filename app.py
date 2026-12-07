@@ -29,14 +29,14 @@ def _read(path):
         return handle.read()
 
 
-def predict_v2(image_path, image_id="", pig_id="", capture_session_id=""):
-    """JSON API used by the V2 mobile app. Returns a result, rejection or error object."""
+def predict_v2(image_path, image_id="", pig_id="", capture_session_id="", subject_confirmed=False):
+    """JSON API used by the V2 mobile app. Returns a result, rejection, subject_uncertain, or error object."""
     if not image_path:
         return {"status": "error", "error": {"code": "INVALID_REQUEST", "message": "No image received."}}
     started = time.perf_counter()
     try:
         meta = {"image_id": image_id, "pig_id": pig_id, "capture_session_id": capture_session_id}
-        return service.predict_bytes(_read(image_path), meta)
+        return service.predict_bytes(_read(image_path), meta, skip_subject_check=bool(subject_confirmed))
     except ImageRejected as exc:
         return rejection_payload(exc)
     except ModelUnavailable:
@@ -51,6 +51,10 @@ def predict_v2(image_path, image_id="", pig_id="", capture_session_id=""):
 
 def _verdict_markdown(result):
     status = result.get("status")
+    if status == "subject_uncertain":
+        msg = result.get("subject_check", {}).get("message", "Could not verify that the image shows a pig.")
+        return f"## Result: Unspecified\n\n{msg}", ""
+
     if status in ("rejected", "error"):
         err = result.get("error", {})
         return f"## {status.title()}\n\n{err.get('message', '')}\n\n{err.get('retake_instructions', '')}"
@@ -90,6 +94,10 @@ def _legacy_verdict_and_details(result):
             f"{name}: {score:.4f}" for name, score in others
         ]
         return verdict, "\n".join(details_lines)
+
+    if status == "subject_uncertain":
+        msg = result.get("subject_check", {}).get("message", "Could not verify that the image shows a pig.")
+        return f"## Result: Unspecified\n\n{msg}", ""
 
     if status in ("rejected", "error"):
         msg = result.get("error", {}).get("message", "Image could not be analyzed.")
@@ -159,9 +167,15 @@ with gr.Blocks(title="DermaSwine AI") as demo:
     api_id = gr.Textbox(visible=False)
     api_pig = gr.Textbox(visible=False)
     api_session = gr.Textbox(visible=False)
+    api_confirmed = gr.Checkbox(value=False, visible=False)
     api_out = gr.JSON(visible=False)
     api_btn = gr.Button(visible=False)
-    api_btn.click(predict_v2, inputs=[api_inp, api_id, api_pig, api_session], outputs=api_out, api_name="predict_v2")
+    api_btn.click(
+        predict_v2,
+        inputs=[api_inp, api_id, api_pig, api_session, api_confirmed],
+        outputs=api_out,
+        api_name="predict_v2",
+    )
 
     health_btn = gr.Button("Health", visible=False)
     health_out = gr.JSON(visible=False)

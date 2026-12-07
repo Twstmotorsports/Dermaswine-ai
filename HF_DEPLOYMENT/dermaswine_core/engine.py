@@ -21,6 +21,7 @@ from .config import (
 )
 from .preprocess import letterbox_rgb, unletterbox_box
 from .quality import SUBJECT_CHECK, ImageRejected, assess_quality, load_image, merged_quality_config
+from .subject_validator import SubjectValidator
 
 log = logging.getLogger("dermaswine")
 
@@ -46,6 +47,7 @@ class InferenceService:
         self.cold_start_ms: Optional[float] = None
         self._lock = threading.Lock()
         self._quality_cfg: Dict[str, Any] = merged_quality_config(package.quality if package else None)
+        self.subject_validator: Optional[SubjectValidator] = None
         if package is not None and model is not None:
             self.config_mismatches = list(package.mismatches)
 
@@ -78,6 +80,11 @@ class InferenceService:
             # One-time warm-up on a blank canvas so the first user request is not the first forward pass.
             blank = np.full((320, 320, 3), 114, dtype=np.uint8)
             self.model.predict(source=blank, **self._package.predict_kwargs())
+            if os.getenv("DERMASWINE_SUBJECT_VALIDATION", "1").strip() != "0":
+                sv = SubjectValidator()
+                sv.load()
+                if sv.ready:
+                    self.subject_validator = sv
         except Exception as exc:  # noqa: BLE001 - startup must never crash the server
             self.model = None
             self.load_error = f"{type(exc).__name__}: {exc}"
@@ -118,14 +125,22 @@ class InferenceService:
             "ultralytics_version": self.ultralytics_version,
             "config_mismatches": self.config_mismatches,
             "production_approved": False,
+            "subject_validation_enabled": bool(self.subject_validator and self.subject_validator.ready),
+            "subject_non_pig_threshold": self.subject_validator.non_pig_threshold if self.subject_validator else None,
             "field_validation": pkg.config.get("field_validation", "pending") if pkg else "pending",
             "cold_start_ms": self.cold_start_ms,
             "detail": self.load_error,
         }
 
     # --------------------------------------------------------------- predict
-    def predict_bytes(self, data: bytes, client_meta: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        """Run validation + one inference pass. Raises ImageRejected / ModelUnavailable."""
+    def predict_bytes(
+        self,
+        data: bytes,
+        client_meta: Optional[Dict[str, Any]] = None,
+        *,
+        skip_subject_check: bool = False,
+    ) -> Dict[str, Any]:
+        """Run validation + subject check + one inference pass. Raises ImageRejected / ModelUnavailable."""
         if not self.ready:
             raise ModelUnavailable(self.load_error or "The model is not loaded on this server.")
         pkg = self.package
@@ -134,6 +149,31 @@ class InferenceService:
         image = load_image(data, self._quality_cfg)
         quality = assess_quality(image, self._quality_cfg)  # raises ImageRejected when unusable
         t_decode = time.perf_counter()
+
+        subject_check = SUBJECT_CHECK
+        if self.subject_validator and self.subject_validator.ready:
+            sv_res = self.subject_validator.validate_rgb(image.rgb)
+            subject_check = sv_res
+            if sv_res["status"] == "non_pig":
+                # Confident non-pig rejection can NEVER be bypassed by subject_confirmed.
+                raise ImageRejected("NON_PIG_SUBJECT", sv_res["message"], 422)
+            if sv_res["status"] == "uncertain":
+                if skip_subject_check:
+                    subject_check = {
+                        **sv_res,
+                        "status": "user_confirmed",
+                        "note": "Confirmed by user via Subject Verification Modal.",
+                    }
+                else:
+                    return {
+                        "status": "subject_uncertain",
+                        "prediction_id": None,
+                        "model_version": pkg.model_version,
+                        "policy_version": pkg.policy_version,
+                        "subject_check": sv_res,
+                        "image_quality": {k: quality[k] for k in ("status", "reasons", "metrics", "experimental") if k in quality},
+                        "processing_time_ms": round((time.perf_counter() - t0) * 1000, 1),
+                    }
 
         canvas, meta = letterbox_rgb(image.rgb, int(pkg.config["imgsz"]))
         t_pre = time.perf_counter()
@@ -144,7 +184,7 @@ class InferenceService:
 
         raw_detections = self._extract_detections(results[0], meta)
         scores, issues = D.scores_from_detections((d["class_id"], d["confidence"]) for d in raw_detections)
-        response = self.build_response(scores, raw_detections, quality, issues)
+        response = self.build_response(scores, raw_detections, quality, issues, subject_check=subject_check)
         t_end = time.perf_counter()
 
         response["processing_time_ms"] = round((t_end - t0) * 1000, 1)
@@ -183,6 +223,7 @@ class InferenceService:
         quality: Dict[str, Any],
         issues: Optional[List[str]] = None,
         policy_name: Optional[str] = None,
+        subject_check: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         pkg = self.package
         cfg = pkg.policies[policy_name] if policy_name else pkg.config
@@ -223,11 +264,15 @@ class InferenceService:
             "uncertainty_reasons": verdict["uncertainty_reasons"],
             "detections": detections,
             "image_quality": {k: quality[k] for k in ("status", "reasons", "metrics", "experimental") if k in quality},
-            "subject_check": SUBJECT_CHECK,
+            "subject_check": subject_check if subject_check is not None else SUBJECT_CHECK,
             "score_note": "Raw model confidence scores; not calibrated probabilities.",
             "shadow_policy_decisions": {
                 name: {"predicted_class_id": cid, "predicted_class_name": D.class_name(cid)}
                 for name, cid in shadow.items()
+            },
+            "thresholds": {
+                k: cfg[k]
+                for k in ("disease_threshold", "healthy_threshold", "disease_veto", "ambiguity_margin")
             },
             "processing_time_ms": None,
         }

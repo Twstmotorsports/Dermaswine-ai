@@ -63,7 +63,7 @@ def test_gradio_predict_v2_and_frontend_parser_parity(gradio_url):
     )
     assert res["model_version"] == "DermaSwine-V2-E1"
     assert res["policy_version"] == "DermaSwine-V2-E1-Policy2"
-    assert res["subject_check"]["status"] == "not_evaluated"
+    assert res["subject_check"]["status"] == "pig"
     assert set(res["shadow_policy_decisions"]) == {"policy1", "policy2"}
     assert res["capture"] == {
         "image_id": "img-gradio-1",
@@ -106,18 +106,29 @@ def test_gradio_predict_v2_error_and_rejection_handling(gradio_url, tmp_path):
     assert err["status"] == "error" and err["error"]["code"] == "INVALID_REQUEST"
 
 
-def test_gradio_non_pig_irrelevant_input_retains_subject_check_not_evaluated(gradio_url, tmp_path):
-    import numpy as np
+def test_gradio_non_pig_irrelevant_input_routed_to_subject_verification(gradio_url, tmp_path):
     from PIL import Image
 
     client = Client(gradio_url, verbose=False)
-    # Synthetic checkerboard / non-pig pattern
+    # Synthetic checkerboard / non-pig pattern -> subject_uncertain (blocked before E1)
     img_path = tmp_path / "non_pig_checker.jpg"
     arr = textured(320, 320, seed=99)
     Image.fromarray(arr).save(img_path, "JPEG", quality=95)
     res = client.predict(handle_file(str(img_path)), "", "", "", api_name="/predict_v2")
-    assert res["subject_check"]["status"] == "not_evaluated"
-    assert res["predicted_class_id"] in (-1, 0, 1, 2, 3)
+    assert res["status"] == "subject_uncertain"
+    assert res["subject_check"]["status"] == "uncertain"
+    assert "predicted_class_id" not in res
+
+    # Real cat image (if present in external_eval_dataset) -> rejected as NON_PIG_SUBJECT
+    # even when subject_confirmed=True (confident non-pig can never be bypassed)
+    cat = ROOT / "external_eval_dataset" / "non_pig" / "NP01_chelsea.png"
+    if cat.is_file():
+        res_cat = client.predict(handle_file(str(cat)), "", "", "", False, api_name="/predict_v2")
+        assert res_cat["status"] == "rejected"
+        assert res_cat["error"]["code"] == "NON_PIG_SUBJECT"
+        res_cat_bypass = client.predict(handle_file(str(cat)), "", "", "", True, api_name="/predict_v2")
+        assert res_cat_bypass["status"] == "rejected"
+        assert res_cat_bypass["error"]["code"] == "NON_PIG_SUBJECT"
 
 
 def test_gradio_legacy_detect_compatibility_and_frozen_policy(gradio_url):

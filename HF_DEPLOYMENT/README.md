@@ -20,4 +20,5 @@ Staging inference service for **DermaSwine V2 E1** (`YOLOv8s`, `imgsz=320`, `con
 
 ## Environment Variables
 - `DERMASWINE_POLICY`: `policy2` (default) or `policy1` (rollback; same weights).
+- `DERMASWINE_SUBJECT_VALIDATION`: `1` (default, MobileNetV3-Small `non_pig_threshold=0.95`, `pig_threshold=0.05`) or `0` (instant rollback to YOLOv8s-only).
 - `DERMASWINE_EVAL_LOG`: optional path to write JSONL evaluation logs.

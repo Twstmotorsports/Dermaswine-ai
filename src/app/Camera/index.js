@@ -205,7 +205,12 @@ export default function CameraScreen() {
       failuresRef.current = 0;
       if (!mountedRef.current || !focusedRef.current) return;
 
-      // The backend decision is shown as-is (possible disease / no visible signs / inconclusive).
+      // Only show a result card for the 4 supported classes; never save or route Inconclusive.
+      if (result.outcome === OUTCOME.INCONCLUSIVE) {
+        setScanNote("Unable to complete screening. Take a clear photo of the pig's skin.");
+        return;
+      }
+
       previewIdRef.current += 1;
       const nextPreview = {
         id: previewIdRef.current,

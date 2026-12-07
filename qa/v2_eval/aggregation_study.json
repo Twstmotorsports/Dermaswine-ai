@@ -1,0 +1,197 @@
+{
+  "max_conf_baseline": {
+    "correct_disease": 336,
+    "correct_healthy": 47,
+    "wrong_disease": 177,
+    "false_healthy": 0,
+    "false_disease_alert": 38,
+    "inconclusive": 112,
+    "inconclusive_pct": 15.77,
+    "overall_correct_pct": 53.94,
+    "per_class": {
+      "Exudative Epidermitis": {
+        "precision": 54.63,
+        "recall": 62.0,
+        "f1": 58.08
+      },
+      "Healthy": {
+        "precision": 100.0,
+        "recall": 32.19,
+        "f1": 48.7
+      },
+      "Sarcoptic Mange": {
+        "precision": 53.55,
+        "recall": 53.85,
+        "f1": 53.7
+      },
+      "Swine Pox": {
+        "precision": 80.85,
+        "recall": 59.07,
+        "f1": 68.26
+      }
+    },
+    "SP03_prediction": "Exudative Epidermitis",
+    "SP03_scores": {
+      "Exudative Epidermitis": 0.4143,
+      "Healthy": 0.0033,
+      "Sarcoptic Mange": 0.0115,
+      "Swine Pox": 0.1754
+    }
+  },
+  "noisy_or_top3": {
+    "correct_disease": 345,
+    "correct_healthy": 45,
+    "wrong_disease": 168,
+    "false_healthy": 0,
+    "false_disease_alert": 41,
+    "inconclusive": 111,
+    "inconclusive_pct": 15.63,
+    "overall_correct_pct": 54.93,
+    "per_class": {
+      "Exudative Epidermitis": {
+        "precision": 56.22,
+        "recall": 61.0,
+        "f1": 58.51
+      },
+      "Healthy": {
+        "precision": 100.0,
+        "recall": 30.82,
+        "f1": 47.12
+      },
+      "Sarcoptic Mange": {
+        "precision": 54.7,
+        "recall": 54.4,
+        "f1": 54.55
+      },
+      "Swine Pox": {
+        "precision": 79.49,
+        "recall": 64.25,
+        "f1": 71.06
+      }
+    },
+    "SP03_prediction": "Exudative Epidermitis",
+    "SP03_scores": {
+      "Exudative Epidermitis": 0.4143,
+      "Healthy": 0.0033,
+      "Sarcoptic Mange": 0.0115,
+      "Swine Pox": 0.2874
+    }
+  },
+  "top2_boost": {
+    "correct_disease": 343,
+    "correct_healthy": 46,
+    "wrong_disease": 171,
+    "false_healthy": 0,
+    "false_disease_alert": 39,
+    "inconclusive": 111,
+    "inconclusive_pct": 15.63,
+    "overall_correct_pct": 54.79,
+    "per_class": {
+      "Exudative Epidermitis": {
+        "precision": 55.66,
+        "recall": 61.5,
+        "f1": 58.43
+      },
+      "Healthy": {
+        "precision": 100.0,
+        "recall": 31.51,
+        "f1": 47.92
+      },
+      "Sarcoptic Mange": {
+        "precision": 54.14,
+        "recall": 53.85,
+        "f1": 53.99
+      },
+      "Swine Pox": {
+        "precision": 80.79,
+        "recall": 63.21,
+        "f1": 70.93
+      }
+    },
+    "SP03_prediction": "Exudative Epidermitis",
+    "SP03_scores": {
+      "Exudative Epidermitis": 0.4143,
+      "Healthy": 0.0033,
+      "Sarcoptic Mange": 0.0115,
+      "Swine Pox": 0.2108
+    }
+  },
+  "area_penalty_075": {
+    "correct_disease": 333,
+    "correct_healthy": 47,
+    "wrong_disease": 168,
+    "false_healthy": 0,
+    "false_disease_alert": 36,
+    "inconclusive": 126,
+    "inconclusive_pct": 17.75,
+    "overall_correct_pct": 53.52,
+    "per_class": {
+      "Exudative Epidermitis": {
+        "precision": 54.42,
+        "recall": 58.5,
+        "f1": 56.39
+      },
+      "Healthy": {
+        "precision": 100.0,
+        "recall": 32.19,
+        "f1": 48.7
+      },
+      "Sarcoptic Mange": {
+        "precision": 55.11,
+        "recall": 53.3,
+        "f1": 54.19
+      },
+      "Swine Pox": {
+        "precision": 81.51,
+        "recall": 61.66,
+        "f1": 70.21
+      }
+    },
+    "SP03_prediction": "Exudative Epidermitis",
+    "SP03_scores": {
+      "Exudative Epidermitis": 0.3107,
+      "Healthy": 0.0033,
+      "Sarcoptic Mange": 0.0115,
+      "Swine Pox": 0.1754
+    }
+  },
+  "lesion_inside_boost": {
+    "correct_disease": 341,
+    "correct_healthy": 47,
+    "wrong_disease": 170,
+    "false_healthy": 0,
+    "false_disease_alert": 38,
+    "inconclusive": 114,
+    "inconclusive_pct": 16.06,
+    "overall_correct_pct": 54.65,
+    "per_class": {
+      "Exudative Epidermitis": {
+        "precision": 55.76,
+        "recall": 60.5,
+        "f1": 58.03
+      },
+      "Healthy": {
+        "precision": 100.0,
+        "recall": 32.19,
+        "f1": 48.7
+      },
+      "Sarcoptic Mange": {
+        "precision": 53.89,
+        "recall": 53.3,
+        "f1": 53.59
+      },
+      "Swine Pox": {
+        "precision": 80.92,
+        "recall": 63.73,
+        "f1": 71.3
+      }
+    },
+    "SP03_prediction": "Exudative Epidermitis",
+    "SP03_scores": {
+      "Exudative Epidermitis": 0.4143,
+      "Healthy": 0.0033,
+      "Sarcoptic Mange": 0.0115,
+      "Swine Pox": 0.2874
+    }
+  }
+}

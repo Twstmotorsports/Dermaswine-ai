@@ -89,8 +89,15 @@ def test_health_reports_loaded_versions(client):
 
 
 def test_valid_image_response_schema_and_policy_parity(client, good_jpeg):
-    r = client.post("/predict", files={"file": ("a.jpg", good_jpeg, "image/jpeg")},
-                    data={"image_id": "img-1", "pig_id": "P-7", "capture_session_id": "S-1"})
+    # Synthetic noise without subject confirmation is stopped at subject_uncertain
+    r_unc = client.post("/predict", files={"file": ("a.jpg", good_jpeg, "image/jpeg")})
+    assert r_unc.status_code == 200 and r_unc.json()["status"] == "subject_uncertain"
+
+    r = client.post(
+        "/predict",
+        files={"file": ("a.jpg", good_jpeg, "image/jpeg")},
+        data={"image_id": "img-1", "pig_id": "P-7", "capture_session_id": "S-1", "subject_confirmed": "true"},
+    )
     assert r.status_code == 200
     body = r.json()
     assert SCHEMA_KEYS <= set(body)
@@ -104,7 +111,7 @@ def test_valid_image_response_schema_and_policy_parity(client, good_jpeg):
     assert D.decide(scores, cfg) == body["predicted_class_id"]
     assert body["predicted_class_id"] in (-1, 0, 1, 2, 3)
     assert (body["predicted_class_id"] == -1) == (body["status"] == "inconclusive")
-    assert body["subject_check"]["status"] == "not_evaluated"
+    assert body["subject_check"]["status"] == "user_confirmed"
 
 
 def test_real_reference_photos_run_end_to_end(client, reference_images):

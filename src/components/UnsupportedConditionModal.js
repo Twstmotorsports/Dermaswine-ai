@@ -45,9 +45,9 @@ export default function UnsupportedConditionModal({
               </View>
             ) : null}
 
-            <AppText variant="cardTitle">Out-of-scope skin condition possible</AppText>
+            <AppText variant="cardTitle">Possible Unsupported Condition</AppText>
             <AppText variant="body" color={colors.textSecondary} style={styles.reason}>
-              {reason} DermaSwine AI only screens for Exudative Epidermitis, Sarcoptic Mange, Swine Pox, and Healthy skin. Please consult a licensed veterinarian.
+              The skin condition may be outside the supported disease categories. Consult a veterinarian for further assessment.
             </AppText>
 
             <View style={styles.actions}>

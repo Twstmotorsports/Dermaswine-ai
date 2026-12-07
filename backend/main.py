@@ -90,6 +90,7 @@ async def predict(
     image_id: str = Form(""),
     pig_id: str = Form(""),
     capture_session_id: str = Form(""),
+    subject_confirmed: bool = Form(False),
 ):
     if not service.ready:
         return _error(503, "MODEL_UNAVAILABLE", "The AI model is not available on this server.")
@@ -104,7 +105,8 @@ async def predict(
 
     try:
         result = await asyncio.wait_for(
-            run_in_threadpool(service.predict_bytes, data, meta), timeout=REQUEST_TIMEOUT_S
+            run_in_threadpool(service.predict_bytes, data, meta, skip_subject_check=subject_confirmed),
+            timeout=REQUEST_TIMEOUT_S,
         )
     except ImageRejected as exc:
         return JSONResponse(status_code=exc.status_code, content=rejection_payload(exc))
